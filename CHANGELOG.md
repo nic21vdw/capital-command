@@ -14,6 +14,8 @@ already shipped.
 
 ## Unreleased
 
+## 2026-12-01
+
 - Finished slide images can now be booked into the publish queue exactly as they are, without the app repainting them: `POST /api/publish/images` takes the picture files in order, a caption, a time and Instagram, Facebook and/or LinkedIn (Instagram alone with `pairFacebook: false`), and the queue still refuses same-day slots, duplicates and posts without media hosting.
 
 ## 2026-11-24
