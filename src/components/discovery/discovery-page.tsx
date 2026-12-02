@@ -21,7 +21,9 @@ import {
   STRICTNESS_MODES,
   defaultCampaign,
   type Agent,
+  type ChainLink,
   type ConsentKind,
+  MAX_CHAIN_LINKS,
   type DiscoveryStore,
   type Prospect,
   type ProspectStatus,
@@ -211,6 +213,7 @@ export function DiscoveryPage() {
   const [replyText, setReplyText] = useState("");
   const [lastReply, setLastReply] = useState<{ prospectId: string; draft: string; kind: string } | null>(null);
   const [basis, setBasis] = useState<{ kind: ConsentKind; source: string } | null>(null);
+  const [chainEdit, setChainEdit] = useState<{ prospectId: string; links: ChainLink[] } | null>(null);
 
   const apply = useCallback((json: ApiBody) => {
     if (json.agents && json.prospects) setStore(json as DiscoveryStore);
@@ -368,6 +371,22 @@ export function DiscoveryPage() {
       apply(await call("PATCH", "/api/discovery/prospects", { id: prospectId, action: "edit", patch: { consentBasis: { kind: basis.kind, source: basis.source.trim() || undefined } } }));
       setBasis(null);
       toast.success("Consent basis saved");
+    });
+
+  const proposeChain = (prospectId: string) =>
+    run(`chain-${prospectId}`, async () => {
+      apply(await call("POST", "/api/discovery/chain", { prospectId }));
+      setChainEdit(null);
+      toast.success("Problem chain proposed");
+    });
+
+  const saveChain = () =>
+    run("chain-save", async () => {
+      if (!chainEdit) return;
+      const links = chainEdit.links.map((link) => ({ problem: link.problem.trim(), fix: link.fix.trim() })).filter((link) => link.problem);
+      apply(await call("PATCH", "/api/discovery/prospects", { id: chainEdit.prospectId, action: "edit", patch: { problemChain: links.length ? { links } : null } }));
+      setChainEdit(null);
+      toast.success("Problem chain saved");
     });
 
   const draftFor = (prospectId: string) =>
@@ -672,6 +691,34 @@ export function DiscoveryPage() {
                   <li key={reason}>{reason}</li>
                 ))}
               </ul>
+              <h3 className="mt-4 text-sm font-semibold text-white">Problem chain</h3>
+              <p className="text-xs text-[var(--muted-foreground)]">
+                This lead&apos;s own chain: the first problem the free offer solves, then the new problem that fix opens up, and the one after it. Drafts and replies follow it, and it goes into the CRM note.
+                {selected.problemChain ? ` ${selected.problemChain.source === "ai" ? "Proposed from this lead's signals and website" : selected.problemChain.source === "manual" ? "Edited by you" : "Starter from the signal type only, so edit it for this lead"}.` : " None yet: one is proposed when you first draft for this lead."}
+              </p>
+              {(() => {
+                const links = chainEdit?.prospectId === selected.id ? chainEdit.links : (selected.problemChain?.links ?? []);
+                const change = (index: number, key: keyof ChainLink, value: string) =>
+                  setChainEdit({ prospectId: selected.id, links: links.map((link, at) => (at === index ? { ...link, [key]: value } : link)) });
+                return (
+                  <>
+                    <ol className="mt-2 space-y-2">
+                      {links.map((link, index) => (
+                        <li key={index} className="grid gap-2 lg:grid-cols-[2rem_1fr_1fr]">
+                          <span className="pt-2 text-sm text-[var(--muted-foreground)]">{index + 1}.</span>
+                          <Input aria-label={`Problem ${index + 1}`} placeholder="Problem they are stuck on" value={link.problem} onChange={(event) => change(index, "problem", event.target.value)} />
+                          <Input aria-label={`Fix ${index + 1}`} placeholder="What we deliver for it" value={link.fix} onChange={(event) => change(index, "fix", event.target.value)} />
+                        </li>
+                      ))}
+                    </ol>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <Button variant="secondary" onClick={() => void proposeChain(selected.id)} disabled={busy === `chain-${selected.id}`}>{selected.problemChain ? "Propose again" : "Propose chain"}</Button>
+                      {links.length < MAX_CHAIN_LINKS ? <Button variant="ghost" onClick={() => setChainEdit({ prospectId: selected.id, links: [...links, { problem: "", fix: "" }] })}>Add a link</Button> : null}
+                      <Button variant="secondary" onClick={() => void saveChain()} disabled={chainEdit?.prospectId !== selected.id || busy === "chain-save"}>Save chain</Button>
+                    </div>
+                  </>
+                );
+              })()}
               <div className="mt-4 flex flex-wrap gap-2">
                 {selected.status === "pending-review" || selected.status === "discarded" ? <Button onClick={() => void act(selected.id, "approve")}>Approve</Button> : null}
                 {selected.status !== "discarded" ? <Button variant="ghost" onClick={() => void act(selected.id, "discard", "discarded by hand")}>Discard</Button> : null}

@@ -8,6 +8,7 @@ vi.mock("@/lib/ai/provider", () => ({ runAi: vi.fn(async () => null) }));
 import { POST as saveAgent, PATCH as patchAgent } from "./agents/route";
 import { POST as learn } from "./agents/learn/route";
 import { GET as crmStatus, POST as crmPush } from "./crm/route";
+import { POST as proposeChain } from "./chain/route";
 import { POST as draft } from "./draft/route";
 import { POST as importCsv } from "./import/route";
 import { POST as markSent } from "./mark-sent/route";
@@ -190,5 +191,22 @@ describe("/api/discovery", () => {
     const result = await (await importCsv(request("POST", "/import", { agentId: id, csv: "name,signalType,signalAt\nAda,buying-event,soon" }))).json();
     expect(result.skipped).toHaveLength(1);
     expect(result.added).toBe(0);
+  });
+
+  it("gives every drafted lead its own problem chain, and keeps a hand edit", async () => {
+    const id = await agentId();
+    const prospectId = await approvedLead(id);
+    const drafted = await (await draft(request("POST", "/draft", { prospectId }))).json();
+    const lead = drafted.prospects.find((entry: { id: string }) => entry.id === prospectId);
+    expect(lead.problemChain.links.length).toBeGreaterThanOrEqual(2);
+    const links = [{ problem: "Bids missed", fix: "Tender sample" }, { problem: "Fees in spreadsheets", fix: "Dashboard" }];
+    const edited = await (await patchProspect(request("PATCH", "/prospects", { id: prospectId, action: "edit", patch: { problemChain: { links } } }))).json();
+    expect(edited.prospects.find((entry: { id: string }) => entry.id === prospectId).problemChain).toMatchObject({ links, source: "manual" });
+    await draft(request("POST", "/draft", { prospectId }));
+    const after = (await (await GET()).json()).prospects.find((entry: { id: string }) => entry.id === prospectId);
+    expect(after.problemChain.source).toBe("manual");
+    const proposed = await (await proposeChain(request("POST", "/chain", { prospectId }))).json();
+    expect(proposed.problemChain.source).toBe("template");
+    expect((await proposeChain(request("POST", "/chain", { prospectId: "nope" }))).status).toBe(404);
   });
 });

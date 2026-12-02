@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { CONTACT_REFUSED, approveProspect, discardProspect } from "@/lib/prospecting/campaign";
 import { addProspects, rescoreProspect } from "@/lib/prospecting/intake";
-import { consentBasisSchema, factsSchema, isBlocklisted, prospectInputSchema } from "@/lib/prospecting/model";
+import { MAX_CHAIN_LINKS, chainLinkSchema, consentBasisSchema, factsSchema, isBlocklisted, prospectInputSchema } from "@/lib/prospecting/model";
 import { badRequest, failure, jsonBody, refuseForeignOrigin } from "@/lib/prospecting/http";
 import { updateDiscoveryStore } from "@/lib/prospecting/store";
 
@@ -37,7 +37,13 @@ const patchSchema = z.object({
   id: z.string().min(1),
   action: z.enum(["approve", "discard", "stop", "won", "edit"]),
   reason: z.string().optional(),
-  patch: z.object({ facts: factsSchema.partial().optional(), consentBasis: consentBasisSchema.optional() }).optional()
+  patch: z
+    .object({
+      facts: factsSchema.partial().optional(),
+      consentBasis: consentBasisSchema.optional(),
+      problemChain: z.object({ links: z.array(chainLinkSchema).min(1).max(MAX_CHAIN_LINKS) }).nullable().optional()
+    })
+    .optional()
 });
 
 /** PATCH { id, action: approve | discard | stop | won | edit, reason?, patch? } */
@@ -75,7 +81,8 @@ export async function PATCH(request: NextRequest) {
       else if (action === "won") next = { ...prospect, status: "won", updatedAt: now };
       else {
         const facts = { ...prospect.facts, ...(patch?.facts ?? {}) };
-        next = rescoreProspect({ ...prospect, facts, consentBasis: patch?.consentBasis ?? prospect.consentBasis, updatedAt: now }, agent, current.blocklist);
+        const problemChain = patch?.problemChain === null ? undefined : patch?.problemChain ? { links: patch.problemChain.links, source: "manual" as const, updatedAt: now } : prospect.problemChain;
+        next = rescoreProspect({ ...prospect, facts, consentBasis: patch?.consentBasis ?? prospect.consentBasis, problemChain, updatedAt: now }, agent, current.blocklist);
       }
       return { ...current, prospects: current.prospects.map((entry) => (entry.id === id ? next : entry)) };
     });

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CONTACT_REFUSED, recordDraft } from "@/lib/prospecting/campaign";
+import { proposeProblemChain } from "@/lib/prospecting/chain";
 import { isBlocklisted } from "@/lib/prospecting/model";
 import { draftStep } from "@/lib/prospecting/drafts";
 import { badRequest, failure, jsonBody, refuseForeignOrigin } from "@/lib/prospecting/http";
@@ -8,7 +9,7 @@ import { readDiscoveryStore, updateDiscoveryStore } from "@/lib/prospecting/stor
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** POST { prospectId, stepIndex? } - draft the lead's current (or a chosen) step. Only approved leads get drafts. */
+/** POST { prospectId, stepIndex? } - draft the lead's current (or a chosen) step. Only approved leads get drafts. A lead with no problem chain gets one proposed and saved first, so every draft follows its own chain. */
 export async function POST(request: NextRequest) {
   const refused = refuseForeignOrigin(request);
   if (refused) return refused;
@@ -24,15 +25,16 @@ export async function POST(request: NextRequest) {
     const stepIndex = typeof body.stepIndex === "number" ? body.stepIndex : prospect.campaign.currentStep;
     const step = agent.campaign[stepIndex];
     if (!step) return NextResponse.json({ error: "This lead has no step left to draft." }, { status: 409 });
+    const problemChain = prospect.problemChain ?? (await proposeProblemChain(prospect, agent, new Date().toISOString()));
     let draft;
     try {
-      draft = await draftStep(prospect, step, agent, current.sender);
+      draft = await draftStep({ ...prospect, problemChain }, step, agent, current.sender);
     } catch (error) {
       return failure(error, 400);
     }
     const store = await updateDiscoveryStore((latest) => ({
       ...latest,
-      prospects: latest.prospects.map((entry) => (entry.id === prospect.id ? recordDraft(entry, agent, stepIndex, draft) : entry))
+      prospects: latest.prospects.map((entry) => (entry.id === prospect.id ? recordDraft({ ...entry, problemChain: entry.problemChain ?? problemChain }, agent, stepIndex, draft) : entry))
     }));
     return NextResponse.json({ ...store, draft, stepIndex });
   } catch (error) {

@@ -284,6 +284,22 @@ export const consentBasisSchema = z.object({
 });
 export type ConsentBasis = z.infer<typeof consentBasisSchema>;
 
+export const CHAIN_SOURCES = ["ai", "template", "manual"] as const;
+export const MAX_CHAIN_LINKS = 3;
+
+export const chainLinkSchema = z.object({
+  problem: z.string().trim().min(1).max(300),
+  fix: z.string().trim().max(300).default("")
+});
+export type ChainLink = z.infer<typeof chainLinkSchema>;
+
+export const problemChainSchema = z.object({
+  links: z.array(chainLinkSchema).min(1).max(MAX_CHAIN_LINKS),
+  source: z.enum(CHAIN_SOURCES),
+  updatedAt: z.string()
+});
+export type ProblemChain = z.infer<typeof problemChainSchema>;
+
 export const prospectSchema = z.object({
   id: z.string().min(1),
   agentId: z.string().min(1),
@@ -297,6 +313,7 @@ export const prospectSchema = z.object({
   campaign: campaignStateSchema.default({ currentStep: 0, history: [], completed: false }),
   replies: z.array(replyRecordSchema).default([]),
   crm: crmStateSchema.default({}),
+  problemChain: problemChainSchema.optional(),
   createdAt: z.string(),
   updatedAt: z.string()
 });
