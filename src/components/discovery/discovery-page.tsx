@@ -173,9 +173,11 @@ function agentFromForm(form: AgentForm) {
 }
 
 function presetFields(): Partial<AgentForm> {
-  const { offer, icp, pitch } = BUILDING_DESIGN_PRESET;
+  const { oneLiner, offer, icp, pitch, campaign } = BUILDING_DESIGN_PRESET;
   return {
+    oneLiner,
     offer,
+    campaign: campaign.map((step) => ({ ...step })),
     roles: joinList(icp.roles),
     industries: joinList(icp.industries),
     companySizes: joinList(icp.companySizes),

@@ -66,7 +66,7 @@ describe("plain templates", () => {
     expect(invite.body).toContain('I saw this: "Commented on my post about invoice automation"');
     expect(invite.body).not.toMatch(/Hi Dana, Commented/);
     const mail = await draftStep(lead, email, agent, sender, { runAi: async () => null });
-    expect(mail.body).toMatch(/^Hi Dana,\n\nI saw this: "/);
+    expect(mail.body).toMatch(/^Hi Dana,\n\nWe automate back offices\.\n\nI saw this: "/);
     expect(mail.body).toContain("Cut admin time in half.");
     expect(mail.body).toContain("Book the free audit?");
   });

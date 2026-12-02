@@ -14,7 +14,7 @@ already shipped.
 
 ## Unreleased
 
-- Client Discovery's building design preset now carries the locked offer: a free discovery audit that starts with the firm's fee and invoice tracker, a pitch that names it and staff training, and no lead generation or prices in the copy. Offline reply drafts now use the agent's own offer instead of a fixed "AI opportunity audit" line.
+- Client Discovery's building design preset now follows Nic's outreach script: a free sample of project leads in the firm's area plus a quick website and SEO diagnosis, then a free audit that maps out a dashboard for fee and invoice tracking, asking for a 15 minute call to see the sample. It fills the one-liner, offer, pitch and its own four-step campaign, with no prices in the copy. Offline drafts open with the one-liner, and offline replies use the agent's own offer instead of a fixed "AI opportunity audit" line.
 - New Client Discovery screen (Studio, under Outreach) for finding clients, for CoLateral and for each client you run it for: paste a website and it drafts the ideal customer and pitch, you add prospects by hand, from a CSV or from Listening, each gets a fit, intent and hot/warm/cold score with the reasons, and you approve the good ones. It writes the LinkedIn invite, message and emails for you to copy and send yourself, drafts replies to what comes back, and can push a lead to HubSpot or Pipedrive on a click. Nothing is ever sent or automated on LinkedIn or email, plus a "building design" preset for architects and general contractors with tender, permit and project-announcement signals, and an email will not draft until your sender details and a consent basis for that address are filled in.
 
 ## 2026-12-01

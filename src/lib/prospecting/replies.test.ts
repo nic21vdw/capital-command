@@ -44,10 +44,10 @@ describe("draftReply", () => {
 });
 
 describe("offerPhrase", () => {
-  it("uses the agent's offer, so the building design preset points at the fee and invoice tracker", async () => {
-    expect(offerPhrase(BUILDING_DESIGN_PRESET.offer)).toBe("a free discovery audit, starting with your fee and invoice tracker");
+  it("uses the agent's offer, so the building design preset points at the free lead sample", async () => {
+    expect(offerPhrase(BUILDING_DESIGN_PRESET.offer)).toBe("a free sample of new project leads in your area, plus a quick diagnosis of your website and SEO");
     const out = await draftReply("Sounds good", makeProspect(), makeAgent({ offer: BUILDING_DESIGN_PRESET.offer }), { runAi: async () => null });
-    expect(out.body).toContain("fee and invoice tracker");
+    expect(out.body).toContain("free sample of new project leads");
   });
   it("adds an article and falls back to the free discovery audit", () => {
     expect(offerPhrase("Free workflow review.")).toBe("a free workflow review");

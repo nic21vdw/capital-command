@@ -92,7 +92,7 @@ export const pitchSchema = z.object({
   callToAction: text
 });
 export type Pitch = z.infer<typeof pitchSchema>;
-export type AgentPreset = { offer: string; icp: Icp; pitch: Pitch };
+export type AgentPreset = { oneLiner: string; offer: string; icp: Icp; pitch: Pitch; campaign: CampaignStep[] };
 
 export const bestCustomerSchema = z.object({
   name: text,
@@ -122,13 +122,13 @@ export function defaultCampaign(): CampaignStep[] {
       id: "message",
       kind: "linkedin-message",
       delayDays: 3,
-      prompt: "A friendly first message after they accepted. Lead with their situation, then the free discovery audit as a low-pressure offer."
+      prompt: "A friendly first message after they accepted. Lead with their situation, then the offer as a low-pressure next step."
     },
     {
       id: "email",
       kind: "email",
       delayDays: 2,
-      prompt: "A concise email. The why-now line names the project, tender or permit the signal refers to, and claims nothing about their compliance or business. Restate the value in one sentence and offer the free discovery audit. No prices. One clear ask."
+      prompt: "A concise email. The why-now line names the project, tender or permit the signal refers to, and claims nothing about their compliance or business. Restate the value in one sentence and make the offer. No prices. One clear ask."
     },
     {
       id: "email-follow-up",
@@ -140,7 +140,8 @@ export function defaultCampaign(): CampaignStep[] {
 }
 
 export const BUILDING_DESIGN_PRESET: AgentPreset = {
-  offer: "A free discovery audit, starting with your fee and invoice tracker",
+  oneLiner: "I work in building design in London, and I build tools for architecture and GC firms.",
+  offer: "A free sample of new project leads in your area, plus a quick diagnosis of your website and SEO",
   icp: {
     roles: ["principal", "partner", "project architect", "BIM manager", "design technology lead", "director of operations", "preconstruction manager", "estimator", "project manager", "VP operations"],
     industries: ["architecture", "architectural services", "general contracting", "construction management", "design-build"],
@@ -149,13 +150,39 @@ export const BUILDING_DESIGN_PRESET: AgentPreset = {
     excludeServiceProviders: false,
     excludedKeywords: ["structural engineer", "structural engineering", "MEP", "mechanical engineering", "electrical engineering"],
     mandatoryKeywords: [],
-    additionalCriteria: "Frame code compliance as tracking and organising work the design professional owns, never as the tool determining compliance. Do not pitch lead generation: it is a separate add-on, sold later."
+    additionalCriteria: "Frame code compliance as tracking and organising work the design professional owns, never as the tool determining compliance. The free lead sample is the hook: never offer the ongoing lead system, a website fix or dashboard work for free, and the website and SEO diagnosis is a teaser only. No prices."
   },
   pitch: {
-    valueProp: "One dashboard for your building design tools: we automate the spreadsheets your team rebuilds every project, starting with your fee and invoice tracker, keep code compliance tracking organised in one place, and train your staff to use it.",
+    valueProp: "I made something that finds new project leads in your area (public tenders, RFPs, permit filings and project announcements) and pulls them into one place. I'm giving a few firms a free sample of leads, plus a quick diagnosis of your website and SEO to go with it. If the leads look good, the next step is a free audit where I map out how a dashboard could automate your fee and invoice tracking too.",
     proofPoints: [],
-    callToAction: "Book a free discovery audit of your fee and invoice tracker."
-  }
+    callToAction: "Worth a 15 minute call this week to see the sample?"
+  },
+  campaign: [
+    {
+      id: "invite",
+      kind: "linkedin-invite",
+      delayDays: 0,
+      prompt: "A short connection note: who you are in one line from the business one-liner. Mention the project, tender or permit only as 'I saw this' plus its name. No pitch, no links."
+    },
+    {
+      id: "message",
+      kind: "linkedin-message",
+      delayDays: 3,
+      prompt: "Follow this order: who you are in one line; the free sample of new project leads in their area (public tenders, RFPs, permit filings and project announcements) pulled into one place, plus a quick website and SEO diagnosis; if the leads look good, a free audit that maps out a dashboard to automate their fee and invoice tracking. End by asking for a 15 minute call this week to see the sample. No prices."
+    },
+    {
+      id: "email",
+      kind: "email",
+      delayDays: 2,
+      prompt: "Same order as the message: who you are, the free lead sample plus the website and SEO diagnosis, then the free audit for a fee and invoice tracking dashboard if the leads look good. The why-now line names the project, tender or permit the signal refers to and claims nothing about their business. One ask: a 15 minute call this week to see the sample. No prices."
+    },
+    {
+      id: "email-follow-up",
+      kind: "email",
+      delayDays: 5,
+      prompt: "A brief follow-up with one new useful point about the lead sample, such as the kind of tenders or permit filings it picks up in their area, then ask again for a 15 minute call to see the sample. Easy to say no to. No prices."
+    }
+  ]
 };
 
 export const agentSchema = z.object({

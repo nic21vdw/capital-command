@@ -150,10 +150,16 @@ describe("building design preset", () => {
     expect(result.store.prospects[0].discardReason).toBeUndefined();
     expect(BUILDING_DESIGN_PRESET.icp.excludeServiceProviders).toBe(false);
   });
-  it("leads with the fee and invoice tracker and never pitches lead generation", () => {
-    const copy = [BUILDING_DESIGN_PRESET.offer, BUILDING_DESIGN_PRESET.pitch.valueProp, BUILDING_DESIGN_PRESET.pitch.callToAction].join(" ");
-    expect(copy).toContain("fee and invoice tracker");
-    expect(copy.toLowerCase()).not.toContain("lead gen");
+  it("follows the outreach script: free lead sample and website teaser, then the free audit for a fee and invoice dashboard, no prices", () => {
+    const { offer, pitch, campaign } = BUILDING_DESIGN_PRESET;
+    const copy = [offer, pitch.valueProp, pitch.callToAction, ...campaign.map((step) => step.prompt)].join(" ");
+    expect(offer).toContain("free sample of new project leads");
+    expect(offer).toContain("website and SEO");
+    expect(pitch.valueProp).toMatch(/tenders, RFPs, permit filings and project announcements/);
+    expect(pitch.valueProp).toContain("free audit");
+    expect(pitch.valueProp).toContain("fee and invoice tracking");
+    expect(pitch.callToAction).toBe("Worth a 15 minute call this week to see the sample?");
+    expect(campaign.map((step) => step.kind)).toEqual(["linkedin-invite", "linkedin-message", "email", "email"]);
     expect(copy).not.toMatch(/\$\d/);
   });
   it("discards a structural engineering or MEP firm", () => {
