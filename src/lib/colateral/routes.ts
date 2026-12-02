@@ -47,6 +47,7 @@ export const CAPITAL_COMMAND_ROUTES: RouteEntry[] = [
   { path: "/inbox", label: "Inbox", group: "Studio" },
   { path: "/listening", label: "Listening", group: "Studio" },
   { path: "/outreach", label: "Outreach", group: "Studio" },
+  { path: "/discovery", label: "Client Discovery", group: "Studio" },
   { path: "/execution", label: "Execution", group: "Studio" },
   { path: "/presentation", label: "Segment Deck", group: "Studio" },
   { path: "/voiceover", label: "Voiceover", group: "Studio" },

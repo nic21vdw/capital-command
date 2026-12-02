@@ -14,6 +14,8 @@ already shipped.
 
 ## Unreleased
 
+- New Client Discovery screen (Studio, under Outreach) for finding clients, for CoLateral and for each client you run it for: paste a website and it drafts the ideal customer and pitch, you add prospects by hand, from a CSV or from Listening, each gets a fit, intent and hot/warm/cold score with the reasons, and you approve the good ones. It writes the LinkedIn invite, message and emails for you to copy and send yourself, drafts replies to what comes back, and can push a lead to HubSpot or Pipedrive on a click. Nothing is ever sent or automated on LinkedIn or email, plus a "building design" preset for architects and general contractors with tender, permit and project-announcement signals, and an email will not draft until your sender details and a consent basis for that address are filled in.
+
 ## 2026-12-01
 
 - Finished slide images can now be booked into the publish queue exactly as they are, without the app repainting them: `POST /api/publish/images` takes the picture files in order, a caption, a time and Instagram, Facebook and/or LinkedIn (Instagram alone with `pairFacebook: false`), and the queue still refuses same-day slots, duplicates and posts without media hosting.

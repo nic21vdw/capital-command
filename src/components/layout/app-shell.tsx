@@ -16,6 +16,7 @@ import {
   Facebook,
   FileText,
   Handshake,
+  Telescope,
   Images,
   Inbox,
   LayoutList,
@@ -156,6 +157,7 @@ const STUDIO_ITEMS: NavItem[] = [
   { href: "/inbox", label: "Inbox", icon: Inbox },
   { href: "/listening", label: "Listening", icon: Ear },
   { href: "/outreach", label: "Outreach", icon: Handshake },
+  { href: "/discovery", label: "Client Discovery", icon: Telescope },
   // Built, and reachable by URL alone until now: the recurring content,
   // networking and build goals that decide whether the pipeline gets fed.
   { href: "/execution", label: "Execution", icon: Target },

@@ -697,6 +697,20 @@ pauses the others.
 - There is no email, push or other notification code: the banner, the sidebar
   lead badge and these toasts are the only alerts.
 
+## Client Discovery (`/discovery`, `src/lib/prospecting`)
+
+Gojiberry's find-score-draft loop for CoLateral's own clients and for each client's. One agent is one ICP, pitch, signals and campaign. Data is in `data/prospecting.json`.
+
+- DRAFTS ONLY. Nothing sends, posts or automates anything on LinkedIn or email, and there is no X, scraping or browser automation. Gojiberry drives the user's personal LinkedIn session, which LinkedIn's User Agreement bans; a person copies each draft and sends it. Do not add a sender.
+- SIGNALS ARE HUMAN-INITIATED: pasted by hand (what the person saw themselves), CSV import, or from Listening. The Listening import is read-only on `data/listening.json` and dedupes by url.
+- THE SCORING CONSTANTS LIVE IN `scoring.ts` and are tested there (fit 0-100 across role, industry, size, location, mandatory keywords; intent from signal weights with a 30 day half-life; score = 0.6 fit + 0.4 intent; hot >= 70, warm >= 45). Change them there with the tests, not in a component.
+- A discarded prospect is kept with its reason, never deleted. The blocklist applies even in "Skip ICP Filtering" mode. Review Mode holds new leads until approved; only approved leads get drafts.
+- EMAIL IS GATED TWICE (`drafts.ts`). A complete sender identity (name, business, mailing address, email) and a CASL consent basis on the prospect (`consentBasis`: conspicuous publication with a source URL, existing relationship, referral with the referrer's name, or express). Every email ends in the footer with the "Reply 'unsubscribe'" line, and "on behalf of" when the agent has `onBehalfOf`. LinkedIn steps skip both gates. An unsubscribe reply stops the campaign and blocklists the person.
+- CRM TOKENS STAY SERVER-SIDE (`crm.ts`): HubSpot batch upsert by email plus a note; Pipedrive search, v2 person create, v1 note, token in the `x-api-token` header, never in a URL. The status route returns booleans only. A push is one explicit click.
+- THE BUILDING DESIGN PRESET (`BUILDING_DESIGN_PRESET` in `model.ts`, "Start from the building design preset" on the agent form) targets architects and general contractors, who win work through public records, hence the `tender-or-rfp`, `permit-filing` and `project-announcement` signals. It excludes structural engineering and MEP firms ON PURPOSE (owner decision 2026-12-02) and sets `excludeServiceProviders` false, because architects are professional service firms. Code compliance is described as tracking and organising work the design professional owns, never as the tool determining compliance, in the preset's pitch, its criteria note and the draft prompts.
+- UNSUBSCRIBE IS GLOBAL AND SENDS ARE CHECKED: `applyReply` blocklists the person and stops every prospect under any agent sharing their email or LinkedIn URL; a blocklisted lead is never drafted for, never due and never approved. `mark-sent` needs `expectedStep` (a stale or double click is a 409), approving an approved lead is a no-op, and a lead with no title or industry goes to review with a note instead of being discarded on fit.
+- `learnBusiness` reads the site through `fetchSiteText`, which refuses non-http(s) and local or private hosts (IPv4-mapped and translated IPv6 included), resolves DNS before every connection and redirect hop and refuses if ANY address is private. A resolve-then-connect gap remains (DNS rebinding). Its result is a draft the person edits and saves.
+
 ## Listening (`/listening`, `src/lib/listening`)
 
 Public posts where someone describes a problem CoLateral solves, found on Hacker
