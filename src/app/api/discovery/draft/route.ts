@@ -4,12 +4,13 @@ import { proposeProblemChain } from "@/lib/prospecting/chain";
 import { isBlocklisted } from "@/lib/prospecting/model";
 import { draftStep } from "@/lib/prospecting/drafts";
 import { badRequest, failure, jsonBody, refuseForeignOrigin } from "@/lib/prospecting/http";
+import { buildLeadSample, promisesSample } from "@/lib/prospecting/sample";
 import { readDiscoveryStore, updateDiscoveryStore } from "@/lib/prospecting/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** POST { prospectId, stepIndex? } - draft the lead's current (or a chosen) step. Only approved leads get drafts. A lead with no problem chain gets one proposed and saved first, so every draft follows its own chain. */
+/** POST { prospectId, stepIndex? } - draft the lead's current (or a chosen) step. Only approved leads get drafts. A lead with no problem chain gets one proposed and saved first, so every draft follows its own chain; a lead whose offer is a lead sample gets its sample built first too. */
 export async function POST(request: NextRequest) {
   const refused = refuseForeignOrigin(request);
   if (refused) return refused;
@@ -25,16 +26,18 @@ export async function POST(request: NextRequest) {
     const stepIndex = typeof body.stepIndex === "number" ? body.stepIndex : prospect.campaign.currentStep;
     const step = agent.campaign[stepIndex];
     if (!step) return NextResponse.json({ error: "This lead has no step left to draft." }, { status: 409 });
-    const problemChain = prospect.problemChain ?? (await proposeProblemChain(prospect, agent, new Date().toISOString()));
+    const now = new Date().toISOString();
+    const problemChain = prospect.problemChain ?? (await proposeProblemChain(prospect, agent, now));
+    const leadSample = prospect.leadSample ?? (promisesSample(agent) && step.kind !== "linkedin-invite" ? await buildLeadSample(prospect, current, now).catch(() => undefined) : undefined);
     let draft;
     try {
-      draft = await draftStep({ ...prospect, problemChain }, step, agent, current.sender);
+      draft = await draftStep({ ...prospect, problemChain, leadSample }, step, agent, current.sender);
     } catch (error) {
       return failure(error, 400);
     }
     const store = await updateDiscoveryStore((latest) => ({
       ...latest,
-      prospects: latest.prospects.map((entry) => (entry.id === prospect.id ? recordDraft({ ...entry, problemChain: entry.problemChain ?? problemChain }, agent, stepIndex, draft) : entry))
+      prospects: latest.prospects.map((entry) => (entry.id === prospect.id ? recordDraft({ ...entry, problemChain: entry.problemChain ?? problemChain, leadSample: entry.leadSample ?? leadSample }, agent, stepIndex, draft) : entry))
     }));
     return NextResponse.json({ ...store, draft, stepIndex });
   } catch (error) {

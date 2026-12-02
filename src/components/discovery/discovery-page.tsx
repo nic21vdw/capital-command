@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useColateralSurface } from "@/lib/colateral/useSurface";
 import { todayLocal } from "@/lib/execution/dates";
 import { dueToday } from "@/lib/prospecting/campaign";
+import { promisesSample, sampleProblem, sampleText } from "@/lib/prospecting/sample-shared";
 import {
   CONSENT_KINDS,
   BUILDING_DESIGN_PRESET,
@@ -265,7 +266,9 @@ export function DiscoveryPage() {
   const pending = prospects.filter((prospect) => prospect.status === "pending-review");
   const due = dueToday(prospects, todayLocal(), store?.blocklist ?? []);
   const selected = prospects.find((prospect) => prospect.id === selectedId) ?? null;
-  const approvedCount = prospects.filter((prospect) => prospect.status === "approved").length;
+  const approvedLeads = prospects.filter((prospect) => prospect.status === "approved");
+  const approvedCount = approvedLeads.length;
+  const sampleOffer = agent ? promisesSample(agent) : false;
 
   async function run<T>(label: string, task: () => Promise<T>): Promise<T | undefined> {
     setBusy(label);
@@ -387,6 +390,13 @@ export function DiscoveryPage() {
       apply(await call("PATCH", "/api/discovery/prospects", { id: chainEdit.prospectId, action: "edit", patch: { problemChain: links.length ? { links } : null } }));
       setChainEdit(null);
       toast.success("Problem chain saved");
+    });
+
+  const buildSample = (prospectId: string) =>
+    run(`sample-${prospectId}`, async () => {
+      const json = (await call("POST", "/api/discovery/sample", { prospectId })) as ApiBody & { leadSample?: Prospect["leadSample"] };
+      apply(json);
+      toast.success(`Lead sample built: ${json.leadSample?.items.length ?? 0} leads`);
     });
 
   const draftFor = (prospectId: string) =>
@@ -579,6 +589,30 @@ export function DiscoveryPage() {
       ) : (
         <>
           <Card className="mt-5">
+            <h2 className="text-lg font-semibold text-white">How a lead moves</h2>
+            <ol className="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-6">
+              {[
+                ["Find", `${prospects.length} leads`, "Add one by hand, import a CSV (the weekly Lead Radar list) or pull from Listening, at the bottom of the page."],
+                ["Review", `${pending.length} waiting`, "Scored on fit and intent. Approve the ones that fit; only approved leads get drafts."],
+                ["Chain", `${approvedLeads.filter((entry) => entry.problemChain).length} of ${approvedCount} approved`, "Each lead's own problem chain. Open the lead in Prospects. Proposed on the first draft if missing."],
+                [
+                  "Sample",
+                  sampleOffer ? `${approvedLeads.filter((entry) => entry.leadSample?.items.length).length} of ${approvedCount} approved` : "not in this offer",
+                  sampleOffer ? "The free lead sample the message promises, from public tenders and the signals you record. Built on the first draft if missing." : "This agent's offer does not promise a lead sample."
+                ],
+                ["Draft", `${due.length} due today`, "Draft, read and edit it in Due today. It follows the lead's chain and sample."],
+                ["Send", "you send it", "Copy it, send it yourself from LinkedIn or your mailbox, then Mark sent. Nothing here sends."]
+              ].map(([name, count, help], index) => (
+                <li key={name} className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+                  <p className="font-medium text-white">{index + 1}. {name}</p>
+                  <p className="text-xs text-[var(--muted-foreground)]">{count}</p>
+                  <p className="mt-1 text-xs text-[var(--muted-foreground)]">{help}</p>
+                </li>
+              ))}
+            </ol>
+          </Card>
+
+          <Card className="mt-5">
             <h2 className="text-lg font-semibold text-white">Review queue <span className="text-[var(--muted-foreground)]">{pending.length}</span></h2>
             {pending.length === 0 ? (
               <p className="mt-2 text-sm text-[var(--muted-foreground)]">Nothing waiting. New leads that fit this agent&apos;s ICP wait here until you approve them.</p>
@@ -624,6 +658,7 @@ export function DiscoveryPage() {
                           <Button onClick={() => void sent(prospect.id)}>Mark sent</Button>
                         </span>
                       </div>
+                      {sampleProblem(prospect, agent, agent.campaign[prospect.campaign.currentStep]) ? <p className="mt-2 text-xs tone-warning tone-text">This step promises a free lead sample and this lead has none yet. Open the lead in Prospects and build its sample before you send.</p> : null}
                       {text ? <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3 text-sm text-white">{text}</pre> : null}
                       {current ? <p className="mt-1 text-xs text-[var(--muted-foreground)]">Written {current.draftedBy === "ai" ? "by the model" : "from a plain template (no model answered)"}. You send it yourself.</p> : null}
                     </li>
@@ -719,6 +754,41 @@ export function DiscoveryPage() {
                   </>
                 );
               })()}
+              {sampleOffer ? (
+                <>
+                  <h3 className="mt-5 text-sm font-semibold text-white">Free lead sample</h3>
+                  <p className="text-xs text-[var(--muted-foreground)]">
+                    What the message promises: public project leads in this lead&apos;s area, from open CanadaBuys tenders (federal, refreshed daily) and the tender, permit and announcement signals you recorded on other firms nearby. Check each one before you show it. Message steps cannot be marked sent until this lead has one.
+                  </p>
+                  {selected.leadSample ? (
+                    <>
+                      <p className="mt-2 text-xs text-[var(--muted-foreground)]">{selected.leadSample.items.length} leads for {selected.leadSample.area || "no area"}, built {selected.leadSample.builtAt.slice(0, 10)}.</p>
+                      {selected.leadSample.items.length ? (
+                        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-white">
+                          {selected.leadSample.items.map((item, index) => (
+                            <li key={`${item.title}-${index}`}>
+                              <Badge className="mr-2">{item.kind}</Badge>
+                              {item.url ? <a className="underline" href={item.url} target="_blank" rel="noreferrer noopener">{item.title}</a> : item.title}
+                              <span className="ml-2 text-xs text-[var(--muted-foreground)]">{[item.buyer, item.closesAt ? `closes ${item.closesAt.slice(0, 10)}` : item.publishedAt ? `recorded ${item.publishedAt}` : "", item.source].filter(Boolean).join(" · ")}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      ) : null}
+                      <ul className="mt-2 text-xs text-[var(--muted-foreground)]">
+                        {selected.leadSample.sources.map((source) => (
+                          <li key={source.name}>{source.name}: {source.count}{source.note ? `. ${source.note}` : ""}</li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <p className="mt-2 text-xs text-[var(--muted-foreground)]">None yet. One is built when you first draft a message for this lead, or build it now.</p>
+                  )}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button variant="secondary" onClick={() => void buildSample(selected.id)} disabled={busy === `sample-${selected.id}`}>{selected.leadSample ? "Rebuild sample" : "Build sample"}</Button>
+                    <Button variant="secondary" onClick={() => selected.leadSample && copyToClipboard("Lead sample", sampleText(selected.leadSample, selected))} disabled={!selected.leadSample?.items.length}><Copy className="mr-1 h-4 w-4" />Copy sample</Button>
+                  </div>
+                </>
+              ) : null}
               <div className="mt-4 flex flex-wrap gap-2">
                 {selected.status === "pending-review" || selected.status === "discarded" ? <Button onClick={() => void act(selected.id, "approve")}>Approve</Button> : null}
                 {selected.status !== "discarded" ? <Button variant="ghost" onClick={() => void act(selected.id, "discard", "discarded by hand")}>Discard</Button> : null}

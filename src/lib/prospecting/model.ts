@@ -300,6 +300,31 @@ export const problemChainSchema = z.object({
 });
 export type ProblemChain = z.infer<typeof problemChainSchema>;
 
+export const SAMPLE_KINDS = ["tender", "permit", "announcement"] as const;
+export type SampleKind = (typeof SAMPLE_KINDS)[number];
+export const MAX_SAMPLE_ITEMS = 10;
+
+export const sampleItemSchema = z.object({
+  kind: z.enum(SAMPLE_KINDS),
+  title: z.string().trim().min(1),
+  buyer: text,
+  area: text,
+  publishedAt: text,
+  closesAt: text,
+  url: text,
+  reference: text,
+  source: z.string().trim().min(1)
+});
+export type SampleItem = z.infer<typeof sampleItemSchema>;
+
+export const leadSampleSchema = z.object({
+  area: text,
+  builtAt: z.string(),
+  items: z.array(sampleItemSchema).max(MAX_SAMPLE_ITEMS),
+  sources: z.array(z.object({ name: z.string(), count: z.number().int().min(0), note: z.string().optional() })).default([])
+});
+export type LeadSample = z.infer<typeof leadSampleSchema>;
+
 export const prospectSchema = z.object({
   id: z.string().min(1),
   agentId: z.string().min(1),
@@ -314,6 +339,7 @@ export const prospectSchema = z.object({
   replies: z.array(replyRecordSchema).default([]),
   crm: crmStateSchema.default({}),
   problemChain: problemChainSchema.optional(),
+  leadSample: leadSampleSchema.optional(),
   createdAt: z.string(),
   updatedAt: z.string()
 });

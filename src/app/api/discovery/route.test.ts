@@ -14,6 +14,8 @@ import { POST as importCsv } from "./import/route";
 import { POST as markSent } from "./mark-sent/route";
 import { PATCH as patchProspect, POST as addProspect } from "./prospects/route";
 import { POST as reply } from "./reply/route";
+import { POST as buildSample } from "./sample/route";
+import { BUILDING_DESIGN_PRESET } from "@/lib/prospecting/model";
 import { GET, PATCH } from "./route";
 
 function request(method: string, path: string, body?: unknown, origin = "http://localhost:3000") {
@@ -40,6 +42,8 @@ async function approvedLead(id: string, facts: object = {}) {
 
 beforeEach(async () => {
   await rm(dataPath("prospecting.json"), { force: true });
+  await rm(dataPath("prospecting", "canadabuys-open-tenders.csv"), { force: true });
+  vi.unstubAllGlobals();
 });
 
 describe("/api/discovery", () => {
@@ -208,5 +212,26 @@ describe("/api/discovery", () => {
     const proposed = await (await proposeChain(request("POST", "/chain", { prospectId }))).json();
     expect(proposed.problemChain.source).toBe("template");
     expect((await proposeChain(request("POST", "/chain", { prospectId: "nope" }))).status).toBe(404);
+  });
+
+  it("holds a message that promises the lead sample until the lead has one, then builds it from public tenders", async () => {
+    const tendersCsv = "title-titre-eng,tenderClosingDate-appelOffresDateCloture,tenderStatus-appelOffresStatut-eng,regionsOfOpportunity-regionAppelOffres-eng,procurementCategory-categorieApprovisionnement\nRoof replacement,2099-01-01,Open,Ontario,*CNST";
+    const fetchMock = vi.fn(async () => new Response(tendersCsv, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const id = await agentId({ offer: BUILDING_DESIGN_PRESET.offer, pitch: BUILDING_DESIGN_PRESET.pitch, campaign: BUILDING_DESIGN_PRESET.campaign });
+    const prospectId = await approvedLead(id, { location: "" });
+    expect((await markSent(request("POST", "/mark-sent", { prospectId, expectedStep: 0 }))).status).toBe(200);
+    const refused = await markSent(request("POST", "/mark-sent", { prospectId, expectedStep: 1 }));
+    expect(refused.status).toBe(409);
+    expect((await refused.json()).error).toMatch(/lead sample/);
+    const empty = await (await buildSample(request("POST", "/sample", { prospectId }))).json();
+    expect(empty.leadSample.items).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+    await patchProspect(request("PATCH", "/prospects", { id: prospectId, action: "edit", patch: { facts: { location: "London, Ontario" } } }));
+    const built = await (await buildSample(request("POST", "/sample", { prospectId }))).json();
+    expect(built.leadSample.items.map((item: { title: string }) => item.title)).toEqual(["Roof replacement"]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect((await markSent(request("POST", "/mark-sent", { prospectId, expectedStep: 1 }))).status).toBe(200);
+    expect((await buildSample(request("POST", "/sample", { prospectId: "nope" }))).status).toBe(404);
   });
 });
