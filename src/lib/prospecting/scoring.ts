@@ -22,6 +22,9 @@ export const SIGNAL_WEIGHTS: Record<SignalType, number> = {
   "competitor-engagement": 35,
   "engaging-with-you": 35,
   "website-visitor": 30,
+  "tender-or-rfp": 40,
+  "permit-filing": 35,
+  "project-announcement": 30,
   "topic-engagement": 25,
   "tech-stack": 15,
   import: 10,
@@ -188,7 +191,13 @@ export function scoreIntent(signals: readonly Signal[], lookalike: boolean, toda
   return { intent: Math.min(100, Math.round(sum)), reasons };
 }
 
-export type ScoreOutcome = { score: Score; isLead: boolean; discardReason?: string };
+export type ScoreOutcome = { score: Score; isLead: boolean; discardReason?: string; thin?: boolean };
+
+export const THIN_FACTS_NOTE = "Not enough facts to judge fit; add title and company.";
+
+export function hasThinFacts(facts: Facts): boolean {
+  return !facts.title.trim() && !facts.industry.trim();
+}
 
 export function discardReasonFor(facts: Facts, agent: Agent, blocklist: readonly string[]): string | null {
   if (isBlocklisted(facts, blocklist)) return "blocklisted";
@@ -209,6 +218,8 @@ export function scoreProspect(facts: Facts, signals: readonly Signal[], agent: A
 
   const hard = discardReasonFor(facts, agent, blocklist);
   if (hard) return { score: { ...score, reasons: [`Discarded: ${hard}`, ...score.reasons] }, isLead: false, discardReason: hard };
+
+  if (agent.strictness !== "skip" && hasThinFacts(facts)) return { score, isLead: true, thin: true };
 
   if (agent.strictness === "high-precision") {
     if (fit < HIGH_PRECISION_MIN_FIT) return { score, isLead: false, discardReason: `fit ${fit} is under ${HIGH_PRECISION_MIN_FIT} (High Precision)` };

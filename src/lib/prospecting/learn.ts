@@ -19,22 +19,72 @@ export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
 export type SiteText = { url: string; title: string; description: string; text: string };
 
+function ipv4Private(a: number, b: number): boolean {
+  return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+}
+
+function expandIpv6(host: string): number[] | null {
+  let text = host;
+  const dotted = text.match(/(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (dotted) {
+    const parts = dotted.slice(1).map(Number);
+    if (parts.some((part) => part > 255)) return null;
+    text = `${text.slice(0, dotted.index)}${((parts[0] << 8) | parts[1]).toString(16)}:${((parts[2] << 8) | parts[3]).toString(16)}`;
+  }
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const fill = halves.length === 2 ? 8 - head.length - tail.length : 0;
+  if (fill < 0 || (halves.length === 1 && head.length !== 8)) return null;
+  const groups = [...head, ...Array<string>(fill).fill("0"), ...tail].map((group) => parseInt(group, 16));
+  return groups.length === 8 && groups.every((group) => Number.isInteger(group) && group >= 0 && group <= 0xffff) ? groups : null;
+}
+
+function ipv6Private(host: string): boolean {
+  const groups = expandIpv6(host);
+  if (!groups) return true;
+  const [g0, g1, g2, g3, g4, g5, g6, g7] = groups;
+  const embeddedV4 = () => ipv4Private(g6 >> 8, g6 & 0xff);
+  if (groups.every((group) => group === 0)) return true;
+  if (groups.slice(0, 7).every((group) => group === 0) && g7 === 1) return true;
+  if (g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0 && g5 === 0xffff) return embeddedV4();
+  if (g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0xffff && g5 === 0) return embeddedV4();
+  if (g0 === 0x64 && g1 === 0xff9b && g2 === 0 && g3 === 0 && g4 === 0 && g5 === 0) return embeddedV4();
+  if (g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0 && g5 === 0) return embeddedV4();
+  return (g0 & 0xfe00) === 0xfc00 || (g0 & 0xffc0) === 0xfe80 || (g0 & 0xffc0) === 0xfec0 || (g0 & 0xff00) === 0xff00;
+}
+
+export function isIpLiteral(hostname: string): boolean {
+  const host = hostname.replace(/^\[|\]$/g, "");
+  return /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":");
+}
+
 export function isPrivateHost(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
   if (!host) return true;
   if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return true;
   const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (v4) {
-    const [a, b] = [Number(v4[1]), Number(v4[2])];
-    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
-  }
-  if (host.includes(":")) {
-    if (host === "::" || host === "::1") return true;
-    const mapped = host.match(/^::ffff:(.+)$/);
-    if (mapped) return isPrivateHost(mapped[1]);
-    return /^f[cd]/.test(host) || /^fe[89ab]/.test(host);
-  }
+  if (v4) return ipv4Private(Number(v4[1]), Number(v4[2]));
+  if (host.includes(":")) return ipv6Private(host);
   return false;
+}
+
+export type LookupLike = (hostname: string) => Promise<{ address: string }[]>;
+
+const defaultLookup: LookupLike = async (hostname) => (await import("node:dns/promises")).lookup(hostname, { all: true, verbatim: true });
+
+/** A hostname is only read if EVERY address it resolves to is public. */
+export async function assertResolvesPublic(hostname: string, lookup: LookupLike = defaultLookup): Promise<void> {
+  if (isIpLiteral(hostname)) return;
+  let addresses: { address: string }[];
+  try {
+    addresses = await lookup(hostname.replace(/^\[|\]$/g, ""));
+  } catch {
+    throw new Error("That address could not be looked up.");
+  }
+  if (addresses.length === 0) throw new Error("That address could not be looked up.");
+  if (addresses.some((entry) => isPrivateHost(entry.address))) throw new Error("That address resolves to a private network and is not read.");
 }
 
 export function assertPublicHttpUrl(value: string): URL {
@@ -111,9 +161,10 @@ async function readLimited(response: Response): Promise<string> {
   return new TextDecoder().decode(bytes);
 }
 
-async function getPage(start: URL, fetchImpl: FetchLike): Promise<{ html: string; url: URL }> {
+async function getPage(start: URL, fetchImpl: FetchLike, lookup: LookupLike): Promise<{ html: string; url: URL }> {
   let url = start;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    await assertResolvesPublic(url.hostname, lookup);
     const response = await fetchImpl(url.toString(), {
       redirect: "manual",
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -131,14 +182,14 @@ async function getPage(start: URL, fetchImpl: FetchLike): Promise<{ html: string
   throw new Error("The site redirected too many times.");
 }
 
-export async function fetchSiteText(website: string, fetchImpl: FetchLike = fetch): Promise<SiteText> {
+export async function fetchSiteText(website: string, fetchImpl: FetchLike = fetch, lookup: LookupLike = defaultLookup): Promise<SiteText> {
   const start = assertPublicHttpUrl(website);
-  const home = await getPage(start, fetchImpl);
+  const home = await getPage(start, fetchImpl, lookup);
   const meta = extractMeta(home.html);
   const parts = [`## ${home.url.toString()}\n${htmlToText(home.html)}`];
   for (const link of extraLinks(home.html, home.url)) {
     try {
-      const page = await getPage(assertPublicHttpUrl(link), fetchImpl);
+      const page = await getPage(assertPublicHttpUrl(link), fetchImpl, lookup);
       parts.push(`## ${link}\n${htmlToText(page.html)}`);
     } catch {
       continue;

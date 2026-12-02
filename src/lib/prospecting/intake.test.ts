@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyReply, approveProspect, dueToday, markStepSent, recordDraft } from "@/lib/prospecting/campaign";
-import { addProspects, csvToInputs } from "@/lib/prospecting/intake";
-import { defaultDiscoveryStore, prospectKey } from "@/lib/prospecting/model";
+import { MAX_CSV_ROWS, addProspects, csvToInputs } from "@/lib/prospecting/intake";
+import { BUILDING_DESIGN_PRESET, defaultDiscoveryStore, prospectKey } from "@/lib/prospecting/model";
 import { makeAgent, makeFacts } from "@/lib/prospecting/testkit";
 
 const TODAY = "2026-12-02";
@@ -82,5 +82,77 @@ describe("campaign", () => {
     expect(unsub.blocklist).toContain("jane@northwind.com");
     const interested = applyReply(store, approved.id, { ...record, class: "interested" }, NOW);
     expect(interested.prospects[0].status).toBe("approved");
+  });
+});
+
+describe("intake rules", () => {
+  it("defaults a missing signal date to today and rejects a malformed one", () => {
+    const result = addProspects(defaultDiscoveryStore, agent, [{ facts: makeFacts(), signal: { type: "buying-event", note: "x", at: "" } }, { facts: makeFacts({ name: "Bad" }), signal: { type: "buying-event", note: "x", at: "yesterday" } }], NOW, TODAY);
+    expect(result.store.prospects[0].signals[0].at).toBe(TODAY);
+    expect(result.skipped).toHaveLength(1);
+    const csv = csvToInputs("name,signalType,signalAt\nAda,buying-event,soon\nBob,buying-event,");
+    expect(csv.skipped).toHaveLength(1);
+    expect(csv.inputs[0].signal?.at).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+  it("caps a CSV import and reports the overflow", () => {
+    const rows = Array.from({ length: MAX_CSV_ROWS + 25 }, (_, index) => `P${index}`).join("\n");
+    const { inputs, capped } = csvToInputs(`name\n${rows}`);
+    expect(inputs).toHaveLength(MAX_CSV_ROWS);
+    expect(capped).toBe(25);
+  });
+  it("sends a prospect with no title or industry to review with a note, even with Review Mode off", () => {
+    const open = makeAgent({ reviewMode: false, strictness: "high-precision", icp: { ...agent.icp, roles: ["COO"] } });
+    const thin = addProspects(defaultDiscoveryStore, open, [{ facts: { ...makeFacts(), title: "", industry: "" } }], NOW, TODAY).store.prospects[0];
+    expect(thin.status).toBe("pending-review");
+    expect(thin.reviewNote).toMatch(/Not enough facts/);
+  });
+  it("still applies the blocklist and excluded keywords to a thin prospect", () => {
+    const strict = makeAgent({ icp: { ...agent.icp, excludedKeywords: ["crypto"] } });
+    const out = addProspects({ ...defaultDiscoveryStore, blocklist: ["northwind"] }, strict, [{ facts: { ...makeFacts(), title: "", industry: "" } }, { facts: { ...makeFacts({ name: "B", company: "Other" }), title: "", industry: "", about: "crypto" } }], NOW, TODAY);
+    expect(out.store.prospects.map((prospect) => prospect.status)).toEqual(["discarded", "discarded"]);
+  });
+});
+
+describe("approve and mark sent", () => {
+  const base = addProspects(defaultDiscoveryStore, agent, [input({ email: "jane@northwind.com" })], NOW, TODAY).store;
+  it("approving twice keeps the campaign history", () => {
+    const first = approveProspect(base.prospects[0], agent, NOW, TODAY);
+    const sent = markStepSent(first, agent, NOW, TODAY);
+    expect(approveProspect(sent, agent, NOW, TODAY)).toBe(sent);
+    expect(approveProspect(sent, agent, NOW, TODAY).campaign.history).toHaveLength(1);
+  });
+  it("does not approve a stopped lead", () => {
+    const stopped = { ...base.prospects[0], status: "stopped" as const };
+    expect(approveProspect(stopped, agent, NOW, TODAY).status).toBe("stopped");
+  });
+});
+
+describe("unsubscribe reaches every agent", () => {
+  it("stops the same person under another agent and keeps them out of Due today", () => {
+    const other = makeAgent({ id: "agent-2", name: "Client", reviewMode: false });
+    const one = addProspects(defaultDiscoveryStore, makeAgent({ reviewMode: false }), [input({ email: "jane@northwind.com" })], NOW, TODAY).store;
+    const both = addProspects(one, other, [input({ email: "jane@northwind.com" })], NOW, TODAY).store;
+    expect(both.prospects).toHaveLength(2);
+    const record = { id: "r", at: NOW, incoming: "unsubscribe", class: "unsubscribe" as const, draft: "ok", draftedBy: "template" as const };
+    const after = applyReply(both, both.prospects[0].id, record, NOW);
+    expect(after.prospects.map((prospect) => prospect.status)).toEqual(["stopped", "stopped"]);
+    expect(dueToday(both.prospects, TODAY, after.blocklist)).toHaveLength(0);
+    expect(dueToday(both.prospects, TODAY)).toHaveLength(2);
+  });
+});
+
+describe("building design preset", () => {
+  it("does not discard a typical architect under High Precision, and never fires the service-provider exclusion", () => {
+    const preset = makeAgent({ strictness: "high-precision", icp: { ...BUILDING_DESIGN_PRESET.icp, mandatoryKeywords: [] }, pitch: BUILDING_DESIGN_PRESET.pitch });
+    const architect = makeFacts({ name: "Sam Lee", title: "Principal Architect", company: "Lee Architectural Services", companySize: "11-50", industry: "Architectural services", about: "An architecture practice delivering schools and housing." });
+    const result = addProspects(defaultDiscoveryStore, preset, [{ facts: architect }], NOW, TODAY);
+    expect(result.store.prospects[0].status).toBe("pending-review");
+    expect(result.store.prospects[0].discardReason).toBeUndefined();
+    expect(BUILDING_DESIGN_PRESET.icp.excludeServiceProviders).toBe(false);
+  });
+  it("discards a structural engineering or MEP firm", () => {
+    const preset = makeAgent({ icp: BUILDING_DESIGN_PRESET.icp });
+    const firm = makeFacts({ title: "Principal", industry: "Architecture", about: "Structural engineering for towers" });
+    expect(addProspects(defaultDiscoveryStore, preset, [{ facts: firm }], NOW, TODAY).store.prospects[0].status).toBe("discarded");
   });
 });

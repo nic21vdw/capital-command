@@ -26,6 +26,15 @@ describe("draftReply", () => {
     expect(out.draftedBy).toBe("template");
     expect(out.body).toContain("free");
   });
+  it("lets the text's not-interested beat a model that says interested", async () => {
+    const out = await draftReply("Not interested, thanks", prospect, agent, { runAi: async () => ({ text: '{"class":"interested","reply":"Great!"}', refused: false }) });
+    expect(out.class).toBe("not-interested");
+    expect(out.body).not.toContain("Great");
+  });
+  it("takes the model's stop when the text alone looks harmless", async () => {
+    const out = await draftReply("Hmm ok", prospect, agent, { runAi: async () => ({ text: '{"class":"unsubscribe","reply":"x"}', refused: false }) });
+    expect(out.class).toBe("unsubscribe");
+  });
   it("never lets the model soften an unsubscribe", async () => {
     const out = await draftReply("unsubscribe", prospect, agent, { runAi: async () => ({ text: '{"class":"question","reply":"But wait!"}', refused: false }) });
     expect(out.class).toBe("unsubscribe");

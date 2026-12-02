@@ -17,6 +17,9 @@ export const SIGNAL_TYPES = [
   "tech-stack",
   "engaging-with-you",
   "website-visitor",
+  "tender-or-rfp",
+  "permit-filing",
+  "project-announcement",
   "lookalike",
   "import"
 ] as const;
@@ -49,7 +52,10 @@ const list = z.array(z.string().trim().min(1)).default([]);
 export const signalSchema = z.object({
   type: z.enum(SIGNAL_TYPES),
   note: text,
-  at: z.string().default(""),
+  at: z
+    .string()
+    .default("")
+    .refine((value) => value === "" || /^\d{4}-\d{2}-\d{2}/.test(value) && !Number.isNaN(Date.parse(value.slice(0, 10))), "Signal date must be YYYY-MM-DD"),
   url: z.string().optional()
 });
 export type Signal = z.infer<typeof signalSchema>;
@@ -86,6 +92,7 @@ export const pitchSchema = z.object({
   callToAction: text
 });
 export type Pitch = z.infer<typeof pitchSchema>;
+export type AgentPreset = { icp: Icp; pitch: Pitch };
 
 export const bestCustomerSchema = z.object({
   name: text,
@@ -109,7 +116,7 @@ export function defaultCampaign(): CampaignStep[] {
       id: "invite",
       kind: "linkedin-invite",
       delayDays: 0,
-      prompt: "A short, human connection note that names the one thing that made you reach out now. No pitch, no links."
+      prompt: "A short, human connection note. Mention what made you reach out only as 'I saw this' plus the project, tender or note by name. No pitch, no links."
     },
     {
       id: "message",
@@ -121,7 +128,7 @@ export function defaultCampaign(): CampaignStep[] {
       id: "email",
       kind: "email",
       delayDays: 2,
-      prompt: "A concise email that restates the value in one sentence and offers the free AI opportunity audit. One clear ask."
+      prompt: "A concise email. The why-now line names the project, tender or permit the signal refers to, and claims nothing about their compliance or business. Restate the value in one sentence and offer the free AI opportunity audit. One clear ask."
     },
     {
       id: "email-follow-up",
@@ -131,6 +138,24 @@ export function defaultCampaign(): CampaignStep[] {
     }
   ];
 }
+
+export const BUILDING_DESIGN_PRESET: AgentPreset = {
+  icp: {
+    roles: ["principal", "partner", "project architect", "BIM manager", "design technology lead", "director of operations", "preconstruction manager", "estimator", "project manager", "VP operations"],
+    industries: ["architecture", "architectural services", "general contracting", "construction management", "design-build"],
+    companySizes: [],
+    locations: [],
+    excludeServiceProviders: false,
+    excludedKeywords: ["structural engineer", "structural engineering", "MEP", "mechanical engineering", "electrical engineering"],
+    mandatoryKeywords: [],
+    additionalCriteria: "Frame code compliance as tracking and organising work the design professional owns, never as the tool determining compliance."
+  },
+  pitch: {
+    valueProp: "One dashboard for your building design tools: automate the spreadsheets your team rebuilds every project and keep code compliance tracking organised in one place.",
+    proofPoints: [],
+    callToAction: ""
+  }
+};
 
 export const agentSchema = z.object({
   id: z.string().min(1),
@@ -216,7 +241,7 @@ export const replyRecordSchema = z.object({
 });
 export type ReplyRecord = z.infer<typeof replyRecordSchema>;
 
-const crmPushSchema = z.object({ id: z.string(), pushedAt: z.string() });
+const crmPushSchema = z.object({ id: z.string(), pushedAt: z.string(), noteHash: z.string().optional() });
 export const crmStateSchema = z.object({
   hubspot: crmPushSchema.optional(),
   pipedrive: crmPushSchema.optional(),
@@ -239,6 +264,7 @@ export const prospectSchema = z.object({
   consentBasis: consentBasisSchema.default({ kind: "none" }),
   status: z.enum(PROSPECT_STATUSES).default("pending-review"),
   discardReason: z.string().optional(),
+  reviewNote: z.string().optional(),
   score: scoreSchema,
   campaign: campaignStateSchema.default({ currentStep: 0, history: [], completed: false }),
   replies: z.array(replyRecordSchema).default([]),

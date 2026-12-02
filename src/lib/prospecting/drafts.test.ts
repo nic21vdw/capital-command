@@ -6,7 +6,7 @@ import { makeAgent, makeFacts, makeProspect } from "@/lib/prospecting/testkit";
 const sender: Sender = { name: "Nic V", business: "CoLateral", mailingAddress: "1 Main St, Toronto ON", email: "nic@example.com" };
 const [invite, message, email] = defaultCampaign();
 const agent = makeAgent();
-const withConsent = (consentBasis: object) => makeProspect({ consentBasis: consentBasis as never, signals: [{ type: "buying-event", note: "hiring two analysts", at: "2026-12-01" }] });
+const withConsent = (consentBasis: object) => makeProspect({ facts: makeFacts({ email: "jane@northwind.com" }), consentBasis: consentBasis as never, signals: [{ type: "buying-event", note: "hiring two analysts", at: "2026-12-01" }] });
 const ai = (body: string, subject = "Hello") => vi.fn(async () => ({ text: JSON.stringify({ subject, body }), refused: false }));
 
 describe("LinkedIn invite", () => {
@@ -52,13 +52,42 @@ describe("email gates", () => {
   });
 });
 
+describe("more email gates", () => {
+  it("refuses an email draft for a prospect with no email address", async () => {
+    const lead = makeProspect({ facts: makeFacts({ email: "" }), consentBasis: { kind: "express" } });
+    await expect(draftStep(lead, email, agent, sender, { runAi: ai("x") })).rejects.toThrow(/email address/);
+  });
+});
+
+describe("plain templates", () => {
+  const lead = makeProspect({ facts: makeFacts({ name: "Dana Smith", email: "d@x.com" }), consentBasis: { kind: "express" }, signals: [{ type: "topic-engagement", note: "Commented on my post about invoice automation", at: "2026-12-01" }] });
+  it("never pastes the signal note as a sentence of its own", async () => {
+    const invite = await draftStep(lead, invite_(), agent, sender, { runAi: async () => null });
+    expect(invite.body).toContain('I saw this: "Commented on my post about invoice automation"');
+    expect(invite.body).not.toMatch(/Hi Dana, Commented/);
+    const mail = await draftStep(lead, email, agent, sender, { runAi: async () => null });
+    expect(mail.body).toMatch(/^Hi Dana,\n\nI saw this: "/);
+    expect(mail.body).toContain("Cut admin time in half.");
+    expect(mail.body).toContain("Book the free audit?");
+  });
+  it("reads cleanly with no signal note", async () => {
+    const bare = makeProspect({ facts: makeFacts({ name: "Dana Smith" }), signals: [] });
+    const invite = await draftStep(bare, invite_(), agent, sender, { runAi: async () => null });
+    expect(invite.body).toBe("Hi Dana, I came across your profile and thought it was worth connecting. I work with Logistics teams.");
+  });
+});
+
+function invite_() {
+  return invite;
+}
+
 describe("email footer", () => {
   it("appends sender, address and the unsubscribe line", async () => {
     const draft = await draftStep(withConsent({ kind: "express" }), email, agent, sender, { runAi: ai("Body text") });
     expect(draft.subject).toBe("Hello");
     expect(draft.body.startsWith("Body text")).toBe(true);
     expect(draft.body).toContain("Sent by Nic V, CoLateral.");
-    expect(draft.body).toContain("1 Main St, Toronto ON");
+    expect(draft.body).toContain("1 Main St, Toronto ON | nic@example.com");
     expect(draft.body.endsWith("Reply 'unsubscribe' and I won't contact you again.")).toBe(true);
   });
   it("names the client when sending on their behalf", async () => {

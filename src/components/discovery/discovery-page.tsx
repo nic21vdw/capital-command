@@ -15,6 +15,7 @@ import { todayLocal } from "@/lib/execution/dates";
 import { dueToday } from "@/lib/prospecting/campaign";
 import {
   CONSENT_KINDS,
+  BUILDING_DESIGN_PRESET,
   SIGNAL_TYPES,
   STEP_KINDS,
   STRICTNESS_MODES,
@@ -30,7 +31,7 @@ import {
 
 const labelClass = "text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]";
 
-const TIER_TONE: Record<string, BadgeTone> = { hot: "danger", warm: "warning", cold: "neutral" };
+const TIER_TONE: Record<string, BadgeTone> = { hot: "accent", warm: "warning", cold: "neutral" };
 const STATUS_TONE: Record<ProspectStatus, BadgeTone> = { "pending-review": "info", approved: "success", discarded: "neutral", stopped: "warning", won: "accent" };
 const STRICTNESS_LABELS: Record<string, string> = { "high-precision": "High Precision", broader: "Broader", skip: "Skip ICP Filtering & Scoring" };
 const CONSENT_LABELS: Record<ConsentKind, string> = {
@@ -171,6 +172,23 @@ function agentFromForm(form: AgentForm) {
   };
 }
 
+function presetFields(): Partial<AgentForm> {
+  const { icp, pitch } = BUILDING_DESIGN_PRESET;
+  return {
+    roles: joinList(icp.roles),
+    industries: joinList(icp.industries),
+    companySizes: joinList(icp.companySizes),
+    locations: joinList(icp.locations),
+    excludeServiceProviders: icp.excludeServiceProviders,
+    excludedKeywords: joinList(icp.excludedKeywords),
+    mandatoryKeywords: joinList(icp.mandatoryKeywords),
+    additionalCriteria: icp.additionalCriteria,
+    valueProp: pitch.valueProp,
+    proofPoints: pitch.proofPoints.join("\n"),
+    callToAction: pitch.callToAction
+  };
+}
+
 const EMPTY_PROSPECT = { name: "", title: "", company: "", companySize: "", industry: "", location: "", linkedinUrl: "", email: "", website: "", about: "", signalType: "topic-engagement" as SignalType, signalNote: "", signalAt: "", consentKind: "none" as ConsentKind, consentSource: "" };
 
 export function DiscoveryPage() {
@@ -182,7 +200,7 @@ export function DiscoveryPage() {
   const [siteUrl, setSiteUrl] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [senderForm, setSenderForm] = useState<DiscoveryStore["sender"] | null>(null);
-  const [blocklistText, setBlocklistText] = useState<string | null>(null);
+  const [blocklistAdd, setBlocklistAdd] = useState("");
   const [prospectForm, setProspectForm] = useState(EMPTY_PROSPECT);
   const [csv, setCsv] = useState("");
   const [selectedId, setSelectedId] = useState("");
@@ -239,7 +257,7 @@ export function DiscoveryPage() {
     [store, activeAgentId]
   );
   const pending = prospects.filter((prospect) => prospect.status === "pending-review");
-  const due = dueToday(prospects, todayLocal());
+  const due = dueToday(prospects, todayLocal(), store?.blocklist ?? []);
   const selected = prospects.find((prospect) => prospect.id === selectedId) ?? null;
   const approvedCount = prospects.filter((prospect) => prospect.status === "approved").length;
 
@@ -298,11 +316,10 @@ export function DiscoveryPage() {
       toast.success("Sender identity saved");
     });
 
-  const saveBlocklist = () =>
+  const changeBlocklist = (change: { add?: string[]; remove?: string[] }) =>
     run("blocklist", async () => {
-      apply(await call("PATCH", "/api/discovery", { blocklist: (blocklistText ?? "").split("\n").map((line) => line.trim()).filter(Boolean) }));
-      setBlocklistText(null);
-      toast.success("Blocklist saved");
+      apply(await call("PATCH", "/api/discovery", change));
+      setBlocklistAdd("");
     });
 
   const addProspect = () =>
@@ -359,7 +376,7 @@ export function DiscoveryPage() {
 
   const sent = (prospectId: string) =>
     run(`sent-${prospectId}`, async () => {
-      apply(await call("POST", "/api/discovery/mark-sent", { prospectId }));
+      apply(await call("POST", "/api/discovery/mark-sent", { prospectId, expectedStep: prospects.find((entry) => entry.id === prospectId)?.campaign.currentStep ?? 0 }));
       setLastDraft(null);
     });
 
@@ -450,6 +467,7 @@ export function DiscoveryPage() {
           </label>
           {agent ? <Button variant="secondary" onClick={() => setForm(formFromAgent(agent))}>Edit agent</Button> : null}
           <Button variant="secondary" onClick={() => setForm({ ...EMPTY_AGENT })}>New blank agent</Button>
+          <Button variant="secondary" onClick={() => setForm({ ...EMPTY_AGENT, ...presetFields() })}>Start from the building design preset</Button>
           <label className="block min-w-64 flex-1">
             <span className={labelClass}>New agent from website</span>
             <Input className="mt-1.5" placeholder="https://client-site.com" value={siteUrl} onChange={(event) => setSiteUrl(event.target.value)} />
@@ -532,111 +550,12 @@ export function DiscoveryPage() {
         </Card>
       ) : null}
 
-      <Card className="mt-5">
-        <h2 className="text-lg font-semibold text-white">Sender identity and blocklist</h2>
-        <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-          Every email draft ends with this identity and an unsubscribe line (CASL and CAN-SPAM), and will not draft without all four fields. People who unsubscribe are added to the blocklist and never contacted.
-        </p>
-        <div className="mt-4 grid gap-4 lg:grid-cols-4">
-          {(["name", "business", "mailingAddress", "email"] as const).map((key) => (
-            <label key={key} className="block">
-              <span className={labelClass}>{key === "mailingAddress" ? "Mailing address" : key}</span>
-              <Input className="mt-1.5" value={sender[key]} onChange={(event) => setSenderForm({ ...sender, [key]: event.target.value })} />
-            </label>
-          ))}
-        </div>
-        <Button className="mt-3" variant="secondary" onClick={() => void saveSender()} disabled={!senderForm}>Save sender</Button>
-        <label className="mt-5 block">
-          <span className={labelClass}>Blocklist (one email, LinkedIn URL, domain or company per line)</span>
-          <Textarea className="mt-1.5 min-h-20" value={blocklistText ?? (store?.blocklist ?? []).join("\n")} onChange={(event) => setBlocklistText(event.target.value)} />
-        </label>
-        <Button className="mt-3" variant="secondary" onClick={() => void saveBlocklist()} disabled={blocklistText === null}>Save blocklist</Button>
-      </Card>
-
       {!agent ? (
         <Card className="mt-5">
           <p className="text-sm text-[var(--muted-foreground)]">Make an agent first: paste a website above and let it learn the business, or start from a blank one.</p>
         </Card>
       ) : (
         <>
-          <Card className="mt-5">
-            <h2 className="text-lg font-semibold text-white">Add prospects</h2>
-            <p className="mt-1 text-sm text-[var(--muted-foreground)]">Paste a prospect and the signal you saw yourself, for example LinkedIn activity. Nothing is read from LinkedIn by software.</p>
-            <div className="mt-4 grid gap-3 lg:grid-cols-4">
-              {(
-                [
-                  ["name", "Name"],
-                  ["title", "Title"],
-                  ["company", "Company"],
-                  ["companySize", "Company size"],
-                  ["industry", "Industry"],
-                  ["location", "Location"],
-                  ["linkedinUrl", "LinkedIn URL"],
-                  ["email", "Email (optional)"],
-                  ["website", "Website"]
-                ] as const
-              ).map(([key, label]) => (
-                <label key={key} className="block">
-                  <span className={labelClass}>{label}</span>
-                  <Input className="mt-1.5" value={prospectForm[key]} onChange={(event) => setProspectField(key, event.target.value)} />
-                </label>
-              ))}
-              <label className="block">
-                <span className={labelClass}>Signal</span>
-                <Select className="mt-1.5" value={prospectForm.signalType} onChange={(event) => setProspectField("signalType", event.target.value as SignalType)}>
-                  {SIGNAL_TYPES.filter((type) => type !== "lookalike").map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <label className="block">
-                <span className={labelClass}>What you saw</span>
-                <Input className="mt-1.5" value={prospectForm.signalNote} onChange={(event) => setProspectField("signalNote", event.target.value)} />
-              </label>
-              <label className="block">
-                <span className={labelClass}>Date seen</span>
-                <Input className="mt-1.5" type="date" value={prospectForm.signalAt} onChange={(event) => setProspectField("signalAt", event.target.value)} />
-              </label>
-              <label className="block">
-                <span className={labelClass}>Email consent basis</span>
-                <Select className="mt-1.5" value={prospectForm.consentKind} onChange={(event) => setProspectField("consentKind", event.target.value as ConsentKind)}>
-                  {CONSENT_KINDS.map((kind) => (
-                    <option key={kind} value={kind}>
-                      {CONSENT_LABELS[kind]}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              {prospectForm.consentKind === "conspicuous-publication" || prospectForm.consentKind === "referral" ? (
-                <label className="block">
-                  <span className={labelClass}>{prospectForm.consentKind === "referral" ? "Referred by" : "Where it was published (URL)"}</span>
-                  <Input className="mt-1.5" value={prospectForm.consentSource} onChange={(event) => setProspectField("consentSource", event.target.value)} />
-                </label>
-              ) : null}
-            </div>
-            <label className="mt-3 block">
-              <span className={labelClass}>About (their headline or company description)</span>
-              <Textarea className="mt-1.5 min-h-16" value={prospectForm.about} onChange={(event) => setProspectField("about", event.target.value)} />
-            </label>
-            <Button className="mt-3" onClick={() => void addProspect()} disabled={!prospectForm.name.trim() || busy === "add"}>Add prospect</Button>
-
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
-              <div>
-                <span className={labelClass}>CSV import</span>
-                <p className="mt-1 text-xs text-[var(--muted-foreground)]">name,title,company,companySize,industry,location,linkedinUrl,email,website,about,signalType,signalNote,signalAt</p>
-                <Textarea className="mt-1.5 min-h-24 font-mono text-xs" value={csv} onChange={(event) => setCsv(event.target.value)} />
-                <Button className="mt-2" variant="secondary" onClick={() => void importCsv()} disabled={!csv.trim() || busy === "import"}>Import CSV</Button>
-              </div>
-              <div>
-                <span className={labelClass}>From Listening</span>
-                <p className="mt-1 text-xs text-[var(--muted-foreground)]">Files the Listening hits that mention this agent&apos;s competitors or topic keywords as prospects. Listening itself is only read.</p>
-                <Button className="mt-2" variant="secondary" onClick={() => void pullListening()} disabled={busy === "listening"}>Pull from Listening</Button>
-              </div>
-            </div>
-          </Card>
-
           <Card className="mt-5">
             <h2 className="text-lg font-semibold text-white">Review queue <span className="text-[var(--muted-foreground)]">{pending.length}</span></h2>
             {pending.length === 0 ? (
@@ -649,6 +568,7 @@ export function DiscoveryPage() {
                       <span className="font-medium text-white">{prospect.facts.name}</span>
                       <span className="ml-2 text-sm text-[var(--muted-foreground)]">{[prospect.facts.title, prospect.facts.company].filter(Boolean).join(" at ")}</span>
                       <Badge className="ml-2" tone={TIER_TONE[prospect.score.tier]}>{prospect.score.tier} {prospect.score.total}</Badge>
+                      {prospect.reviewNote ? <span className="mt-0.5 block text-xs text-[var(--muted-foreground)]">{prospect.reviewNote}</span> : null}
                     </button>
                     <span className="flex gap-2">
                       <Button onClick={() => void act(prospect.id, "approve")}>Approve</Button>
@@ -794,6 +714,121 @@ export function DiscoveryPage() {
               ) : null}
             </Card>
           ) : null}
+          <details className="mt-8 rounded-xl border border-[var(--border)] p-4" open={prospects.length === 0}>
+            <summary className="cursor-pointer text-lg font-semibold text-white">Setup: sender identity, blocklist, add prospects, import</summary>
+      <Card className="mt-4">
+        <h2 className="text-lg font-semibold text-white">Sender identity and blocklist</h2>
+        <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+          Every email draft ends with this identity and an unsubscribe line (CASL and CAN-SPAM), and will not draft without all four fields. People who unsubscribe are added to the blocklist and never contacted.
+        </p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-4">
+          {(["name", "business", "mailingAddress", "email"] as const).map((key) => (
+            <label key={key} className="block">
+              <span className={labelClass}>{key === "mailingAddress" ? "Mailing address" : key}</span>
+              <Input className="mt-1.5" value={sender[key]} onChange={(event) => setSenderForm({ ...sender, [key]: event.target.value })} />
+            </label>
+          ))}
+        </div>
+        <Button className="mt-3" variant="secondary" onClick={() => void saveSender()} disabled={!senderForm}>Save sender</Button>
+        <div className="mt-5">
+          <span className={labelClass}>Blocklist (never contacted, under any agent)</span>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {(store?.blocklist ?? []).map((entry) => (
+              <li key={entry} className="flex items-center gap-1 rounded-full border border-[var(--border)] bg-white/5 px-3 py-1 text-xs text-white">
+                {entry}
+                <button type="button" aria-label={`Remove ${entry} from the blocklist`} className="ml-1 text-[var(--muted-foreground)] hover:text-white" onClick={() => void changeBlocklist({ remove: [entry] })}>
+                  x
+                </button>
+              </li>
+            ))}
+            {(store?.blocklist ?? []).length === 0 ? <li className="text-xs text-[var(--muted-foreground)]">Nobody yet.</li> : null}
+          </ul>
+          <Textarea className="mt-2 min-h-16" placeholder="Add entries, one per line: an email, LinkedIn URL, domain or company" value={blocklistAdd} onChange={(event) => setBlocklistAdd(event.target.value)} />
+          <Button className="mt-2" variant="secondary" disabled={!blocklistAdd.trim()} onClick={() => void changeBlocklist({ add: blocklistAdd.split("\n").map((line) => line.trim()).filter(Boolean) })}>
+            Add to blocklist
+          </Button>
+        </div>
+      </Card>
+
+          <Card className="mt-4">
+            <h2 className="text-lg font-semibold text-white">Add prospects</h2>
+            <p className="mt-1 text-sm text-[var(--muted-foreground)]">Paste a prospect and the signal you saw yourself, for example LinkedIn activity. Nothing is read from LinkedIn by software.</p>
+            <div className="mt-4 grid gap-3 lg:grid-cols-4">
+              {(
+                [
+                  ["name", "Name"],
+                  ["title", "Title"],
+                  ["company", "Company"],
+                  ["companySize", "Company size"],
+                  ["industry", "Industry"],
+                  ["location", "Location"],
+                  ["linkedinUrl", "LinkedIn URL"],
+                  ["email", "Email (optional)"],
+                  ["website", "Website"]
+                ] as const
+              ).map(([key, label]) => (
+                <label key={key} className="block">
+                  <span className={labelClass}>{label}</span>
+                  <Input className="mt-1.5" value={prospectForm[key]} onChange={(event) => setProspectField(key, event.target.value)} />
+                </label>
+              ))}
+              <label className="block">
+                <span className={labelClass}>Signal</span>
+                <Select className="mt-1.5" value={prospectForm.signalType} onChange={(event) => setProspectField("signalType", event.target.value as SignalType)}>
+                  {SIGNAL_TYPES.filter((type) => type !== "lookalike").map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className="block">
+                <span className={labelClass}>What you saw</span>
+                <Input className="mt-1.5" value={prospectForm.signalNote} onChange={(event) => setProspectField("signalNote", event.target.value)} />
+              </label>
+              <label className="block">
+                <span className={labelClass}>Date seen</span>
+                <Input className="mt-1.5" type="date" value={prospectForm.signalAt} onChange={(event) => setProspectField("signalAt", event.target.value)} />
+              </label>
+              <label className="block">
+                <span className={labelClass}>Email consent basis</span>
+                <Select className="mt-1.5" value={prospectForm.consentKind} onChange={(event) => setProspectField("consentKind", event.target.value as ConsentKind)}>
+                  {CONSENT_KINDS.map((kind) => (
+                    <option key={kind} value={kind}>
+                      {CONSENT_LABELS[kind]}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              {prospectForm.consentKind === "conspicuous-publication" || prospectForm.consentKind === "referral" ? (
+                <label className="block">
+                  <span className={labelClass}>{prospectForm.consentKind === "referral" ? "Referred by" : "Where it was published (URL)"}</span>
+                  <Input className="mt-1.5" value={prospectForm.consentSource} onChange={(event) => setProspectField("consentSource", event.target.value)} />
+                </label>
+              ) : null}
+            </div>
+            <label className="mt-3 block">
+              <span className={labelClass}>About (their headline or company description)</span>
+              <Textarea className="mt-1.5 min-h-16" value={prospectForm.about} onChange={(event) => setProspectField("about", event.target.value)} />
+            </label>
+            <Button className="mt-3" onClick={() => void addProspect()} disabled={!prospectForm.name.trim() || busy === "add"}>Add prospect</Button>
+
+            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+              <div>
+                <span className={labelClass}>CSV import</span>
+                <code className="mt-1 block break-all rounded-md bg-white/5 p-2 text-[11px] leading-relaxed text-[var(--muted-foreground)]">name, title, company, companySize, industry, location, linkedinUrl, email, website, about, signalType, signalNote, signalAt (up to 500 rows)</code>
+                <Textarea className="mt-1.5 min-h-24 font-mono text-xs" value={csv} onChange={(event) => setCsv(event.target.value)} />
+                <Button className="mt-2" variant="secondary" onClick={() => void importCsv()} disabled={!csv.trim() || busy === "import"}>Import CSV</Button>
+              </div>
+              <div>
+                <span className={labelClass}>From Listening</span>
+                <p className="mt-1 text-xs text-[var(--muted-foreground)]">Files the Listening hits that mention this agent&apos;s competitors or topic keywords as prospects. Listening itself is only read.</p>
+                <Button className="mt-2" variant="secondary" onClick={() => void pullListening()} disabled={busy === "listening"}>Pull from Listening</Button>
+              </div>
+            </div>
+          </Card>
+
+          </details>
         </>
       )}
     </div>

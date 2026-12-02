@@ -14,7 +14,9 @@ import {
   type ProspectInput,
   type Signal
 } from "@/lib/prospecting/model";
-import { scoreProspect } from "@/lib/prospecting/scoring";
+import { THIN_FACTS_NOTE, dateOf, scoreProspect } from "@/lib/prospecting/scoring";
+
+export const MAX_CSV_ROWS = 500;
 
 export type IntakeResult = {
   store: DiscoveryStore;
@@ -41,15 +43,24 @@ export function addProspects(
   today = todayLocal()
 ): IntakeResult {
   const prospects = [...store.prospects];
+  const index = new Map<string, number>();
+  prospects.forEach((prospect, at) => {
+    if (prospect.agentId === agent.id) index.set(prospectKey(prospect.facts), at);
+  });
   let added = 0;
   let merged = 0;
   let discarded = 0;
   const skipped: IntakeResult["skipped"] = [];
 
-  inputs.forEach((input) => {
+  inputs.forEach((raw, position) => {
+    if (raw.signal && raw.signal.at && !dateOf(raw.signal.at)) {
+      skipped.push({ index: position, reason: "Signal date must be YYYY-MM-DD." });
+      return;
+    }
+    const input = raw.signal ? { ...raw, signal: { ...raw.signal, at: raw.signal.at || today } } : raw;
     const key = prospectKey(input.facts);
-    const existingIndex = prospects.findIndex((prospect) => prospect.agentId === agent.id && prospectKey(prospect.facts) === key);
-    if (existingIndex >= 0) {
+    const existingIndex = index.get(key);
+    if (existingIndex !== undefined) {
       const existing = prospects[existingIndex];
       const signals = input.signal && !existing.signals.some((signal) => sameSignal(signal, input.signal as Signal)) ? [...existing.signals, input.signal] : existing.signals;
       const outcome = scoreProspect(existing.facts, signals, agent, store.blocklist, today);
@@ -59,8 +70,9 @@ export function addProspects(
     }
     const signals = input.signal ? [input.signal] : [];
     const outcome = scoreProspect(input.facts, signals, agent, store.blocklist, today);
-    const status = !outcome.isLead ? "discarded" : agent.reviewMode ? "pending-review" : "approved";
+    const status = !outcome.isLead ? "discarded" : outcome.thin || agent.reviewMode ? "pending-review" : "approved";
     if (status === "discarded") discarded += 1;
+    index.set(key, prospects.length);
     prospects.push({
       id: makeId("prospect"),
       agentId: agent.id,
@@ -69,6 +81,7 @@ export function addProspects(
       consentBasis: input.consentBasis ?? { kind: "none" },
       status,
       discardReason: outcome.discardReason,
+      reviewNote: outcome.thin ? THIN_FACTS_NOTE : undefined,
       score: outcome.score,
       campaign: status === "approved" ? startCampaign(agent, today) : emptyCampaign(),
       replies: [],
@@ -89,10 +102,11 @@ export function rescoreProspect(prospect: Prospect, agent: Agent, blocklist: rea
 const SIGNAL_SET: ReadonlySet<string> = new Set(SIGNAL_TYPES);
 
 /** CSV text to prospect inputs. Header: name,title,company,companySize,industry,location,linkedinUrl,email,website,about,signalType,signalNote,signalAt. */
-export function csvToInputs(csv: string): { inputs: ProspectInput[]; skipped: { index: number; reason: string }[] } {
+export function csvToInputs(csv: string): { inputs: ProspectInput[]; skipped: { index: number; reason: string }[]; capped: number } {
   const inputs: ProspectInput[] = [];
   const skipped: { index: number; reason: string }[] = [];
-  csvRecords(csv).forEach((record, index) => {
+  const records = csvRecords(csv);
+  records.slice(0, MAX_CSV_ROWS).forEach((record, index) => {
     const facts = factsSchema.safeParse({
       name: record.name ?? "",
       title: record.title ?? "",
@@ -116,9 +130,14 @@ export function csvToInputs(csv: string): { inputs: ProspectInput[]; skipped: { 
         skipped.push({ index, reason: `Unknown signal type "${type}".` });
         return;
       }
-      signal = signalSchema.parse({ type, note: record.signalnote ?? "", at: record.signalat ?? "" });
+      const parsed = signalSchema.safeParse({ type, note: record.signalnote ?? "", at: record.signalat ?? "" });
+      if (!parsed.success) {
+        skipped.push({ index, reason: "Signal date must be YYYY-MM-DD." });
+        return;
+      }
+      signal = { ...parsed.data, at: parsed.data.at || todayLocal() };
     } else signal = signalSchema.parse({ type: "import", note: "CSV import", at: todayLocal() });
     inputs.push({ facts: facts.data, signal });
   });
-  return { inputs, skipped };
+  return { inputs, skipped, capped: Math.max(0, records.length - MAX_CSV_ROWS) };
 }

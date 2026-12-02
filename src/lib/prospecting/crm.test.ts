@@ -18,7 +18,9 @@ describe("HubSpot", () => {
     expect(url).toBe("https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert");
     expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${TOKEN}`);
     const body = JSON.parse(String(init.body));
-    expect(body.inputs[0]).toMatchObject({ idProperty: "email", id: "jane@northwind.com", properties: { firstname: "Jane", lastname: "Doe", jobtitle: "Operations Manager", hs_lead_status: "NEW" } });
+    expect(body.inputs[0]).toMatchObject({ idProperty: "email", id: "jane@northwind.com", properties: { firstname: "Jane", lastname: "Doe", jobtitle: "Operations Manager", company: "Northwind" } });
+    expect(body.inputs[0].properties).not.toHaveProperty("hs_lead_status");
+    expect(body.inputs[0].properties).not.toHaveProperty("website");
   });
   it("upserts then adds an associated note, and skips a lead with no email", async () => {
     const calls: { url: string; body: { associations: unknown[]; properties: { hs_note_body: string; hs_timestamp: string } } }[] = [];
@@ -27,7 +29,8 @@ describe("HubSpot", () => {
       return url.endsWith("/upsert") ? json({ results: [{ id: "501", properties: { email: "jane@northwind.com" } }] }) : json({ id: "n1" });
     });
     const outcomes = await pushToHubspot([lead(), lead("p2", "")], TOKEN, fetchImpl);
-    expect(outcomes[0]).toEqual({ prospectId: "p1", id: "501" });
+    expect(outcomes[0]).toMatchObject({ prospectId: "p1", id: "501" });
+    expect(outcomes[0].error).toBeUndefined();
     expect(outcomes[1].error).toMatch(/email/);
     expect(calls).toHaveLength(2);
     expect(calls[1].url).toBe("https://api.hubapi.com/crm/v3/objects/notes");
@@ -47,6 +50,43 @@ describe("HubSpot", () => {
     expect(upserts).toHaveLength(2);
     expect(JSON.parse(String(upserts[0][1]?.body)).inputs).toHaveLength(100);
   });
+  it("dedupes by email, matches results by email only and reports a 207 partial response per lead", async () => {
+    const upserts: { id: string }[][] = [];
+    const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/upsert")) {
+        upserts.push(JSON.parse(String(init?.body)).inputs);
+        return json({ status: "COMPLETE", results: [{ id: "2", properties: { email: "b@x.com" } }], errors: [{ message: "Invalid email", context: { ids: ["a@x.com"] } }] }, 207);
+      }
+      return json({ id: "n" });
+    });
+    const outcomes = await pushToHubspot([lead("p1", "A@x.com"), lead("p2", "b@x.com"), lead("p3", "a@x.com")], TOKEN, fetchImpl);
+    expect(upserts[0].map((input) => input.id)).toEqual(["a@x.com", "b@x.com"]);
+    expect(outcomes[0].error).toMatch(/Invalid email/);
+    expect(outcomes[2].error).toMatch(/Invalid email/);
+    expect(outcomes[1]).toMatchObject({ id: "2" });
+    expect(outcomes[1].error).toBeUndefined();
+  });
+  it("does not fall back to result order when the email is missing from the results", async () => {
+    const fetchImpl = vi.fn(async () => json({ results: [{ id: "9", properties: { email: "other@x.com" } }] }));
+    const [outcome] = await pushToHubspot([lead()], TOKEN, fetchImpl);
+    expect(outcome.error).toMatch(/did not return a contact/);
+  });
+  it("does not add a second note when the same score and signals were already pushed", async () => {
+    const calls: string[] = [];
+    const fetchImpl = vi.fn(async (url: string) => {
+      calls.push(url);
+      return url.endsWith("/upsert") ? json({ results: [{ id: "5", properties: { email: "jane@northwind.com" } }] }) : json({ id: "n" });
+    });
+    const first = await pushToHubspot([lead()], TOKEN, fetchImpl);
+    expect(calls.filter((url) => url.endsWith("/notes"))).toHaveLength(1);
+    const again = await pushToCrm("hubspot", [makeProspect({ id: "p1", facts: makeFacts({ email: "Jane@Northwind.com" }), crm: { hubspot: { id: "5", pushedAt: "x", noteHash: first[0].noteHash } } })], { hubspot: TOKEN, pipedrive: "" }, fetchImpl);
+    expect(calls.filter((url) => url.endsWith("/notes"))).toHaveLength(1);
+    expect(again[0]).toMatchObject({ id: "5", noteHash: first[0].noteHash });
+  });
+  it("maps 403 to a missing scope", async () => {
+    const [outcome] = await pushToHubspot([lead()], TOKEN, async () => json({}, 403));
+    expect(outcome.error).toBe("HubSpot token is missing a required scope.");
+  });
   it("reports a 401 as a rejected token without leaking it", async () => {
     const [outcome] = await pushToHubspot([lead()], TOKEN, async () => json({}, 401));
     expect(outcome.error).toBe("HubSpot token rejected.");
@@ -64,7 +104,7 @@ describe("Pipedrive", () => {
       return json({ data: { id: 1 } });
     });
     const outcome = await pushToPipedrive(lead(), TOKEN, fetchImpl);
-    expect(outcome).toEqual({ prospectId: "p1", id: "77" });
+    expect(outcome).toMatchObject({ prospectId: "p1", id: "77" });
     expect(seen.map((call) => call.url.split("?")[0])).toEqual([
       "https://api.pipedrive.com/v1/persons/search",
       "https://api.pipedrive.com/api/v2/persons",

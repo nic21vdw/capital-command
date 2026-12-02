@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Prospect } from "@/lib/prospecting/model";
 
 /**
@@ -32,16 +33,22 @@ function splitName(name: string): { first: string; last: string } {
 
 export function hubspotProperties(prospect: Prospect): Record<string, string> {
   const { first, last } = splitName(prospect.facts.name);
-  return {
+  const all: Record<string, string> = {
     email: prospect.facts.email.trim().toLowerCase(),
     firstname: first,
     lastname: last,
     jobtitle: prospect.facts.title,
     company: prospect.facts.company,
-    website: prospect.facts.website,
-    hs_lead_status: "NEW"
+    website: prospect.facts.website
   };
+  return Object.fromEntries(Object.entries(all).filter(([, value]) => value.trim() !== ""));
 }
+
+export function noteHashOf(prospect: Prospect): string {
+  return createHash("sha256").update(noteText(prospect)).digest("hex").slice(0, 16);
+}
+
+export const CRM_PUSHABLE: ReadonlySet<string> = new Set(["approved", "won"]);
 
 export function noteText(prospect: Prospect): string {
   const signals = prospect.signals.map((signal) => `${signal.type}${signal.note ? `: ${signal.note}` : ""}${signal.at ? ` (${signal.at.slice(0, 10)})` : ""}`);
@@ -115,47 +122,62 @@ async function call(label: string, fetchImpl: FetchLike, request: { url: string;
   } catch {
     throw new CrmError(`${label} could not be reached.`);
   }
-  if (response.status === 401 || response.status === 403) throw new CrmError(`${label} token rejected.`);
+  if (response.status === 401) throw new CrmError(`${label} token rejected.`);
+  if (response.status === 403) throw new CrmError(`${label} token is missing a required scope.`);
   if (!response.ok) throw new CrmError(`${label} answered HTTP ${response.status}.`);
   return response.json().catch(() => ({}));
 }
 
-export type PushOutcome = { prospectId: string; id?: string; error?: string };
+export type PushOutcome = { prospectId: string; id?: string; error?: string; noteHash?: string };
 
-export async function pushToHubspot(prospects: readonly Prospect[], token: string, fetchImpl: FetchLike = fetch, now = new Date()): Promise<PushOutcome[]> {
+type BatchError = { message?: string; context?: { ids?: string[] } };
+
+export async function pushToHubspot(prospects: readonly Prospect[], token: string, fetchImpl: FetchLike = fetch, now = new Date(), lastHashes: Readonly<Record<string, string | undefined>> = {}): Promise<PushOutcome[]> {
   const outcomes = new Map<string, PushOutcome>();
-  const ready: Prospect[] = [];
+  const byEmail = new Map<string, Prospect[]>();
   for (const prospect of prospects) {
-    if (!prospect.facts.email.trim()) outcomes.set(prospect.id, { prospectId: prospect.id, error: "HubSpot needs an email address for this lead." });
-    else ready.push(prospect);
+    const email = prospect.facts.email.trim().toLowerCase();
+    if (!email) outcomes.set(prospect.id, { prospectId: prospect.id, error: "HubSpot needs an email address for this lead." });
+    else byEmail.set(email, [...(byEmail.get(email) ?? []), prospect]);
   }
-  for (let start = 0; start < ready.length; start += HUBSPOT_BATCH_MAX) {
-    const chunk = ready.slice(start, start + HUBSPOT_BATCH_MAX);
+  const unique = [...byEmail.values()].map((group) => group[0]);
+  const settle = (email: string, outcome: Omit<PushOutcome, "prospectId">) => {
+    for (const prospect of byEmail.get(email) ?? []) outcomes.set(prospect.id, { prospectId: prospect.id, ...outcome });
+  };
+  for (let start = 0; start < unique.length; start += HUBSPOT_BATCH_MAX) {
+    const chunk = unique.slice(start, start + HUBSPOT_BATCH_MAX);
     try {
-      const json = (await call("HubSpot", fetchImpl, hubspotUpsertRequest(chunk, token))) as { results?: { id?: string; properties?: { email?: string } }[] };
+      const json = (await call("HubSpot", fetchImpl, hubspotUpsertRequest(chunk, token))) as { results?: { id?: string; properties?: { email?: string } }[]; errors?: BatchError[] };
       const results = json.results ?? [];
-      for (const [index, prospect] of chunk.entries()) {
+      const errors = json.errors ?? [];
+      for (const prospect of chunk) {
         const email = prospect.facts.email.trim().toLowerCase();
-        const match = results.find((result) => result.properties?.email?.toLowerCase() === email) ?? results[index];
+        const match = results.find((result) => result.properties?.email?.toLowerCase() === email);
         if (!match?.id) {
-          outcomes.set(prospect.id, { prospectId: prospect.id, error: "HubSpot did not return a contact id." });
+          const own = errors.find((error) => error.context?.ids?.some((id) => id.toLowerCase() === email)) ?? errors[0];
+          settle(email, { error: own?.message ? `HubSpot: ${own.message}` : "HubSpot did not return a contact for this email." });
+          continue;
+        }
+        const hash = noteHashOf(prospect);
+        if (lastHashes[prospect.id] === hash) {
+          settle(email, { id: match.id, noteHash: hash });
           continue;
         }
         try {
           await call("HubSpot", fetchImpl, hubspotNoteRequest(match.id, prospect, token, now));
-          outcomes.set(prospect.id, { prospectId: prospect.id, id: match.id });
+          settle(email, { id: match.id, noteHash: hash });
         } catch (error) {
-          outcomes.set(prospect.id, { prospectId: prospect.id, id: match.id, error: `Contact saved, note failed: ${error instanceof Error ? error.message : "unknown error"}` });
+          settle(email, { id: match.id, error: `Contact saved, note failed: ${error instanceof Error ? error.message : "unknown error"}` });
         }
       }
     } catch (error) {
-      for (const prospect of chunk) outcomes.set(prospect.id, { prospectId: prospect.id, error: error instanceof Error ? error.message : "HubSpot push failed." });
+      for (const prospect of chunk) settle(prospect.facts.email.trim().toLowerCase(), { error: error instanceof Error ? error.message : "HubSpot push failed." });
     }
   }
   return prospects.map((prospect) => outcomes.get(prospect.id) ?? { prospectId: prospect.id, error: "Not pushed." });
 }
 
-export async function pushToPipedrive(prospect: Prospect, token: string, fetchImpl: FetchLike = fetch): Promise<PushOutcome> {
+export async function pushToPipedrive(prospect: Prospect, token: string, fetchImpl: FetchLike = fetch, lastHash?: string): Promise<PushOutcome> {
   const email = prospect.facts.email.trim().toLowerCase();
   if (!email) return { prospectId: prospect.id, error: "Pipedrive needs an email address for this lead." };
   try {
@@ -166,9 +188,11 @@ export async function pushToPipedrive(prospect: Prospect, token: string, fetchIm
       personId = created.data?.id;
     }
     if (personId === undefined) return { prospectId: prospect.id, error: "Pipedrive did not return a person id." };
+    const hash = noteHashOf(prospect);
+    if (lastHash === hash) return { prospectId: prospect.id, id: String(personId), noteHash: hash };
     try {
       await call("Pipedrive", fetchImpl, pipedriveNoteRequest(personId, prospect, token));
-      return { prospectId: prospect.id, id: String(personId) };
+      return { prospectId: prospect.id, id: String(personId), noteHash: hash };
     } catch (error) {
       return { prospectId: prospect.id, id: String(personId), error: `Person saved, note failed: ${error instanceof Error ? error.message : "unknown error"}` };
     }
@@ -178,12 +202,13 @@ export async function pushToPipedrive(prospect: Prospect, token: string, fetchIm
 }
 
 export async function pushToCrm(target: CrmTarget, prospects: readonly Prospect[], tokens: { hubspot: string; pipedrive: string }, fetchImpl: FetchLike = fetch): Promise<PushOutcome[]> {
+  const lastHashes = Object.fromEntries(prospects.map((prospect) => [prospect.id, prospect.crm[target]?.noteHash]));
   if (target === "hubspot") {
     if (!tokens.hubspot) return prospects.map((prospect) => ({ prospectId: prospect.id, error: "HubSpot is not configured." }));
-    return pushToHubspot(prospects, tokens.hubspot, fetchImpl);
+    return pushToHubspot(prospects, tokens.hubspot, fetchImpl, new Date(), lastHashes);
   }
   if (!tokens.pipedrive) return prospects.map((prospect) => ({ prospectId: prospect.id, error: "Pipedrive is not configured." }));
   const outcomes: PushOutcome[] = [];
-  for (const prospect of prospects) outcomes.push(await pushToPipedrive(prospect, tokens.pipedrive, fetchImpl));
+  for (const prospect of prospects) outcomes.push(await pushToPipedrive(prospect, tokens.pipedrive, fetchImpl, lastHashes[prospect.id]));
   return outcomes;
 }

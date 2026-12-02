@@ -16,19 +16,25 @@ export async function GET() {
   }
 }
 
-const patchSchema = z.object({ sender: senderSchema.optional(), blocklist: z.array(z.string()).optional() });
+function mergeBlocklist(current: readonly string[], add: readonly string[], remove: readonly string[]): string[] {
+  const removed = new Set(remove.map(normalizeBlocklistEntry));
+  const kept = current.filter((entry) => !removed.has(normalizeBlocklistEntry(entry)));
+  return [...new Set([...kept, ...add.map(normalizeBlocklistEntry).filter(Boolean)])];
+}
 
-/** PATCH { sender?, blocklist? } - the sender identity and the do-not-contact list. */
+const patchSchema = z.object({ sender: senderSchema.optional(), add: z.array(z.string()).optional(), remove: z.array(z.string()).optional() });
+
+/** PATCH { sender?, add?, remove? } - the sender identity, and entries to add to or remove from the do-not-contact list. The list is merged here, never replaced from the client's copy. */
 export async function PATCH(request: NextRequest) {
   const refused = refuseForeignOrigin(request);
   if (refused) return refused;
   const parsed = patchSchema.safeParse(await jsonBody(request));
-  if (!parsed.success || (!parsed.data.sender && !parsed.data.blocklist)) return badRequest("Send { sender } or { blocklist }.");
+  if (!parsed.success || (!parsed.data.sender && !parsed.data.add && !parsed.data.remove)) return badRequest("Send { sender } or { add, remove }.");
   try {
     const store = await updateDiscoveryStore((current) => ({
       ...current,
       sender: parsed.data.sender ?? current.sender,
-      blocklist: parsed.data.blocklist ? [...new Set(parsed.data.blocklist.map(normalizeBlocklistEntry).filter(Boolean))] : current.blocklist
+      blocklist: mergeBlocklist(current.blocklist, parsed.data.add ?? [], parsed.data.remove ?? [])
     }));
     return NextResponse.json(store);
   } catch (error) {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { crmStatus, crmTokens, pushToCrm } from "@/lib/prospecting/crm";
+import { CRM_PUSHABLE, crmStatus, crmTokens, pushToCrm } from "@/lib/prospecting/crm";
 import { badRequest, failure, jsonBody, refuseForeignOrigin } from "@/lib/prospecting/http";
 import { readDiscoveryStore, updateDiscoveryStore } from "@/lib/prospecting/store";
 
@@ -23,12 +23,12 @@ export async function POST(request: NextRequest) {
     let leads;
     if (body.all === true) {
       if (body.confirm !== true) return badRequest("Pushing every approved lead needs confirm: true.");
-      leads = current.prospects.filter((prospect) => prospect.status === "approved");
+      leads = current.prospects.filter((prospect) => prospect.status === "approved" || prospect.status === "won");
     } else if (Array.isArray(body.prospectIds)) {
       const ids = new Set(body.prospectIds.filter((id): id is string => typeof id === "string"));
-      leads = current.prospects.filter((prospect) => ids.has(prospect.id) && prospect.status !== "discarded");
+      leads = current.prospects.filter((prospect) => ids.has(prospect.id) && CRM_PUSHABLE.has(prospect.status));
     } else return badRequest("Send prospectIds, or all with confirm.");
-    if (leads.length === 0) return badRequest("No leads to push.");
+    if (leads.length === 0) return badRequest("Only approved or won leads can be pushed.");
 
     const outcomes = await pushToCrm(target, leads, crmTokens());
     const now = new Date().toISOString();
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       prospects: latest.prospects.map((prospect) => {
         const outcome = outcomes.find((entry) => entry.prospectId === prospect.id);
         if (!outcome) return prospect;
-        const crm = { ...prospect.crm, ...(outcome.id ? { [target]: { id: outcome.id, pushedAt: now } } : {}), lastError: outcome.error };
+        const crm = { ...prospect.crm, ...(outcome.id ? { [target]: { id: outcome.id, pushedAt: now, noteHash: outcome.noteHash ?? prospect.crm[target]?.noteHash } } : {}), lastError: outcome.error };
         return { ...prospect, crm };
       })
     }));

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { assertPublicHttpUrl, extraLinks, fetchSiteText, htmlToText, isPrivateHost, learnBusiness, type SiteText } from "@/lib/prospecting/learn";
+import { assertPublicHttpUrl, assertResolvesPublic, extraLinks, fetchSiteText, htmlToText, isPrivateHost, learnBusiness, type SiteText } from "@/lib/prospecting/learn";
 
 const page = (body: string, head = "<title>Acme | Back office AI</title><meta name=\"description\" content=\"We automate.\">") => `<html><head>${head}</head><body>${body}</body></html>`;
 const respond = (html: string, init: ResponseInit = {}) => new Response(html, { status: 200, ...init });
@@ -12,6 +12,41 @@ describe("address guard", () => {
     expect(() => assertPublicHttpUrl("file:///etc/passwd")).toThrow();
     expect(() => assertPublicHttpUrl("http://localhost:3000")).toThrow();
     expect(assertPublicHttpUrl("example.com").protocol).toBe("https:");
+  });
+});
+
+const PUBLIC_LOOKUP = async () => [{ address: "93.184.216.34" }];
+
+describe("mapped and translated IPv6", () => {
+  it.each(["[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "[::ffff:a9fe:a9fe]", "[::ffff:169.254.169.254]", "[64:ff9b::7f00:1]", "[64:ff9b::10.0.0.1]", "[::ffff:0:7f00:1]", "[::]", "[fe80::1]", "[fc00::1]", "[fd12::1]"])("refuses %s as a URL", (host) => {
+    expect(() => assertPublicHttpUrl(`http://${host}/`)).toThrow();
+  });
+  it("allows a public mapped address", () => {
+    expect(() => assertPublicHttpUrl("http://[::ffff:5db8:d822]/")).not.toThrow();
+  });
+  it.each(["http://[::ffff:127.0.0.1]/", "http://[::ffff:a9fe:a9fe]/latest/meta-data"])("refuses a redirect Location of %s", async (location) => {
+    const fetchImpl = vi.fn(async () => new Response(null, { status: 302, headers: { location } }));
+    await expect(fetchSiteText("https://acme.com", fetchImpl, PUBLIC_LOOKUP)).rejects.toThrow(/private/);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("DNS check", () => {
+  it("refuses a hostname that resolves to a private address, even among public ones", async () => {
+    await expect(assertResolvesPublic("foo.127.0.0.1.nip.io", async () => [{ address: "93.184.216.34" }, { address: "127.0.0.1" }])).rejects.toThrow(/private/);
+    await expect(assertResolvesPublic("x.example", async () => [{ address: "::ffff:7f00:1" }])).rejects.toThrow(/private/);
+    await expect(assertResolvesPublic("x.example", PUBLIC_LOOKUP)).resolves.toBeUndefined();
+  });
+  it("never connects to a hostname that resolves to 127.0.0.1", async () => {
+    const fetchImpl = vi.fn();
+    await expect(fetchSiteText("https://evil.example", fetchImpl, async () => [{ address: "127.0.0.1" }])).rejects.toThrow(/private/);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+  it("re-resolves on a redirect hop", async () => {
+    const lookup = vi.fn(async (host: string) => [{ address: host === "inner.example" ? "10.0.0.5" : "93.184.216.34" }]);
+    const fetchImpl = vi.fn(async () => new Response(null, { status: 302, headers: { location: "https://inner.example/" } }));
+    await expect(fetchSiteText("https://acme.com", fetchImpl, lookup)).rejects.toThrow(/private/);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -28,7 +63,7 @@ describe("html", () => {
 describe("fetchSiteText", () => {
   it("reads the homepage plus matching pages with no network", async () => {
     const fetchImpl = vi.fn(async (url: string) => respond(url.endsWith("/about") ? page("<p>We are a team of ten.</p>") : page('<h1>Welcome</h1><a href="/about">About</a>')));
-    const site = await fetchSiteText("https://acme.com", fetchImpl);
+    const site = await fetchSiteText("https://acme.com", fetchImpl, PUBLIC_LOOKUP);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     expect(site.title).toBe("Acme | Back office AI");
     expect(site.description).toBe("We automate.");
@@ -36,16 +71,16 @@ describe("fetchSiteText", () => {
   });
   it("re-checks redirects and refuses one into a private address", async () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 302, headers: { location: "http://127.0.0.1/admin" } }));
-    await expect(fetchSiteText("https://acme.com", fetchImpl)).rejects.toThrow(/private/);
+    await expect(fetchSiteText("https://acme.com", fetchImpl, PUBLIC_LOOKUP)).rejects.toThrow(/private/);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
   it("stops reading a page at 400 KB", async () => {
     const huge = `<p>${"a".repeat(600 * 1024)}</p>`;
-    const site = await fetchSiteText("https://acme.com", async () => respond(huge));
+    const site = await fetchSiteText("https://acme.com", async () => respond(huge), PUBLIC_LOOKUP);
     expect(site.text.length).toBeLessThanOrEqual(14_000);
   });
   it("reports an HTTP error", async () => {
-    await expect(fetchSiteText("https://acme.com", async () => respond("no", { status: 500 }))).rejects.toThrow(/500/);
+    await expect(fetchSiteText("https://acme.com", async () => respond("no", { status: 500 }), PUBLIC_LOOKUP)).rejects.toThrow(/500/);
   });
 });
 

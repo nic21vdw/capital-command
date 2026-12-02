@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { approveProspect, discardProspect } from "@/lib/prospecting/campaign";
+import { CONTACT_REFUSED, approveProspect, discardProspect } from "@/lib/prospecting/campaign";
 import { addProspects, rescoreProspect } from "@/lib/prospecting/intake";
-import { consentBasisSchema, factsSchema, prospectInputSchema } from "@/lib/prospecting/model";
+import { consentBasisSchema, factsSchema, isBlocklisted, prospectInputSchema } from "@/lib/prospecting/model";
 import { badRequest, failure, jsonBody, refuseForeignOrigin } from "@/lib/prospecting/http";
 import { updateDiscoveryStore } from "@/lib/prospecting/store";
 
@@ -49,6 +49,7 @@ export async function PATCH(request: NextRequest) {
   const { id, action, reason, patch } = parsed.data;
   try {
     let found = true;
+    let refusal: string | null = null;
     const store = await updateDiscoveryStore((current) => {
       const prospect = current.prospects.find((entry) => entry.id === id);
       const agent = prospect && current.agents.find((entry) => entry.id === prospect.agentId);
@@ -58,7 +59,17 @@ export async function PATCH(request: NextRequest) {
       }
       const now = new Date().toISOString();
       let next = prospect;
-      if (action === "approve") next = approveProspect(prospect, agent, now);
+      if (action === "approve") {
+        if (isBlocklisted(prospect.facts, current.blocklist)) {
+          refusal = CONTACT_REFUSED;
+          return current;
+        }
+        if (prospect.status !== "approved" && prospect.status !== "pending-review" && prospect.status !== "discarded") {
+          refusal = prospect.status === "stopped" ? "This campaign was stopped. It is not restarted from here." : "Only a pending or discarded lead can be approved.";
+          return current;
+        }
+        next = approveProspect(prospect, agent, now);
+      }
       else if (action === "discard") next = discardProspect(prospect, reason ?? "", now);
       else if (action === "stop") next = { ...prospect, status: "stopped", updatedAt: now };
       else if (action === "won") next = { ...prospect, status: "won", updatedAt: now };
@@ -69,6 +80,7 @@ export async function PATCH(request: NextRequest) {
       return { ...current, prospects: current.prospects.map((entry) => (entry.id === id ? next : entry)) };
     });
     if (!found) return NextResponse.json({ error: "No prospect with that id." }, { status: 404 });
+    if (refusal) return NextResponse.json({ error: refusal }, { status: 409 });
     return NextResponse.json(store);
   } catch (error) {
     return failure(error);

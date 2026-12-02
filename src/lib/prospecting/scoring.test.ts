@@ -65,6 +65,16 @@ describe("intent", () => {
   });
 });
 
+describe("public project record signals", () => {
+  it.each([
+    ["tender-or-rfp", 40],
+    ["permit-filing", 35],
+    ["project-announcement", 30]
+  ] as const)("%s weighs %i", (type, weight) => {
+    expect(scoreIntent([{ type, note: "", at: TODAY }], false, TODAY).intent).toBe(weight);
+  });
+});
+
 describe("lookalike", () => {
   const agent = makeAgent({ bestCustomers: [{ name: "Contoso", industry: "Logistics", companySize: "11-50", title: "Operations Manager" }] });
   it("needs industry, size and role to match", () => {

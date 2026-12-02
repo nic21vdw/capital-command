@@ -50,9 +50,11 @@ describe("/api/discovery", () => {
 
   it("saves the sender and normalises the blocklist", async () => {
     await PATCH(request("PATCH", "", { sender: SENDER }));
-    const store = await (await PATCH(request("PATCH", "", { blocklist: ["Jane@X.com", "https://www.linkedin.com/in/jane/?a=1", "jane@x.com"] }))).json();
+    const store = await (await PATCH(request("PATCH", "", { add: ["Jane@X.com", "https://www.linkedin.com/in/jane/?a=1", "jane@x.com"] }))).json();
     expect(store.sender.email).toBe("nic@example.com");
     expect(store.blocklist).toEqual(["jane@x.com", "linkedin.com/in/jane"]);
+    const merged = await (await PATCH(request("PATCH", "", { add: ["bob@y.com"], remove: ["JANE@x.com"] }))).json();
+    expect(merged.blocklist).toEqual(["linkedin.com/in/jane", "bob@y.com"]);
     expect((await (await GET()).json()).sender.business).toBe("CoLateral");
   });
 
@@ -102,16 +104,35 @@ describe("/api/discovery", () => {
   it("marks a step sent and books the next", async () => {
     const id = await agentId();
     const prospectId = await approvedLead(id);
-    const store = await (await markSent(request("POST", "/mark-sent", { prospectId }))).json();
+    expect((await markSent(request("POST", "/mark-sent", { prospectId }))).status).toBe(400);
+    const store = await (await markSent(request("POST", "/mark-sent", { prospectId, expectedStep: 0 }))).json();
     expect(store.prospects[0].campaign.currentStep).toBe(1);
     expect(store.prospects[0].campaign.history[0].markedSentAt).toBeTruthy();
+    const double = await markSent(request("POST", "/mark-sent", { prospectId, expectedStep: 0 }));
+    expect(double.status).toBe(409);
+    expect((await (await GET()).json()).prospects[0].campaign.currentStep).toBe(1);
+  });
+
+  it("approving twice keeps history, and a stopped or blocklisted lead is not approved", async () => {
+    const id = await agentId();
+    const prospectId = await approvedLead(id);
+    await markSent(request("POST", "/mark-sent", { prospectId, expectedStep: 0 }));
+    const again = await (await patchProspect(request("PATCH", "/prospects", { id: prospectId, action: "approve" }))).json();
+    expect(again.prospects[0].campaign.history).toHaveLength(1);
+    await patchProspect(request("PATCH", "/prospects", { id: prospectId, action: "stop" }));
+    const refused = await patchProspect(request("PATCH", "/prospects", { id: prospectId, action: "approve" }));
+    expect(refused.status).toBe(409);
+    await PATCH(request("PATCH", "", { add: ["jane@northwind.com"] }));
+    const blocked = await patchProspect(request("PATCH", "/prospects", { id: prospectId, action: "approve" }));
+    expect((await blocked.json()).error).toMatch(/asked not to be contacted/);
+    expect((await draft(request("POST", "/draft", { prospectId }))).status).toBe(409);
   });
 
   it("imports CSV, reports skipped rows and dedupes on a second import", async () => {
     const id = await agentId();
     const csv = "name,email,signalType,signalNote\nAda,ada@x.com,buying-event,raised\n,bad@x.com,,\n";
     const first = await (await importCsv(request("POST", "/import", { agentId: id, csv }))).json();
-    expect(first).toMatchObject({ added: 1, merged: 0 });
+    expect(first).toMatchObject({ added: 1, merged: 0, capped: 0 });
     expect(first.skipped).toHaveLength(1);
     const second = await (await importCsv(request("POST", "/import", { agentId: id, csv }))).json();
     expect(second).toMatchObject({ added: 0, merged: 1 });
@@ -131,5 +152,43 @@ describe("/api/discovery", () => {
     expect(Object.values(await (await crmStatus()).json()).every((value) => typeof value === "boolean")).toBe(true);
     expect((await crmPush(request("POST", "/crm", { target: "hubspot", all: true }))).status).toBe(400);
     expect((await crmPush(request("POST", "/crm", { target: "salesforce" }))).status).toBe(400);
+  });
+
+  it("pushes only approved or won leads, never returns the token and records a note hash", async () => {
+    const TOKEN = "super-secret-hubspot-token";
+    vi.stubEnv("HUBSPOT_PRIVATE_APP_TOKEN", TOKEN);
+    const fetchMock = vi.fn(async (url: string) =>
+      new Response(JSON.stringify(String(url).endsWith("/upsert") ? { results: [{ id: "77", properties: { email: "jane@northwind.com" } }] } : { id: "n" }), { status: 200 })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const id = await agentId();
+      const prospectId = await approvedLead(id);
+      const pending = await addProspect(request("POST", "/prospects", { agentId: id, prospect: { facts: { name: "Pending", email: "p@x.com" } } }));
+      const pendingId = (await pending.json()).prospects.find((entry: { facts: { name: string } }) => entry.facts.name === "Pending").id;
+      expect((await crmPush(request("POST", "/crm", { target: "hubspot", prospectIds: [pendingId] }))).status).toBe(400);
+      const response = await crmPush(request("POST", "/crm", { target: "hubspot", prospectIds: [prospectId] }));
+      const text = await response.text();
+      expect(response.status).toBe(200);
+      expect(text).not.toContain(TOKEN);
+      const body = JSON.parse(text);
+      expect(body.prospects.find((entry: { id: string }) => entry.id === prospectId).crm.hubspot).toMatchObject({ id: "77" });
+      const calls = fetchMock.mock.calls.map(([url]) => String(url));
+      expect(calls[0]).toBe("https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert");
+      expect(calls.some((url) => url.endsWith("/notes"))).toBe(true);
+      const before = fetchMock.mock.calls.length;
+      await crmPush(request("POST", "/crm", { target: "hubspot", prospectIds: [prospectId] }));
+      expect(fetchMock.mock.calls.slice(before).filter(([url]) => String(url).endsWith("/notes"))).toHaveLength(0);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("refuses an import row with a malformed signal date", async () => {
+    const id = await agentId();
+    const result = await (await importCsv(request("POST", "/import", { agentId: id, csv: "name,signalType,signalAt\nAda,buying-event,soon" }))).json();
+    expect(result.skipped).toHaveLength(1);
+    expect(result.added).toBe(0);
   });
 });

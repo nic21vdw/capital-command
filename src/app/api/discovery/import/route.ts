@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addProspects, csvToInputs } from "@/lib/prospecting/intake";
+import { MAX_CSV_ROWS, addProspects, csvToInputs } from "@/lib/prospecting/intake";
 import { badRequest, failure, jsonBody, refuseForeignOrigin } from "@/lib/prospecting/http";
 import { updateDiscoveryStore } from "@/lib/prospecting/store";
 
@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   if (refused) return refused;
   const body = await jsonBody<{ agentId?: unknown; csv?: unknown }>(request);
   if (typeof body?.agentId !== "string" || typeof body.csv !== "string") return badRequest("Send { agentId, csv }.");
-  const { inputs, skipped } = csvToInputs(body.csv);
+  const { inputs, skipped, capped } = csvToInputs(body.csv);
   try {
     let counts = { added: 0, merged: 0, discarded: 0 };
     let found = true;
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
       return result.store;
     });
     if (!found) return NextResponse.json({ error: "No agent with that id." }, { status: 404 });
-    return NextResponse.json({ ...store, ...counts, skipped });
+    return NextResponse.json({ ...store, ...counts, skipped, capped, cap: MAX_CSV_ROWS });
   } catch (error) {
     return failure(error);
   }

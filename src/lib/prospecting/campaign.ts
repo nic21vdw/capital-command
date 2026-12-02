@@ -1,6 +1,7 @@
 import { addDays, todayLocal } from "@/lib/execution/dates";
 import {
   blocklistEntriesFor,
+  isBlocklisted,
   normalizeBlocklistEntry,
   startCampaign,
   type Agent,
@@ -11,8 +12,12 @@ import {
   type StepDraft
 } from "@/lib/prospecting/model";
 
+export const CONTACT_REFUSED = "This person asked not to be contacted.";
+
+/** Only a pending or discarded lead is approved. An approved lead is returned as it is, so its history is kept. */
 export function approveProspect(prospect: Prospect, agent: Agent, now = new Date().toISOString(), today = todayLocal()): Prospect {
-  return { ...prospect, status: "approved", discardReason: undefined, campaign: startCampaign(agent, today), updatedAt: now };
+  if (prospect.status !== "pending-review" && prospect.status !== "discarded") return prospect;
+  return { ...prospect, status: "approved", discardReason: undefined, reviewNote: undefined, campaign: startCampaign(agent, today), updatedAt: now };
 }
 
 export function discardProspect(prospect: Prospect, reason: string, now = new Date().toISOString()): Prospect {
@@ -50,29 +55,32 @@ export function markStepSent(prospect: Prospect, agent: Agent, now = new Date().
   };
 }
 
-export function dueToday(prospects: readonly Prospect[], today = todayLocal()): Prospect[] {
-  return prospects.filter((prospect) => prospect.status === "approved" && !prospect.campaign.completed && prospect.campaign.nextDueAt !== undefined && prospect.campaign.nextDueAt <= today);
+export function dueToday(prospects: readonly Prospect[], today = todayLocal(), blocklist: readonly string[] = []): Prospect[] {
+  return prospects.filter((prospect) => prospect.status === "approved" && !isBlocklisted(prospect.facts, blocklist) && !prospect.campaign.completed && prospect.campaign.nextDueAt !== undefined && prospect.campaign.nextDueAt <= today);
 }
 
 export function stopsCampaign(kind: ReplyClass): boolean {
   return kind === "unsubscribe" || kind === "not-interested";
 }
 
-/** File a reply. not-interested and unsubscribe stop the campaign; unsubscribe also blocklists the person. */
+/**
+ * File a reply. not-interested and unsubscribe stop the campaign. unsubscribe also blocklists the person
+ * and stops every prospect, under any agent, who shares an email or LinkedIn URL with them.
+ */
 export function applyReply(store: DiscoveryStore, prospectId: string, record: ReplyRecord, now = new Date().toISOString()): DiscoveryStore {
+  const source = store.prospects.find((prospect) => prospect.id === prospectId);
   let blocklist = store.blocklist;
+  if (source && record.class === "unsubscribe") {
+    const known = new Set(blocklist.map(normalizeBlocklistEntry));
+    blocklist = [...blocklist, ...blocklistEntriesFor(source.facts).filter((entry) => !known.has(entry))];
+  }
   const prospects = store.prospects.map((prospect) => {
-    if (prospect.id !== prospectId) return prospect;
-    if (record.class === "unsubscribe") {
-      const known = new Set(blocklist.map(normalizeBlocklistEntry));
-      blocklist = [...blocklist, ...blocklistEntriesFor(prospect.facts).filter((entry) => !known.has(entry))];
+    if (prospect.id === prospectId) {
+      return { ...prospect, replies: [...prospect.replies, record], status: stopsCampaign(record.class) ? ("stopped" as const) : prospect.status, updatedAt: now };
     }
-    return {
-      ...prospect,
-      replies: [...prospect.replies, record],
-      status: stopsCampaign(record.class) ? ("stopped" as const) : prospect.status,
-      updatedAt: now
-    };
+    const sameIdentity = record.class === "unsubscribe" && blocklistEntriesFor(prospect.facts).some((entry) => blocklistEntriesFor(source?.facts ?? prospect.facts).includes(entry));
+    if (sameIdentity && prospect.status !== "discarded") return { ...prospect, status: "stopped" as const, updatedAt: now };
+    return prospect;
   });
   return { ...store, prospects, blocklist };
 }

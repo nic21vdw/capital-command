@@ -2,16 +2,23 @@ import { SOURCE_LABELS, type ListeningResult } from "@/lib/listening/model";
 import { matchesPhrase } from "@/lib/prospecting/scoring";
 import type { Agent, ProspectInput } from "@/lib/prospecting/model";
 
+export const LISTENING_PULL_CAP = 200;
+
 /** Listening hits that match an agent's competitors or topics, as prospects. Read-only on Listening; skips urls already filed. */
-export function prospectsFromListening(hits: readonly ListeningResult[], agent: Agent, knownUrls: ReadonlySet<string>): ProspectInput[] {
+export function prospectsFromListening(hits: readonly ListeningResult[], agent: Agent, knownUrls: ReadonlySet<string>, limit = LISTENING_PULL_CAP): { inputs: ProspectInput[]; capped: boolean } {
   const inputs: ProspectInput[] = [];
   const seen = new Set(knownUrls);
+  let capped = false;
   for (const hit of hits) {
     if (hit.status === "dismissed" || hit.category === "noise" || seen.has(hit.url)) continue;
     const haystack = [hit.title, hit.excerpt, hit.matchedTerms.join(" ")].join(" \n ");
     const competitor = agent.competitors.find((name) => matchesPhrase(haystack, name));
     const topic = competitor ? undefined : agent.topicKeywords.find((keyword) => matchesPhrase(haystack, keyword));
     if (!competitor && !topic) continue;
+    if (inputs.length >= limit) {
+      capped = true;
+      break;
+    }
     seen.add(hit.url);
     const label = SOURCE_LABELS[hit.source];
     const title = hit.title.replace(/^Comment on: /, "");
@@ -36,7 +43,7 @@ export function prospectsFromListening(hits: readonly ListeningResult[], agent: 
       }
     });
   }
-  return inputs;
+  return { inputs, capped };
 }
 
 export function knownSignalUrls(prospects: readonly { agentId: string; signals: readonly { url?: string }[] }[], agentId: string): Set<string> {

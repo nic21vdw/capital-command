@@ -7,6 +7,8 @@ import { REPLY_CLASSES, type Agent, type Prospect, type ReplyClass } from "@/lib
 export type ReplyDeps = { runAi?: typeof runAi };
 export type ReplyDraft = { class: ReplyClass; body: string; draftedBy: "ai" | "template" };
 
+const STOPPING_RANK: Record<ReplyClass, number> = { interested: 0, question: 0, objection: 0, "not-now": 1, "not-interested": 2, unsubscribe: 3 };
+
 export function classifyReply(text: string): ReplyClass {
   const value = text.toLowerCase();
   if (/unsubscribe|remove me|take me off|stop (emailing|contacting|messaging|writing)|do not (contact|email)|don'?t (contact|email)/.test(value)) return "unsubscribe";
@@ -52,10 +54,10 @@ export async function draftReply(incoming: string, prospect: Prospect, agent: Ag
 
   const json = reply && !reply.refused ? (extractJson(reply.text) as { class?: unknown; reply?: unknown } | null) : null;
   const kind = json && (REPLY_CLASSES as readonly string[]).includes(String(json.class)) ? (json.class as ReplyClass) : fallbackClass;
-  const closing = kind === "unsubscribe" || kind === "not-interested";
-  const strongStop = fallbackClass === "unsubscribe" ? "unsubscribe" : kind;
-  if (json && typeof json.reply === "string" && json.reply.trim() && !closing && strongStop === kind) {
+  const decided = STOPPING_RANK[fallbackClass] >= STOPPING_RANK[kind] ? fallbackClass : kind;
+  const closing = decided === "unsubscribe" || decided === "not-interested";
+  if (json && typeof json.reply === "string" && json.reply.trim() && !closing && decided === kind) {
     return { class: kind, body: json.reply.trim(), draftedBy: "ai" };
   }
-  return { class: strongStop, body: template(strongStop, prospect, agent), draftedBy: "template" };
+  return { class: decided, body: template(decided, prospect, agent), draftedBy: "template" };
 }
