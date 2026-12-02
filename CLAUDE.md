@@ -697,6 +697,18 @@ pauses the others.
 - There is no email, push or other notification code: the banner, the sidebar
   lead badge and these toasts are the only alerts.
 
+## Client Discovery (`/discovery`, `src/lib/prospecting`)
+
+Gojiberry's find-score-draft loop for CoLateral's own clients and for each client's. One agent is one ICP, pitch, signals and campaign. Data is in `data/prospecting.json`.
+
+- DRAFTS ONLY. Nothing sends, posts or automates anything on LinkedIn or email, and there is no X, scraping or browser automation. Gojiberry drives the user's personal LinkedIn session, which LinkedIn's User Agreement bans; a person copies each draft and sends it. Do not add a sender.
+- SIGNALS ARE HUMAN-INITIATED: pasted by hand (what the person saw themselves), CSV import, or from Listening. The Listening import is read-only on `data/listening.json` and dedupes by url.
+- THE SCORING CONSTANTS LIVE IN `scoring.ts` and are tested there (fit 0-100 across role, industry, size, location, mandatory keywords; intent from signal weights with a 30 day half-life; score = 0.6 fit + 0.4 intent; hot >= 70, warm >= 45). Change them there with the tests, not in a component.
+- A discarded prospect is kept with its reason, never deleted. The blocklist applies even in "Skip ICP Filtering" mode. Review Mode holds new leads until approved; only approved leads get drafts.
+- EMAIL IS GATED TWICE (`drafts.ts`). A complete sender identity (name, business, mailing address, email) and a CASL consent basis on the prospect (`consentBasis`: conspicuous publication with a source URL, existing relationship, referral with the referrer's name, or express). Every email ends in the footer with the "Reply 'unsubscribe'" line, and "on behalf of" when the agent has `onBehalfOf`. LinkedIn steps skip both gates. An unsubscribe reply stops the campaign and blocklists the person.
+- CRM TOKENS STAY SERVER-SIDE (`crm.ts`): HubSpot batch upsert by email plus a note; Pipedrive search, v2 person create, v1 note, token in the `x-api-token` header, never in a URL. The status route returns booleans only. A push is one explicit click.
+- `learnBusiness` reads the site through `fetchSiteText`, which refuses non-http(s), local and private hosts and re-checks every redirect. Its result is a draft the person edits and saves.
+
 ## Listening (`/listening`, `src/lib/listening`)
 
 Public posts where someone describes a problem CoLateral solves, found on Hacker
