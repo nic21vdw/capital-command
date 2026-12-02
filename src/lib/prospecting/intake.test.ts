@@ -150,6 +150,12 @@ describe("building design preset", () => {
     expect(result.store.prospects[0].discardReason).toBeUndefined();
     expect(BUILDING_DESIGN_PRESET.icp.excludeServiceProviders).toBe(false);
   });
+  it("leads with the fee and invoice tracker and never pitches lead generation", () => {
+    const copy = [BUILDING_DESIGN_PRESET.offer, BUILDING_DESIGN_PRESET.pitch.valueProp, BUILDING_DESIGN_PRESET.pitch.callToAction].join(" ");
+    expect(copy).toContain("fee and invoice tracker");
+    expect(copy.toLowerCase()).not.toContain("lead gen");
+    expect(copy).not.toMatch(/\$\d/);
+  });
   it("discards a structural engineering or MEP firm", () => {
     const preset = makeAgent({ icp: BUILDING_DESIGN_PRESET.icp });
     const firm = makeFacts({ title: "Principal", industry: "Architecture", about: "Structural engineering for towers" });

@@ -23,9 +23,18 @@ function firstName(prospect: Prospect): string {
   return prospect.facts.name.trim().split(/\s+/)[0] ?? "there";
 }
 
+const DEFAULT_OFFER = "a free discovery audit, where I look at how your team works and show you the best places to save time";
+
+export function offerPhrase(offer: string): string {
+  const trimmed = offer.trim().replace(/[.!\s]+$/, "");
+  if (!trimmed) return DEFAULT_OFFER;
+  const lowered = trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
+  return /^(a|an|the|our|my|your)\b/i.test(lowered) ? lowered : `a ${lowered}`;
+}
+
 function template(kind: ReplyClass, prospect: Prospect, agent: Agent): string {
   const name = firstName(prospect);
-  const audit = "a free 30 minute AI opportunity audit, where I look at your workflow and show you the three best places to save time";
+  const audit = offerPhrase(agent.offer);
   switch (kind) {
     case "unsubscribe":
       return `Understood ${name}, I won't contact you again. Sorry for the interruption.`;
@@ -36,7 +45,7 @@ function template(kind: ReplyClass, prospect: Prospect, agent: Agent): string {
     case "interested":
       return `Great to hear, ${name}. The next step is ${audit}. What day this week suits you for a call?`;
     case "objection":
-      return `Fair point, ${name}. The audit is free and carries no commitment, so it is a low-risk way to see whether ${agent.name} is worth your time. Want me to send a couple of times?`;
+      return `Fair point, ${name}. It is free and carries no commitment, so it is a low-risk way to see whether ${agent.name} is worth your time. Want me to send a couple of times?`;
     default:
       return `Good question, ${name}. Short answer: ${agent.pitch.valueProp || agent.oneLiner || "happy to explain on a call"}. The easiest way to see it applied to you is ${audit}. Would a call this week work?`;
   }

@@ -173,8 +173,9 @@ function agentFromForm(form: AgentForm) {
 }
 
 function presetFields(): Partial<AgentForm> {
-  const { icp, pitch } = BUILDING_DESIGN_PRESET;
+  const { offer, icp, pitch } = BUILDING_DESIGN_PRESET;
   return {
+    offer,
     roles: joinList(icp.roles),
     industries: joinList(icp.industries),
     companySizes: joinList(icp.companySizes),
@@ -487,7 +488,7 @@ export function DiscoveryPage() {
             {textField("Website", "website")}
             {textField("On behalf of (a client's business name; empty for your own agent)", "onBehalfOf")}
             {textField("One-liner", "oneLiner")}
-            {textField("Offer", "offer", "Free AI opportunity audit")}
+            {textField("Offer", "offer", "A free discovery audit")}
             <label className="block">
               <span className={labelClass}>Scoring strictness</span>
               <Select className="mt-1.5" value={form.strictness} onChange={(event) => setAgentField("strictness", event.target.value as AgentForm["strictness"])}>

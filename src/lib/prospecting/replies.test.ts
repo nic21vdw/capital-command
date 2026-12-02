@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { classifyReply, draftReply } from "@/lib/prospecting/replies";
+import { classifyReply, draftReply, offerPhrase } from "@/lib/prospecting/replies";
+import { BUILDING_DESIGN_PRESET } from "@/lib/prospecting/model";
 import { makeAgent, makeProspect } from "@/lib/prospecting/testkit";
 
 describe("classifyReply", () => {
@@ -39,5 +40,17 @@ describe("draftReply", () => {
     const out = await draftReply("unsubscribe", prospect, agent, { runAi: async () => ({ text: '{"class":"question","reply":"But wait!"}', refused: false }) });
     expect(out.class).toBe("unsubscribe");
     expect(out.body).not.toContain("But wait");
+  });
+});
+
+describe("offerPhrase", () => {
+  it("uses the agent's offer, so the building design preset points at the fee and invoice tracker", async () => {
+    expect(offerPhrase(BUILDING_DESIGN_PRESET.offer)).toBe("a free discovery audit, starting with your fee and invoice tracker");
+    const out = await draftReply("Sounds good", makeProspect(), makeAgent({ offer: BUILDING_DESIGN_PRESET.offer }), { runAi: async () => null });
+    expect(out.body).toContain("fee and invoice tracker");
+  });
+  it("adds an article and falls back to the free discovery audit", () => {
+    expect(offerPhrase("Free workflow review.")).toBe("a free workflow review");
+    expect(offerPhrase("  ")).toContain("free discovery audit");
   });
 });

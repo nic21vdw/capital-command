@@ -92,7 +92,7 @@ export const pitchSchema = z.object({
   callToAction: text
 });
 export type Pitch = z.infer<typeof pitchSchema>;
-export type AgentPreset = { icp: Icp; pitch: Pitch };
+export type AgentPreset = { offer: string; icp: Icp; pitch: Pitch };
 
 export const bestCustomerSchema = z.object({
   name: text,
@@ -128,7 +128,7 @@ export function defaultCampaign(): CampaignStep[] {
       id: "email",
       kind: "email",
       delayDays: 2,
-      prompt: "A concise email. The why-now line names the project, tender or permit the signal refers to, and claims nothing about their compliance or business. Restate the value in one sentence and offer the free AI opportunity audit. One clear ask."
+      prompt: "A concise email. The why-now line names the project, tender or permit the signal refers to, and claims nothing about their compliance or business. Restate the value in one sentence and offer the free discovery audit. No prices. One clear ask."
     },
     {
       id: "email-follow-up",
@@ -140,6 +140,7 @@ export function defaultCampaign(): CampaignStep[] {
 }
 
 export const BUILDING_DESIGN_PRESET: AgentPreset = {
+  offer: "A free discovery audit, starting with your fee and invoice tracker",
   icp: {
     roles: ["principal", "partner", "project architect", "BIM manager", "design technology lead", "director of operations", "preconstruction manager", "estimator", "project manager", "VP operations"],
     industries: ["architecture", "architectural services", "general contracting", "construction management", "design-build"],
@@ -148,12 +149,12 @@ export const BUILDING_DESIGN_PRESET: AgentPreset = {
     excludeServiceProviders: false,
     excludedKeywords: ["structural engineer", "structural engineering", "MEP", "mechanical engineering", "electrical engineering"],
     mandatoryKeywords: [],
-    additionalCriteria: "Frame code compliance as tracking and organising work the design professional owns, never as the tool determining compliance."
+    additionalCriteria: "Frame code compliance as tracking and organising work the design professional owns, never as the tool determining compliance. Do not pitch lead generation: it is a separate add-on, sold later."
   },
   pitch: {
-    valueProp: "One dashboard for your building design tools: automate the spreadsheets your team rebuilds every project and keep code compliance tracking organised in one place.",
+    valueProp: "One dashboard for your building design tools: we automate the spreadsheets your team rebuilds every project, starting with your fee and invoice tracker, keep code compliance tracking organised in one place, and train your staff to use it.",
     proofPoints: [],
-    callToAction: ""
+    callToAction: "Book a free discovery audit of your fee and invoice tracker."
   }
 };
 
