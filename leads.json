@@ -1,0 +1,56 @@
+{
+  "builtAt": "2026-12-03T01:06:54.650Z",
+  "scope": "Ontario-wide; architects and GCs; bigger-ticket firms by public award value; ranked by fit, not proximity or freshness",
+  "since": "2023-12-03",
+  "counts": {
+    "foundInAwards": 0,
+    "leftOutSmall": {},
+    "firms": 0,
+    "withSite": 0,
+    "enoughSample": 0,
+    "withPrincipalHint": 0
+  },
+  "sources": [
+    {
+      "source": "CanadaBuys award notices: Award notices, 2026-2027",
+      "ok": false,
+      "detail": "HTTP 403"
+    },
+    {
+      "source": "CanadaBuys award notices: Award notices, 2025-2026",
+      "ok": false,
+      "detail": "HTTP 403"
+    },
+    {
+      "source": "CanadaBuys award notices: Award notices, 2024-2025",
+      "ok": false,
+      "detail": "HTTP 403"
+    },
+    {
+      "source": "CanadaBuys contract history: Contract history, 2026-2027",
+      "ok": false,
+      "detail": "HTTP 403"
+    },
+    {
+      "source": "CanadaBuys contract history: Contact History, 2025-2026",
+      "ok": false,
+      "detail": "HTTP 403"
+    },
+    {
+      "source": "CanadaBuys contract history: Contract history, 2024-2025",
+      "ok": false,
+      "detail": "HTTP 403"
+    },
+    {
+      "source": "CanadaBuys open tenders",
+      "ok": false,
+      "detail": "HTTP 403"
+    },
+    {
+      "source": "City of Toronto building permits",
+      "ok": true,
+      "detail": "60 of 192502 kept; licence open-government-licence-toronto"
+    }
+  ],
+  "leads": []
+}
