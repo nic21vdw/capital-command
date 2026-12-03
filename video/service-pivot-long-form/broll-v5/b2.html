@@ -323,9 +323,10 @@ body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased
 <!-- new homepage -->
 <div class="scene" id="newhome">
  <div class="abs" id="nh_p" style="left:270px;top:52px"><span class="pill amber">New homepage &middot; in progress</span></div>
+ <div class="card abs" id="nh_c" style="z-index:5;left:1200px;top:500px;padding:30px 42px;opacity:0"><div class="eb" style="font-size:20px">The new site</div><div class="hd" style="font-size:70px;margin-top:10px">About me, <span class="hl">first.</span></div></div>
  <div class="bf" id="nh_bf" style="left:270px;top:136px;width:1380px;height:908px">
   <div class="bar"><b></b><b></b><b></b><div class="url">New homepage (preview)</div></div>
-  <div class="vp"><img id="nh_img" src="hero-v23-dark.png" style="width:1380px;display:block;transform-origin:30% 40%"></div>
+  <div class="vp"><div id="nh_img" style="position:absolute;left:0;top:0;width:1380px;transform-origin:150px 28px"><img src="hero-v23-dark.png" style="width:1380px;display:block"><div id="nh_ring" style="position:absolute;left:170px;top:42px;width:136px;height:26px;border:2px solid #8fd0ff;border-radius:7px;box-shadow:0 0 18px -2px #8fd0ff;opacity:0"></div></div></div>
  </div>
 </div>
 
@@ -426,7 +427,7 @@ R.stay=(lt,d)=>{
 };
 R.newhome=(lt,d)=>{
  const e=eo(P(lt,0.05,.5));$('nh_bf').style.opacity=e;$('nh_bf').style.transform=`translateY(${(1-e)*30}px)`;rise($('nh_p'),lt,0.2,12,.4);
- $('nh_img').style.transform=`scale(${1+0.04*eio(P(lt,0,d+1))})`;
+ $('nh_img').style.transform=`scale(${1+0.9*eio(P(lt,0.5,1.3))+0.06*eio(P(lt,1.8,d))})`;$('nh_ring').style.opacity=eo(P(lt,1.5,.35));const ce=eo(P(lt,1.7,.45));$('nh_c').style.opacity=ce;$('nh_c').style.transform=`translateY(${(1-ce)*24}px)`;
 };
 const BUGLESS={newhome:1,title:1};
 window.renderClip=async function(id,lt,dur,cfg){
