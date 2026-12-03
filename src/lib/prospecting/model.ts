@@ -92,7 +92,7 @@ export const pitchSchema = z.object({
   callToAction: text
 });
 export type Pitch = z.infer<typeof pitchSchema>;
-export type AgentPreset = { icp: Icp; pitch: Pitch };
+export type AgentPreset = { oneLiner: string; offer: string; icp: Icp; pitch: Pitch; campaign: CampaignStep[] };
 
 export const bestCustomerSchema = z.object({
   name: text,
@@ -122,13 +122,13 @@ export function defaultCampaign(): CampaignStep[] {
       id: "message",
       kind: "linkedin-message",
       delayDays: 3,
-      prompt: "A friendly first message after they accepted. Lead with their situation, then the free discovery audit as a low-pressure offer."
+      prompt: "A friendly first message after they accepted. Lead with their situation, then the offer as a low-pressure next step."
     },
     {
       id: "email",
       kind: "email",
       delayDays: 2,
-      prompt: "A concise email. The why-now line names the project, tender or permit the signal refers to, and claims nothing about their compliance or business. Restate the value in one sentence and offer the free AI opportunity audit. One clear ask."
+      prompt: "A concise email. The why-now line names the project, tender or permit the signal refers to, and claims nothing about their compliance or business. Restate the value in one sentence and make the offer. No prices. One clear ask."
     },
     {
       id: "email-follow-up",
@@ -140,6 +140,8 @@ export function defaultCampaign(): CampaignStep[] {
 }
 
 export const BUILDING_DESIGN_PRESET: AgentPreset = {
+  oneLiner: "I work in building design in London, and I build tools for architecture and GC firms.",
+  offer: "A free sample of new project leads in your area, plus a quick diagnosis of your website and SEO",
   icp: {
     roles: ["principal", "partner", "project architect", "BIM manager", "design technology lead", "director of operations", "preconstruction manager", "estimator", "project manager", "VP operations"],
     industries: ["architecture", "architectural services", "general contracting", "construction management", "design-build"],
@@ -148,13 +150,39 @@ export const BUILDING_DESIGN_PRESET: AgentPreset = {
     excludeServiceProviders: false,
     excludedKeywords: ["structural engineer", "structural engineering", "MEP", "mechanical engineering", "electrical engineering"],
     mandatoryKeywords: [],
-    additionalCriteria: "Frame code compliance as tracking and organising work the design professional owns, never as the tool determining compliance."
+    additionalCriteria: "Frame code compliance as tracking and organising work the design professional owns, never as the tool determining compliance. The free lead sample is the hook: never offer the ongoing lead system, a website fix or dashboard work for free, and the website and SEO diagnosis is a teaser only. No prices."
   },
   pitch: {
-    valueProp: "One dashboard for your building design tools: automate the spreadsheets your team rebuilds every project and keep code compliance tracking organised in one place.",
+    valueProp: "I made something that finds new project leads in your area (public tenders, RFPs, permit filings and project announcements) and pulls them into one place. I'm giving a few firms a free sample of leads, plus a quick diagnosis of your website and SEO to go with it. If the leads look good, the next step is a free audit where I map out how a dashboard could automate your fee and invoice tracking too.",
     proofPoints: [],
-    callToAction: ""
-  }
+    callToAction: "Worth a 15 minute call this week to see the sample?"
+  },
+  campaign: [
+    {
+      id: "invite",
+      kind: "linkedin-invite",
+      delayDays: 0,
+      prompt: "A short connection note: who you are in one line from the business one-liner. Mention the project, tender or permit only as 'I saw this' plus its name. No pitch, no links."
+    },
+    {
+      id: "message",
+      kind: "linkedin-message",
+      delayDays: 3,
+      prompt: "Follow this order: who you are in one line; the free sample of new project leads in their area (public tenders, RFPs, permit filings and project announcements) pulled into one place, plus a quick website and SEO diagnosis; if the leads look good, a free audit that maps out a dashboard to automate their fee and invoice tracking. End by asking for a 15 minute call this week to see the sample. No prices."
+    },
+    {
+      id: "email",
+      kind: "email",
+      delayDays: 2,
+      prompt: "Same order as the message: who you are, the free lead sample plus the website and SEO diagnosis, then the free audit for a fee and invoice tracking dashboard if the leads look good. The why-now line names the project, tender or permit the signal refers to and claims nothing about their business. One ask: a 15 minute call this week to see the sample. No prices."
+    },
+    {
+      id: "email-follow-up",
+      kind: "email",
+      delayDays: 5,
+      prompt: "A brief follow-up with one new useful point about the lead sample, such as the kind of tenders or permit filings it picks up in their area, then ask again for a 15 minute call to see the sample. Easy to say no to. No prices."
+    }
+  ]
 };
 
 export const agentSchema = z.object({
@@ -256,6 +284,47 @@ export const consentBasisSchema = z.object({
 });
 export type ConsentBasis = z.infer<typeof consentBasisSchema>;
 
+export const CHAIN_SOURCES = ["ai", "template", "manual"] as const;
+export const MAX_CHAIN_LINKS = 3;
+
+export const chainLinkSchema = z.object({
+  problem: z.string().trim().min(1).max(300),
+  fix: z.string().trim().max(300).default("")
+});
+export type ChainLink = z.infer<typeof chainLinkSchema>;
+
+export const problemChainSchema = z.object({
+  links: z.array(chainLinkSchema).min(1).max(MAX_CHAIN_LINKS),
+  source: z.enum(CHAIN_SOURCES),
+  updatedAt: z.string()
+});
+export type ProblemChain = z.infer<typeof problemChainSchema>;
+
+export const SAMPLE_KINDS = ["tender", "permit", "announcement"] as const;
+export type SampleKind = (typeof SAMPLE_KINDS)[number];
+export const MAX_SAMPLE_ITEMS = 10;
+
+export const sampleItemSchema = z.object({
+  kind: z.enum(SAMPLE_KINDS),
+  title: z.string().trim().min(1),
+  buyer: text,
+  area: text,
+  publishedAt: text,
+  closesAt: text,
+  url: text,
+  reference: text,
+  source: z.string().trim().min(1)
+});
+export type SampleItem = z.infer<typeof sampleItemSchema>;
+
+export const leadSampleSchema = z.object({
+  area: text,
+  builtAt: z.string(),
+  items: z.array(sampleItemSchema).max(MAX_SAMPLE_ITEMS),
+  sources: z.array(z.object({ name: z.string(), count: z.number().int().min(0), note: z.string().optional() })).default([])
+});
+export type LeadSample = z.infer<typeof leadSampleSchema>;
+
 export const prospectSchema = z.object({
   id: z.string().min(1),
   agentId: z.string().min(1),
@@ -269,6 +338,8 @@ export const prospectSchema = z.object({
   campaign: campaignStateSchema.default({ currentStep: 0, history: [], completed: false }),
   replies: z.array(replyRecordSchema).default([]),
   crm: crmStateSchema.default({}),
+  problemChain: problemChainSchema.optional(),
+  leadSample: leadSampleSchema.optional(),
   createdAt: z.string(),
   updatedAt: z.string()
 });

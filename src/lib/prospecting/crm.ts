@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { chainNote } from "@/lib/prospecting/chain";
 import type { Prospect } from "@/lib/prospecting/model";
 
 /**
@@ -55,6 +56,7 @@ export function noteText(prospect: Prospect): string {
   return [
     `Client Discovery score ${prospect.score.total} (${prospect.score.tier}), fit ${prospect.score.fit}, intent ${prospect.score.intent}.`,
     signals.length ? `Signals: ${signals.join("; ")}` : "Signals: none recorded.",
+    chainNote(prospect.problemChain),
     prospect.facts.linkedinUrl ? `LinkedIn: ${prospect.facts.linkedinUrl}` : ""
   ]
     .filter(Boolean)
