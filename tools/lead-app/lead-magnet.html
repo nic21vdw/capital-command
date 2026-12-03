@@ -1,4 +1,7 @@
 <title>Lead Magnet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap">
 <style>
 /* Layout: dark satin hero band with the firm's numbers, then three bands of linked work (open work, buyers, who is winning), detail in a side panel. */
 :root {
@@ -8,8 +11,8 @@
   --hot: #b4361f; --hot-soft: #fde7e1; --ok: #1b6544; --ok-soft: #e3f1e9;
   --hero-a: #233e54; --hero-b: #0b1b2c; --hero-ink: #f1f7ff; --hero-ink2: #d3e3f2; --hero-muted: #b2c8dc; --hero-blue: #9fd0ff;
   --shadow: 0 1px 2px rgba(21,41,66,.06), 0 8px 24px rgba(21,41,66,.08);
-  --serif: "P052", "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", "TeX Gyre Pagella", Georgia, "Times New Roman", serif;
-  --sans: ui-sans-serif, "Helvetica Neue", Helvetica, Arial, "Segoe UI", system-ui, sans-serif;
+  --serif: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mark: "URW Bookman", "Bookman Old Style", Bookman, "Iowan Old Style", Georgia, serif;
   --r: 14px;
 }
@@ -29,7 +32,7 @@
 html, body { margin: 0; }
 body { background: linear-gradient(180deg, var(--bg-a), var(--bg) 900px) var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 a { color: var(--blue); }
-h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.012em; margin: 0; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -48,13 +51,13 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .topline { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
 .mark { font-family: var(--mark); font-weight: 700; font-size: 20px; letter-spacing: -.01em; color: #fff; }
 .mark span { color: var(--hero-blue); }
-.mark em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--gold-hi); margin-left: 8px; }
+.mark em { font-family: var(--serif); font-style: normal; font-weight: 500; color: var(--gold-hi); margin-left: 8px; }
 .fresh { font-size: 13px; color: var(--hero-muted); display: inline-flex; align-items: center; gap: 8px; }
 .fresh i { width: 8px; height: 8px; border-radius: 50%; background: #6fe3a8; box-shadow: 0 0 0 0 rgba(111,227,168,.6); animation: ping 2.2s ease-out infinite; }
 .eyebrow { font-weight: 700; font-size: 15px; color: var(--hero-blue); margin: 0 0 8px; }
 .hero h1 { font-size: clamp(30px, 5vw, 50px); line-height: 1.05; max-width: 16ch; }
 .sheen { background: linear-gradient(100deg, #ffd28f 15%, #fff6e2 35%, #ffb45e 55%, #ffd28f 80%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 7s ease-in-out infinite; }
-.lede { font-family: var(--serif); font-size: clamp(17px, 2vw, 20px); color: var(--hero-ink2); max-width: 46ch; margin: 12px 0 0; }
+.lede { font-family: var(--sans); font-size: clamp(17px, 2vw, 20px); color: var(--hero-ink2); max-width: 46ch; margin: 12px 0 0; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 760px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .stat { position: relative; overflow: hidden; border-radius: var(--r); padding: 14px 16px 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(159,208,255,.25); backdrop-filter: blur(6px); text-align: left; cursor: pointer; color: inherit; transition: transform .2s, border-color .2s, background .2s; }
