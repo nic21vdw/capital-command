@@ -714,6 +714,16 @@ Gojiberry's find-score-draft loop for CoLateral's own clients and for each clien
 - UNSUBSCRIBE IS GLOBAL AND SENDS ARE CHECKED: `applyReply` blocklists the person and stops every prospect under any agent sharing their email or LinkedIn URL; a blocklisted lead is never drafted for, never due and never approved. `mark-sent` needs `expectedStep` (a stale or double click is a 409), approving an approved lead is a no-op, and a lead with no title or industry goes to review with a note instead of being discarded on fit.
 - `learnBusiness` reads the site through `fetchSiteText`, which refuses non-http(s) and local or private hosts (IPv4-mapped and translated IPv6 included), resolves DNS before every connection and redirect hop and refuses if ANY address is private. A resolve-then-connect gap remains (DNS rebinding). Its result is a draft the person edits and saves.
 
+## Lead Finder engine (`src/lib/lead-finder`, `npm run leads:find`)
+
+The data side of the standalone Lead Finder artifact, which replaces Client Discovery as the place Nic works leads (owner, 2026-12-03). It runs on the PC, not in the app: it reads public open data, writes `data/lead-finder/leads.json`, and that file is imported into the artifact. Nothing here sends or drafts anything.
+
+- LEADS COME FROM PUBLIC AWARDS. `awards.ts` reads CanadaBuys award notices and contract history by header pattern (bilingual, renamed between years), keeps Ontario architects and GCs only (`roleFor`: engineering, MEP and trade firms are never leads, by name or by work), and groups awards into one firm by `companyKey`.
+- BIGGER-TICKET FIRMS ONLY (`score.ts`, Nic 2026-12-03): a firm must clear its role's size bar in won value, or show several wins where values are unpublished. The fit score is size, track record and open work. Proximity and freshness are not scored: Ontario-wide, because the building code is provincial.
+- THE SAMPLE IS THE FIRM'S OWN KIND OF WORK (`sample.ts`): design RFPs for architects, construction for GCs, trade-only and goods notices dropped, nearest the firm first, Toronto permits at most half when tenders exist, 5 items to count as enough.
+- THE TEASER IS THREE POINTS WITH THEIR BASIS (`site.ts`), read from the firm's own site. A guessed domain is kept only if the page names the firm (`siteNamesFirm`). `principalHints` are names beside a principal-level title, to check, never a fact.
+- The blocklist matches on name words or domain (`names.ts`, `blocklistMatch`); a one-word entry must be the whole name.
+
 ## Listening (`/listening`, `src/lib/listening`)
 
 Public posts where someone describes a problem CoLateral solves, found on Hacker
