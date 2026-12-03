@@ -3,7 +3,7 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { config } from "dotenv";
 import { atomicWriteJson } from "@/lib/storage/atomic-json";
 import { dataPath } from "@/lib/paths";
-import { loadCanadaBuysTenders, type Tender } from "@/lib/prospecting/sample";
+import { loadCanadaBuysTenders, OPEN_DATA_USER_AGENT, type Tender } from "@/lib/prospecting/sample";
 import { fetchSiteText } from "@/lib/prospecting/learn";
 import { firmsFromAwards, parseAwards, type Award, type Firm } from "@/lib/lead-finder/awards";
 import { bigFirms, buildLead, MAX_AWARD_BYTES, pickAwardResources, siteOrder, type CkanResource, type Lead, type SiteFind } from "@/lib/lead-finder/build";
@@ -30,7 +30,7 @@ const notes: Note[] = [];
 const log = (message: string) => console.log(`[lead-finder] ${message}`);
 
 async function json<T>(url: string): Promise<T> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  const response = await fetch(url, { headers: { "user-agent": OPEN_DATA_USER_AGENT }, signal: AbortSignal.timeout(60_000) });
   if (!response.ok) throw new Error(`HTTP ${response.status} from ${url}`);
   return (await response.json()) as T;
 }
@@ -39,7 +39,7 @@ async function cachedDownload(url: string, file: string): Promise<string> {
   const info = await stat(file).catch(() => null);
   if (info && Date.now() - info.mtimeMs < CACHE_DAYS * 86_400_000) return readFile(file, "utf8");
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(600_000) });
+    const response = await fetch(url, { headers: { "user-agent": OPEN_DATA_USER_AGENT }, signal: AbortSignal.timeout(600_000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     if (Number(response.headers.get("content-length") ?? 0) > MAX_AWARD_BYTES) throw new Error("file larger than 300 MB");
     const body = await response.text();
@@ -100,7 +100,7 @@ async function loadTorontoPermits(since: string): Promise<Permit[]> {
       if (page.result.records.length < 32_000) break;
     }
     const permits = torontoPermits(rows, since);
-    log(`Toronto permits: ${rows.length} rows, ${permits.length} kept. Licence "${licence}" (expected ${TORONTO_LICENCE}). Fields: ${Object.keys(rows[0] ?? {}).join(", ")}`);
+    log(`Toronto permits: ${rows.length} rows, ${permits.length} kept. Licence "${licence}" (Open Government Licence - Toronto: ${TORONTO_LICENCE}). Fields: ${Object.keys(rows[0] ?? {}).join(", ")}`);
     notes.push({ source: "City of Toronto building permits", ok: true, detail: `${permits.length} of ${rows.length} kept; licence ${licence}` });
     return permits;
   } catch (error) {
