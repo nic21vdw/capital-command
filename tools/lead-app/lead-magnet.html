@@ -130,6 +130,32 @@ details.more { margin-top: 14px; }
 details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
 .foot { color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
 
+/* Bid Now / Pursue Now and Early Watchlist */
+.match { display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+.match.now { border-top: 3px solid var(--gold); }
+.match h3 { font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; }
+.kind.sample { background: var(--panel2); color: var(--muted); border: 1px dashed var(--line2); }
+.kind.watch { background: var(--ok-soft); color: var(--ok); }
+.stage { font-size: 14px; color: var(--ink2); overflow-wrap: anywhere; }
+.gate { border-radius: 10px; padding: 9px 12px; background: var(--panel2); font-size: 14px; color: var(--ink2); overflow-wrap: anywhere; }
+.gate b { display: flex; justify-content: space-between; gap: 8px; color: var(--ink); font-size: 14px; }
+.gate b em { font-style: normal; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.gate.pending { background: var(--gold-soft); } .gate.pending em { color: var(--gold-text); }
+.gate.met { background: var(--ok-soft); } .gate.met em { color: var(--ok); }
+.gate.failed { background: var(--hot-soft); } .gate.failed em { color: var(--hot); }
+.mfacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; font-size: 14px; margin: 0; }
+.mfacts div { min-width: 0; overflow-wrap: anywhere; }
+.mfacts dt { font-size: 12px; color: var(--muted); }
+.mfacts dd { margin: 0; font-weight: 600; }
+.mfacts dd.unknown { font-weight: 400; color: var(--muted); font-style: italic; }
+.nextstep { font-size: 14.5px; margin: 0; overflow-wrap: anywhere; }
+.nextstep b { color: var(--ink); }
+.gaps { font-size: 13px; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+.checked { font-size: 12.5px; color: var(--muted); }
+.ruled { margin-top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 16px; }
+.ruled ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink2); font-size: 14px; }
+.ruled li { margin-top: 4px; overflow-wrap: anywhere; }
+
 /* Panel */
 .scrim { position: fixed; inset: 0; z-index: 30; background: rgba(6,14,24,.5); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .scrim.on { opacity: 1; pointer-events: auto; }
@@ -200,6 +226,25 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
 @keyframes skel { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
+<!--OPERATOR_START--><style>
+.op-note { margin: 0; color: var(--muted); font-size: 14px; }
+.op-inputs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; font-size: 14px; }
+.op-inputs div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
+.op-inputs div:first-child { border-top: 0; padding-top: 0; }
+.op-inputs dt { color: var(--muted); }
+.op-inputs dd { margin: 0; overflow-wrap: anywhere; }
+.op-inputs dd.unknown { color: var(--muted); font-style: italic; }
+.op-pre { margin: 10px 0 0; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; color: var(--ink2); }
+.op-text { width: 100%; min-height: 140px; resize: vertical; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); background: var(--panel2); border: 1px solid var(--line2); border-radius: 10px; padding: 10px; }
+.op-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.op-problems { margin: 10px 0 0; padding-left: 18px; color: var(--hot); font-size: 14px; }
+.op-sample h4 { font-family: var(--serif); font-size: 15px; margin: 12px 0 4px; }
+.op-sample ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink2); }
+.op-sample li { margin-top: 4px; overflow-wrap: anywhere; }
+.op-sample .lbl { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; background: var(--panel2); color: var(--muted); border: 1px dashed var(--line2); }
+.box ol { margin: 0; padding-left: 20px; color: var(--ink2); }
+.op-inputs + .op-note { margin-top: 10px; }
+</style><!--OPERATOR_END-->
 
 <header class="hero">
   <i class="beam" aria-hidden="true"></i><i class="pool a" aria-hidden="true"></i><i class="pool b" aria-hidden="true"></i>
@@ -224,7 +269,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
   "use strict";
   const P = window.__PROFILE__ || {};
   const $ = (id) => document.getElementById(id);
-  const S = { leads: [], picks: {}, loaded: false, failed: "", filter: "fit", builtAt: "", open: null, firstPaint: true };
+  const S = { leads: [], picks: {}, loaded: false, failed: "", filter: "fit", builtAt: "", open: null, firstPaint: true, matches: [], summaries: {}, preview: null, viewPreset: P.role === "architect" ? "architect" : "gc", extraActs: [] };
   let db = null;
 
   function h(tag, props, ...kids) {
@@ -271,6 +316,13 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
   const keyOf = (it) => (it.kind || "item") + "-" + hash(`${it.title}|${it.place}|${it.reference || ""}`);
   const AUDIT = safeUrl(P.auditUrl);
   const ROLE_WORD = { gc: "general contractors", architect: "architects", owner: "owners" };
+  const LANES = {
+    gc: { now: "Bid Now", nowText: "Up to 3 jobs you can still qualify for and price. Each one is checked against its own notice: closing time, site visit, eligibility.", watchText: "Named projects moving from design to prequalification or tender. Get ready before the bid call.", emptyNow: "No open job passed every check on this pull. That is better than a padded list." },
+    architect: { now: "Pursue Now", nowText: "Up to 3 calls where a design role is open now. Each one is checked against its own notice: closing time, registration and team requirements.", watchText: "Funded or approved projects where the design team is not chosen yet. Get known before the RFP.", emptyNow: "No open design call passed every check on this pull. That is better than a padded list." }
+  };
+  const GATE_WORD = { met: "Met", pending: "To do", failed: "Failed", unknown: "Not confirmed" };
+  const at = (iso) => { const t = Date.parse(iso); if (isNaN(t)) return ""; try { return new Date(t).toLocaleString("en-CA", { timeZone: "America/Toronto", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch { return String(iso).slice(0, 16).replace("T", " "); } };
+  const isUnknown = (v) => !String(v ?? "").trim() || /^unknown$/i.test(String(v).trim());
 
   function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800); }
 
@@ -348,6 +400,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     const acts = [];
     if (AUDIT) acts.push(h("a", { class: "btn gold", id: "auditBtn", href: AUDIT, target: "_blank", rel: "noopener" }, icon("doc"), "Read your free Discovery Audit"));
     acts.push(h("button", { class: "btn ghost", id: "helpBtn", type: "button", onclick: () => startTour() }, icon("help"), "How it works"));
+    for (const extra of S.extraActs) acts.push(extra());
     $("heroacts").replaceChildren(...acts);
     $("fresh").replaceChildren(h("i"), S.builtAt ? `Sample pulled ${pretty(S.builtAt)}` : "Your free sample");
   }
@@ -420,6 +473,48 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     view.append(h("section", { id: "firms" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Who is winning this work" }), h("p", { text: "Firms like yours that won public work recently. Open one to see what they won and from whom." }))), grid));
   }
 
+  function laneSource() {
+    if (S.preview && S.preview.preset === S.viewPreset) return { list: S.preview.matches, excluded: S.preview.excluded || [] };
+    return { list: S.matches.filter((m) => (m.preset || "gc") === S.viewPreset), excluded: ((S.summaries[S.viewPreset] || {}).excluded) || [] };
+  }
+  function matchCard(m) {
+    const key = "match-" + hash(`${m.owner}|${m.solicitation || m.opportunity}`);
+    const it = { key, title: m.opportunity, kind: m.lane === "now" ? "tender" : "watch" };
+    const chip = m.lane === "now" ? (m.solicitation ? `Open call ${m.solicitation}` : "Open call") : m.funded === "funded" ? "Funded" : m.funded === "proposed" ? "Proposed" : "Signal";
+    const d = m.closesAt ? daysUntil(m.closesAt) : null;
+    const gate = m.gate || {};
+    const gs = GATE_WORD[gate.status] ? gate.status : "unknown";
+    const factRow = (label, value) => h("div", {}, h("dt", { text: label }), h("dd", { class: isUnknown(value) ? "unknown" : null, text: isUnknown(value) ? "Not published" : value }));
+    const src = safeUrl(m.sourceUrl);
+    return h("article", { class: "match " + (m.lane === "now" ? "now" : "watch") },
+      h("div", { class: "jtop" }, h("span", { class: "kind " + (m.lane === "now" ? "tender" : "watch"), text: chip }), m.sample ? h("span", { class: "kind sample", text: "Synthetic sample" }) : null,
+        d !== null ? h("span", { class: "due" + (d <= 3 ? " soon" : ""), text: d <= 0 ? "Closes today" : d === 1 ? "Closes tomorrow" : `Closes in ${d} days` }) : null),
+      h("h3", { text: m.opportunity }),
+      h("div", { class: "jmeta", text: [m.owner, m.municipality].filter(Boolean).join(" · ") }),
+      h("div", { class: "stage", text: m.roleStage }),
+      h("div", { class: "gate " + gs }, h("b", {}, h("span", { text: gate.name || "Gate" }), h("em", { text: GATE_WORD[gs] })), gate.evidence || ""),
+      h("dl", { class: "mfacts" },
+        factRow("Construction budget", m.constructionBudget),
+        factRow("Design fee", m.designFee),
+        factRow(m.lane === "now" ? "Closes" : "Next milestone", m.lane === "now" ? at(m.closesAt) : m.nextMilestone),
+        factRow("Your fit", m.portfolioProof)),
+      h("p", { class: "nextstep" }, h("b", { text: "Next: " }), m.nextAction || ""),
+      (m.sourceGaps || []).length ? h("p", { class: "gaps", text: "Not public yet: " + m.sourceGaps.join("; ") }) : null,
+      h("div", { class: "jacts" }, src ? h("a", { class: "btn gold", href: src, target: "_blank", rel: "noopener" }, "Open source", icon("ext")) : null, pickButton(it)),
+      h("div", { class: "checked", text: `Source checked ${at(m.checkedAt) || "time not stated"}` }));
+  }
+  function renderLanes(view) {
+    const { list, excluded } = laneSource();
+    if (!list.length) return;
+    const L = LANES[S.viewPreset] || LANES.gc;
+    const now = list.filter((m) => m.lane === "now").slice(0, 3), watch = list.filter((m) => m.lane === "watch").slice(0, 5);
+    const nowGrid = h("div", { class: "grid" }, now.length ? now.map(matchCard) : h("div", { class: "empty" }, h("b", { text: "Nothing to act on today" }), L.emptyNow));
+    const ruled = excluded.length ? h("details", { class: "ruled" }, h("summary", { text: `Checked and ruled out (${excluded.length})` }), h("ul", {}, excluded.map((x) => h("li", {}, h("b", { text: x.opportunity }), ": " + x.reason)))) : null;
+    view.append(h("section", { id: "now" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: L.now }), h("p", { text: L.nowText }))), nowGrid, ruled));
+    if (watch.length) view.append(h("section", { id: "watch" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Early Watchlist" }), h("p", { text: L.watchText }))), h("div", { class: "grid" }, watch.map(matchCard))));
+    if (S.firstPaint) stagger([...view.querySelectorAll(".match")]);
+  }
+
   function render() {
     const view = $("view");
     if (!S.loaded) { if (S.failed) view.replaceChildren(h("div", { class: "empty" }, h("b", { text: S.failed }), "Close and reopen the page.")); return; }
@@ -429,23 +524,27 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     view.classList.toggle("enter", S.firstPaint);
     document.querySelector(".hero").classList.toggle("enter", S.firstPaint);
     if (!S.leads.length) view.append(h("div", { class: "empty" }, h("b", { text: "Your sample is on its way" }), "Open work, buyers and competitors appear here once your sample is pulled."));
-    else { renderWork(view, work); renderBuyers(view, awards); renderFirms(view, firms); }
+    else { renderLanes(view); renderWork(view, work); renderBuyers(view, awards); renderFirms(view, firms); }
     view.append(h("footer", { class: "foot" },
       h("div", { text: "Sources: CanadaBuys award notices, contract history and open tenders (Open Government Licence - Canada); City of Toronto building permits (Open Government Licence - Toronto)." }),
-      h("div", { text: "This is a one-time free sample, pulled on the date at the top. Leads support your pipeline. They are not a guarantee of work. Check every notice on its own site before you bid." })));
+      h("div", { text: "This is a one-time free sample, pulled on the date at the top. Leads support your pipeline. They are not a guarantee of work. Check every notice on its own site before you bid." }),
+      laneSource().list.length ? h("div", { text: "Each card shows when its source was checked. Closing times, addenda and site visits change, so check the owner's notice again before you act." }) : null,
+      P.shared ? h("div", { text: "Other firms in your niche and region may receive the same public leads." }) : null));
     if (S.firstPaint) { S.firstPaint = false; setTimeout(() => { view.classList.remove("enter"); document.querySelector(".hero").classList.remove("enter"); }, 1600); }
     if (S.open) S.open();
     if (T.on) placeTour();
     else if (!S.toured && S.leads.length) { S.toured = true; if (!tourSeen()) setTimeout(() => { if (!S.open) startTour(); }, 1300); }
   }
 
-  const TOUR_KEY = "leadmagnet.tour.v1." + (P.clientId || "demo");
+  const TOUR_KEY = "leadmagnet.tour.v1." + (P.viewKey || "demo");
   const T = { on: false, i: 0, list: [], root: null, raf: 0 };
   function tourSeen() { try { return localStorage.getItem(TOUR_KEY) === "done"; } catch { return false; } }
   function tourSteps() {
     const all = [
       { el: () => $("headline") && $("headline").parentElement, title: "This is your Lead Magnet", text: `A free sample of open public work picked for ${P.business || "your firm"}. Here is a 1 minute look around.` },
       { el: () => $("stats"), title: "Your numbers at a glance", text: "Open jobs in your niche, what closes this week, the buyers and the competitors. Tap any number to jump to it." },
+      { el: () => $("now"), title: (LANES[S.viewPreset] || LANES.gc).now, text: "The few jobs worth acting on now. Each card shows the gate that decides it, the evidence, and your next step." },
+      { el: () => $("watch"), title: "Early Watchlist", text: "Projects that are funded or moving but not out for bids yet, with the next public milestone to check." },
       { el: () => document.querySelector("#work .seg"), title: "Filter the work", text: "Your niche shows jobs that match your keywords. Switch to all jobs, tenders only or permits only." },
       { el: () => document.querySelector("#work .job"), title: "Open it, check it, save it", text: "Each job links to its official posting. Save adds it to your pipeline, and Details explains why it is on your list." },
       { el: () => $("pipe"), title: "Your pipeline", text: "Saved jobs are counted here. Move a job to Pursuing, Bid sent or Won from its details." },
@@ -588,6 +687,93 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
   $("scrim").addEventListener("click", closePanel);
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && S.open) closePanel(); });
 
+  /*OPERATOR_START*/
+  const OP = /*OPERATOR_DATA*/null;
+  /*OPERATOR_VALIDATE*/
+  const OPS = { preset: (OP && OP.defaultPreset) || S.viewPreset, problems: [], saved: "", draft: "" };
+  function opCopy(text, pre) {
+    const fallback = () => { if (pre) { const d = pre.closest("details"); if (d) d.open = true; const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } toast("Selected. Press Ctrl+C to copy."); };
+    try { navigator.clipboard.writeText(text).then(() => toast("Prompt copied"), fallback); } catch { fallback(); }
+  }
+  function opSampleList(sample) {
+    const line = (m) => h("li", {}, h("b", { text: m.opportunity }), ` (${m.municipality}): ${m.gate.name}, ${GATE_WORD[m.gate.status] || m.gate.status}. ${m.nextAction}`);
+    const L = LANES[sample.preset] || LANES.gc;
+    return h("div", { class: "op-sample" },
+      h("span", { class: "lbl", text: "Synthetic sample output, not real leads" }),
+      h("h4", { text: L.now }), h("ul", {}, sample.matches.filter((m) => m.lane === "now").map(line).concat(sample.matches.some((m) => m.lane === "now") ? [] : [h("li", { text: "None. Nothing in the test set passes every gate." })])),
+      h("h4", { text: "Early Watchlist" }), h("ul", {}, sample.matches.filter((m) => m.lane === "watch").map(line)),
+      h("h4", { text: "Ruled out" }), h("ul", {}, sample.excluded.map((x) => h("li", {}, h("b", { text: x.opportunity }), ": " + x.reason))));
+  }
+  async function opSave(text) {
+    OPS.problems = []; OPS.saved = "";
+    let result = null;
+    try { result = JSON.parse(String(text).trim().replace(/^```(?:json)?\s*|\s*```$/g, "")); } catch { OPS.problems = ["That is not valid JSON. Paste only the JSON object the prompt returns."]; return; }
+    if (result && result.preset && result.preset !== OPS.preset) { OPS.problems = [`These results are for ${OP.presets[result.preset] ? OP.presets[result.preset].label : result.preset}. Switch the selector first.`]; return; }
+    const checked = validateMatches(result, new Date().toISOString());
+    if (checked.problems.length) { OPS.problems = checked.problems; return; }
+    if (!db) { OPS.problems = ["Saving is not available here."]; return; }
+    try {
+      const old = [...S.matches.filter((m) => (m.preset || "gc") === OPS.preset).map((m) => m.id), `summary-${OPS.preset}`];
+      for (const id of old) await db.collection("matches").doc(id).delete().catch(() => {});
+      let n = 0;
+      for (const m of checked.matches) { n += 1; await db.collection("matches").doc(`${OPS.preset}-${n}`).set({ ...m, preset: OPS.preset, sample: false }); }
+      const excluded = (Array.isArray(result.excluded) ? result.excluded : []).filter((x) => x && x.opportunity && x.reason).map((x) => ({ opportunity: String(x.opportunity), reason: String(x.reason) }));
+      await db.collection("matches").doc(`summary-${OPS.preset}`).set({ kind: "summary", preset: OPS.preset, checkedAt: String(result.checkedAt || new Date().toISOString()), excluded });
+      OPS.saved = `Saved ${checked.matches.length} ${checked.matches.length === 1 ? "card" : "cards"}. They now show on the page.`;
+      OPS.draft = ""; S.preview = null;
+    } catch { OPS.problems = ["Could not save. Try again."]; }
+  }
+  async function opClear() {
+    if (!db) return;
+    const ids = [...S.matches.filter((m) => (m.preset || "gc") === OPS.preset).map((m) => m.id), `summary-${OPS.preset}`];
+    for (const id of ids) await db.collection("matches").doc(id).delete().catch(() => {});
+    OPS.saved = "Cleared saved results for this preset."; OPS.problems = [];
+    render();
+  }
+  function openOperator() {
+    showPanel("Owner tools", () => {
+      const p = OP.presets[OPS.preset];
+      const pre = h("pre", { class: "op-pre", text: p.prompt });
+      const area = h("textarea", { class: "op-text", "aria-label": "Paste results JSON", placeholder: '{ "preset": "' + OPS.preset + '", "checkedAt": "...", "matches": [ ... ], "excluded": [ ... ] }', oninput: (ev) => { OPS.draft = ev.target.value; } });
+      area.value = OPS.draft;
+      const showing = S.preview && S.preview.preset === OPS.preset;
+      return [
+        h("h2", { id: "ptitle", text: "Research presets" }),
+        h("p", { class: "op-note", text: "Only you see this panel. The copy built for a client carries no prompts, inputs or settings, only the cards." }),
+        h("div", { class: "seg", role: "group", "aria-label": "Preset" }, Object.entries(OP.presets).map(([id, preset]) => h("button", { type: "button", "aria-pressed": String(OPS.preset === id), onclick: () => { OPS.preset = id; S.viewPreset = id; OPS.problems = []; OPS.saved = ""; render(); }, text: preset.label }))),
+        h("div", { class: "box" }, h("h3", { text: "The question it answers" }), h("p", { class: "op-note", text: p.question })),
+        h("div", { class: "box" }, h("h3", { text: "Firm inputs" }), h("dl", { class: "op-inputs" }, OP.inputFields.map(([key, label]) => { const v = OP.inputs[key]; const empty = v == null || !String(Array.isArray(v) ? v.join("") : v).trim(); return h("div", {}, h("dt", { text: label }), h("dd", { class: empty ? "unknown" : null, text: empty ? "unknown" : Array.isArray(v) ? v.join("; ") : String(v) })); })), h("p", { class: "op-note", text: "Missing inputs go into the prompt as unknown, never guessed." })),
+        h("div", { class: "box" }, h("h3", { text: "Prompt" }),
+          h("div", { class: "op-row" }, h("button", { class: "btn gold", type: "button", onclick: () => opCopy(p.prompt, pre) }, icon("doc"), "Copy prompt")),
+          h("details", { class: "more" }, h("summary", { text: "Preview prompt" }), pre)),
+        h("div", { class: "box" }, h("h3", { text: "How to run it" }), h("ol", {},
+          h("li", { text: "Copy the prompt." }),
+          h("li", { text: "Run it in a Claude chat with web search on. This page cannot run live research itself, so there is no Run button here." }),
+          h("li", { text: "Paste the JSON it returns below and press Check and save." }),
+          h("li", { text: "Every card is checked before it shows: an https source, a gate with evidence, and nothing actionable that is closed, ineligible, past its closing time or past a failed gate." }))),
+        h("div", { class: "box" }, h("h3", { text: "Paste results" }), area,
+          h("div", { class: "op-row" },
+            h("button", { class: "btn gold", type: "button", onclick: async () => { await opSave(area.value); render(); } }, "Check and save"),
+            h("button", { class: "btn", type: "button", onclick: () => opClear() }, "Clear saved results")),
+          OPS.problems.length ? h("ul", { class: "op-problems" }, OPS.problems.map((x) => h("li", { text: x }))) : null,
+          OPS.saved ? h("p", { class: "op-note", text: OPS.saved }) : null),
+        h("div", { class: "box" }, h("h3", { text: "Labelled sample output" }),
+          h("p", { class: "op-note", text: "What this preset returns on the synthetic test set. Use it to check the cards before a real run." }),
+          h("div", { class: "op-row" }, h("button", { class: "btn", type: "button", onclick: () => { S.preview = showing ? null : { preset: OPS.preset, matches: p.sample.matches, excluded: p.sample.excluded }; S.viewPreset = OPS.preset; render(); toast(showing ? "Sample hidden" : "Sample shown on the page"); } }, showing ? "Hide sample on the page" : "Show sample on the page")),
+          opSampleList(p.sample))
+      ];
+    });
+  }
+  async function mountOperator() {
+    if (!OP) return;
+    let owner = false;
+    try { const me = await window.claude.use("user"); owner = Boolean(me && (await me.isOwner())); } catch {}
+    if (!owner) return;
+    S.extraActs.push(() => h("button", { class: "btn ghost", id: "opBtn", type: "button", onclick: openOperator }, icon("star"), "Owner tools"));
+    if (S.loaded) render();
+  }
+  /*OPERATOR_END*/
+
   async function start() {
     const timer = setTimeout(() => { if (!S.loaded) { S.failed = "Your list did not load"; render(); } }, 10000);
     let use = null;
@@ -602,6 +788,13 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
       S.loaded = true; S.failed = ""; render();
     }, () => { clearTimeout(timer); S.failed = "Your list did not load"; render(); });
     db.collection("picks").onSnapshot((snap) => { S.picks = Object.fromEntries(snap.docs.filter((d) => d.exists).map((d) => [d.id, d.data()])); if (S.loaded) render(); }, () => {});
+    db.collection("matches").onSnapshot((snap) => {
+      const docs = snap.docs.filter((d) => d.exists).map((d) => ({ id: d.id, ...d.data() }));
+      S.matches = docs.filter((d) => d.kind !== "summary");
+      S.summaries = Object.fromEntries(docs.filter((d) => d.kind === "summary").map((d) => [d.preset, d]));
+      if (S.loaded) render();
+    }, () => {});
+    /*OPERATOR_START*/mountOperator();/*OPERATOR_END*/
     db.doc("leadMeta/run").onSnapshot((snap) => { if (snap.exists && snap.data().builtAt) { S.builtAt = snap.data().builtAt; if (S.loaded) render(); } }, () => {});
   }
   start().catch(() => { S.failed = "The page could not start"; render(); });

@@ -1,11 +1,18 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { buildPrompt, classifySynthetic, INPUT_FIELDS, MASTER_PROMPTS, PRESET_IDS, validateMatches } from "./presets.mjs";
 
 export const OWNER_ONLY_PATTERN = /VB&S|vbs|clause\s*3\.2|clause32|\bNic\b|\bEIT\b|P\.?\s?Eng\b|\blawyer\b|london|Engineer-in-Training|licensed|\bstamp|\bseal\b/i;
 const PROFILE_PATTERN = /VB&S|vbs|clause\s*3\.2|clause32|\bEIT\b|P\.?\s?Eng\b|\blawyer\b|Engineer-in-Training|licensed/i;
 export const REQUIRED_PROFILE = ["clientId", "business", "niche", "region", "keywords"];
 const PROFILE_SLOT = "/*PROFILE*/null";
+export const RECIPIENT_FIELDS = ["business", "role", "niche", "region", "keywords", "auditUrl"];
+const OPERATOR_SLOT = "/*OPERATOR_DATA*/null";
+const OPERATOR_VALIDATE_SLOT = "/*OPERATOR_VALIDATE*/";
+const OPERATOR_BLOCKS = [/<!--OPERATOR_START-->[\s\S]*?<!--OPERATOR_END-->/g, /\/\*OPERATOR_START\*\/[\s\S]*?\/\*OPERATOR_END\*\//g];
+export const OPERATOR_TRACE = /OPERATOR_|MASTER PROMPT|pursuit researcher|preconstruction lead|SHARED INPUTS AND RULES|validateMatches|isOwner|Owner tools|registry|sharedWith/i;
 const AUDIT_SLOT = "/*AUDIT*/null";
 const PRICE_PATTERN = /\$\s?\d[\d,.]*\s*k?\s*(?:\/|per)\s*(?:mo|month|year|yr|hour|hr)\b|\bretainer\b|\bper month\b|\bmonthly fee\b|\b(?:normally|usually|regularly|fee|fees|price|priced|cost|costs|charge|charges|pay)\b[^.$]{0,30}\$\s?\d|\$\s?\d[\d,.]*\s*k?\s*(?:fee|value|off|discount)\b/i;
 export const DISCOVERY_VALUE_LINE = "Normally $1,500, free for the first few firms.";
@@ -20,6 +27,7 @@ export function validateProfile(profile) {
     if (profile?.[key] && PROFILE_PATTERN.test(profile[key])) problems.push(`profile.${key} mentions owner-only wording`);
   }
   if (profile?.auditUrl != null && !/^https:\/\//i.test(String(profile.auditUrl))) problems.push("profile.auditUrl must be an https link");
+  if (profile?.operator != null && (typeof profile.operator !== "object" || Array.isArray(profile.operator))) problems.push("profile.operator must be an object of owner-entered inputs");
   return problems;
 }
 
@@ -32,17 +40,52 @@ export function sharedPack(profile, registry, { disclosed = false } = {}) {
   return clash.map((c) => c.clientId);
 }
 
+export function recipientProfile(profile, shared = []) {
+  const out = {};
+  for (const key of RECIPIENT_FIELDS) if (profile[key] != null && String(profile[key]).trim()) out[key] = profile[key];
+  out.viewKey = createHash("sha256").update(String(profile.clientId)).digest("hex").slice(0, 12);
+  if (shared.length) out.shared = true;
+  return out;
+}
+
+export function operatorData(profile) {
+  const firm = { business: profile.business, region: profile.region, niche: profile.niche };
+  const inputs = profile.operator || {};
+  return {
+    defaultPreset: profile.role === "architect" ? "architect" : "gc",
+    inputFields: INPUT_FIELDS,
+    inputs,
+    presets: Object.fromEntries(PRESET_IDS.map((id) => [id, { label: MASTER_PROMPTS[id].label, nowLabel: MASTER_PROMPTS[id].nowLabel, question: MASTER_PROMPTS[id].question, prompt: buildPrompt(id, firm, inputs), sample: classifySynthetic(id) }]))
+  };
+}
+
+const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
+
 export function buildClientCopy(template, profile, options = {}) {
   const problems = validateProfile(profile);
   if (problems.length) throw new Error(problems.join("; "));
   const shared = sharedPack(profile, options.registry, options);
-  const out = template.replace(/\r\n/g, "\n");
+  let out = template.replace(/\r\n/g, "\n");
   if (/OWNER_ONLY_|CLIENT_ONLY|\bOWN\(/.test(out)) throw new Error("The Lead Magnet template must not carry owner markers");
+  for (const kind of ["<!--OPERATOR_", "/*OPERATOR_"]) {
+    if (out.split(`${kind}START`).length !== out.split(`${kind}END`).length) throw new Error(`Unbalanced ${kind}START/END markers`);
+  }
+  if (options.operator) {
+    if (out.split(OPERATOR_SLOT).length !== 2 || out.split(OPERATOR_VALIDATE_SLOT).length !== 2) throw new Error("Operator slots not found exactly once");
+  } else {
+    for (const block of OPERATOR_BLOCKS) out = out.replace(block, "");
+    const trace = out.match(OPERATOR_TRACE);
+    if (trace) throw new Error(`Owner tooling would ship to the client: ${trace[0]}`);
+  }
   const leaked = out.match(OWNER_ONLY_PATTERN);
   if (leaked) throw new Error(`Owner-only text would ship to the client: ${leaked[0]}`);
   if (out.split(PROFILE_SLOT).length !== 2) throw new Error("Profile slot not found exactly once");
-  const safe = JSON.stringify({ ...profile, sharedWith: shared }).replace(/</g, "\\u003c");
-  return out.replace(PROFILE_SLOT, () => safe);
+  out = out.replace(PROFILE_SLOT, () => json(recipientProfile(profile, shared)));
+  if (options.operator) {
+    out = out.replace(OPERATOR_SLOT, () => json(operatorData(profile)));
+    out = out.replace(OPERATOR_VALIDATE_SLOT, () => `const validateMatches = ${validateMatches.toString()};`);
+  }
+  return out;
 }
 
 const textOf = (value) => (value == null ? "" : typeof value === "object" ? Object.values(value).map(textOf).join(" ") : String(value));
@@ -103,12 +146,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const [profilePath, outPath, registryPath] = args;
   if (!profilePath || !outPath) {
-    console.error("usage: node tools/lead-app/build-client-copy.mjs <profile.json> <out.html> [registry.json] [--disclosed]");
+    console.error("usage: node tools/lead-app/build-client-copy.mjs <profile.json> <out.html> [registry.json] [--disclosed] [--operator]");
     process.exit(1);
   }
   const template = await readFile(path.join(here, "lead-magnet.html"), "utf8");
   const profile = JSON.parse(await readFile(profilePath, "utf8"));
   const registry = registryPath ? JSON.parse(await readFile(registryPath, "utf8")) : [];
-  await writeFile(outPath, buildClientCopy(template, profile, { registry, disclosed: process.argv.includes("--disclosed") }));
+  await writeFile(outPath, buildClientCopy(template, profile, { registry, disclosed: process.argv.includes("--disclosed"), operator: process.argv.includes("--operator") }));
   console.log(`wrote ${outPath}`);
 }

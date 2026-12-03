@@ -5,5 +5,15 @@
   "niche": "Federal and institutional renovation in Eastern Ontario",
   "region": "Ontario",
   "keywords": "rehabilitation, renovation, replacement, repair, fit-up, roof, retrofit, upgrade, rooftop, sewer, watermain",
-  "auditUrl": "https://claude.ai/artifact/CKmsg9dK8ysjkv2PHqkDRE"
+  "auditUrl": "https://claude.ai/artifact/CKmsg9dK8ysjkv2PHqkDRE",
+  "operator": {
+    "targetSectors": "Federal and institutional renovation; occupied school summer windows; municipal interiors",
+    "workLocation": "Ottawa",
+    "travelRadiusKm": 250,
+    "jobBand": "$2M to $20M construction value",
+    "feeBand": null,
+    "capacity": "2 bids a month",
+    "restrictions": "No design-build",
+    "portfolio": null
+  }
 }
