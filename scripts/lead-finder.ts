@@ -8,6 +8,7 @@ import { fetchSiteText } from "@/lib/prospecting/learn";
 import { firmsFromAwards, parseAwards, type Award, type Firm } from "@/lib/lead-finder/awards";
 import { bigFirms, buildLead, MAX_AWARD_BYTES, pickAwardResources, siteOrder, type CkanResource, type Lead, type SiteFind } from "@/lib/lead-finder/build";
 import { siteNamesFirm, websiteGuesses } from "@/lib/lead-finder/site";
+import { planningSignals, probePlanning } from "@/lib/lead-finder/planning";
 import { torontoPermits, TORONTO_CKAN, TORONTO_LICENCE, TORONTO_PERMITS_PACKAGE } from "@/lib/lead-finder/permits";
 import type { Permit } from "@/lib/lead-finder/sample";
 
@@ -109,6 +110,23 @@ async function loadTorontoPermits(since: string): Promise<Permit[]> {
   }
 }
 
+async function probePlanningPortal(since: string): Promise<void> {
+  const found = await json<{ result: { results: { name: string; title: string }[] } }>(`${TORONTO_CKAN}/package_search?q=development+applications&rows=10`);
+  log(`UNVERIFIED planning probe. Packages matching "development applications": ${found.result.results.map((item) => `${item.name} (${item.title})`).join(" | ") || "none"}`);
+  for (const item of found.result.results.slice(0, 3)) {
+    const meta = await json<{ result: { resources: CkanResource[]; license_title?: string } }>(`${TORONTO_CKAN}/package_show?id=${item.name}`);
+    const resource = meta.result.resources.find((entry) => entry.datastore_active);
+    if (!resource?.id) {
+      log(`  ${item.name}: no datastore resource, licence "${meta.result.license_title ?? "?"}"`);
+      continue;
+    }
+    const page = await json<{ result: { records: Record<string, unknown>[] } }>(`${TORONTO_CKAN}/datastore_search?resource_id=${resource.id}&limit=200`);
+    const probe = probePlanning(page.result.records);
+    const kept = planningSignals(page.result.records, item.title, "", since).length;
+    log(`  ${item.name}: licence "${meta.result.license_title ?? "?"}", ${probe.fields.length} fields (${probe.fields.join(", ")}), names applicant: ${probe.namesApplicant}, names agent: ${probe.namesAgent}, ${kept} of ${probe.rows} sampled rows since ${since}`);
+  }
+}
+
 async function readOverrides(): Promise<Record<string, string>> {
   try {
     return JSON.parse(await readFile(dataPath("lead-finder", "websites.json"), "utf8")) as Record<string, string>;
@@ -150,6 +168,11 @@ async function main() {
   const months = Number(arg("months", "36"));
   const since = new Date(now.getTime() - months * 30.44 * 86_400_000).toISOString().slice(0, 10);
   const maxSites = Number(arg("max-sites", "120"));
+
+  if (process.argv.includes("--probe-planning")) {
+    await probePlanningPortal(since);
+    return;
+  }
 
   const awards = await loadAwards(now.getFullYear());
   const allFirms = firmsFromAwards(awards, since);

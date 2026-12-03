@@ -1,0 +1,485 @@
+<title>Lead Magnet</title>
+<style>
+/* Layout: dark satin hero band with the firm's numbers, then three bands of linked work (open work, buyers, who is winning), detail in a side panel. */
+:root {
+  --bg-a: #ffffff; --bg: #f1f7ff; --panel: #ffffff; --panel2: #eaf3fc; --ink: #152942; --ink2: #2f4a65; --muted: #46607a;
+  --line: #c9dcee; --line2: #a9c4de; --blue: #255c89; --blue-soft: #dcebfa;
+  --gold: #ffb45e; --gold-hi: #ffd28f; --gold-lo: #f6a448; --gold-edge: #f0a040; --gold-ink: #152942; --gold-soft: #fff1d9; --gold-text: #8a4f00;
+  --hot: #b4361f; --hot-soft: #fde7e1; --ok: #1b6544; --ok-soft: #e3f1e9;
+  --hero-a: #233e54; --hero-b: #0b1b2c; --hero-ink: #f1f7ff; --hero-ink2: #d3e3f2; --hero-muted: #b2c8dc; --hero-blue: #9fd0ff;
+  --shadow: 0 1px 2px rgba(21,41,66,.06), 0 8px 24px rgba(21,41,66,.08);
+  --serif: "P052", "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", "TeX Gyre Pagella", Georgia, "Times New Roman", serif;
+  --sans: ui-sans-serif, "Helvetica Neue", Helvetica, Arial, "Segoe UI", system-ui, sans-serif;
+  --mark: "URW Bookman", "Bookman Old Style", Bookman, "Iowan Old Style", Georgia, serif;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg-a: #1a3247; --bg: #0b1b2c; --panel: #172b46; --panel2: #1f384d; --ink: #f1f7ff; --ink2: #d3e3f2; --muted: #b2c8dc;
+  --line: rgba(159,208,255,.22); --line2: rgba(159,208,255,.4); --blue: #9fd0ff; --blue-soft: rgba(159,208,255,.14);
+  --gold-soft: rgba(255,180,94,.16); --gold-text: #ffd9a6; --hot: #ff9a8a; --hot-soft: rgba(255,120,100,.16); --ok: #6fe3a8; --ok-soft: rgba(111,227,168,.14);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.28); color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg-a: #1a3247; --bg: #0b1b2c; --panel: #172b46; --panel2: #1f384d; --ink: #f1f7ff; --ink2: #d3e3f2; --muted: #b2c8dc;
+  --line: rgba(159,208,255,.22); --line2: rgba(159,208,255,.4); --blue: #9fd0ff; --blue-soft: rgba(159,208,255,.14);
+  --gold-soft: rgba(255,180,94,.16); --gold-text: #ffd9a6; --hot: #ff9a8a; --hot-soft: rgba(255,120,100,.16); --ok: #6fe3a8; --ok-soft: rgba(111,227,168,.14);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.28); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: linear-gradient(180deg, var(--bg-a), var(--bg) 900px) var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: var(--blue); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.012em; margin: 0; text-wrap: balance; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Hero */
+.hero { position: relative; overflow: clip; isolation: isolate; color: var(--hero-ink); background: radial-gradient(120% 90% at 85% 0%, #2c5578 0%, transparent 55%), linear-gradient(170deg, var(--hero-a), var(--hero-b)); border-bottom: 1px solid rgba(159,208,255,.25); }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(159,208,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(159,208,255,.07) 1px, transparent 1px); background-size: 48px 48px; animation: grid 40s linear infinite; mask-image: linear-gradient(180deg, #000 30%, transparent); }
+.beam { position: absolute; z-index: -1; top: -30%; left: 62%; width: 280px; height: 170%; background: linear-gradient(180deg, rgba(255,214,150,.32), rgba(255,214,150,0) 72%); filter: blur(22px); transform-origin: 50% 0; animation: sway 12s ease-in-out infinite alternate; clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
+.pool { position: absolute; z-index: -1; width: 460px; height: 460px; border-radius: 50%; filter: blur(60px); opacity: .5; }
+.pool.a { background: #2f78b8; top: -160px; left: -120px; animation: driftA 18s ease-in-out infinite alternate; }
+.pool.b { background: #b9792a; bottom: -260px; right: -80px; opacity: .32; animation: driftB 22s ease-in-out infinite alternate; }
+.spark { position: absolute; z-index: -1; width: 12px; height: 12px; background: #ffe3b0; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); opacity: 0; animation: twinkle 5s ease-in-out infinite; }
+.spark.s1 { top: 22%; left: 58%; } .spark.s2 { top: 64%; left: 80%; animation-delay: 1.4s; } .spark.s3 { top: 30%; left: 92%; animation-delay: 2.6s; width: 9px; height: 9px; } .spark.s4 { top: 78%; left: 46%; animation-delay: 3.5s; width: 8px; height: 8px; } .spark.s5 { top: 12%; left: 30%; animation-delay: .7s; width: 7px; height: 7px; }
+.hero-in { padding-block: 22px 34px; display: flex; flex-direction: column; gap: 22px; }
+.topline { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+.mark { font-family: var(--mark); font-weight: 700; font-size: 20px; letter-spacing: -.01em; color: #fff; }
+.mark span { color: var(--hero-blue); }
+.mark em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--gold-hi); margin-left: 8px; }
+.fresh { font-size: 13px; color: var(--hero-muted); display: inline-flex; align-items: center; gap: 8px; }
+.fresh i { width: 8px; height: 8px; border-radius: 50%; background: #6fe3a8; box-shadow: 0 0 0 0 rgba(111,227,168,.6); animation: ping 2.2s ease-out infinite; }
+.eyebrow { font-weight: 700; font-size: 15px; color: var(--hero-blue); margin: 0 0 8px; }
+.hero h1 { font-size: clamp(30px, 5vw, 50px); line-height: 1.05; max-width: 16ch; }
+.sheen { background: linear-gradient(100deg, #ffd28f 15%, #fff6e2 35%, #ffb45e 55%, #ffd28f 80%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 7s ease-in-out infinite; }
+.lede { font-family: var(--serif); font-size: clamp(17px, 2vw, 20px); color: var(--hero-ink2); max-width: 46ch; margin: 12px 0 0; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 760px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stat { position: relative; overflow: hidden; border-radius: var(--r); padding: 14px 16px 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(159,208,255,.25); backdrop-filter: blur(6px); text-align: left; cursor: pointer; color: inherit; transition: transform .2s, border-color .2s, background .2s; }
+.stat:hover { transform: translateY(-3px); border-color: rgba(159,208,255,.55); background: rgba(255,255,255,.09); }
+.stat b { display: block; font-family: var(--serif); font-size: clamp(30px, 4vw, 40px); line-height: 1.05; font-variant-numeric: tabular-nums; color: #fff; }
+.stat span { font-size: 14px; color: var(--hero-ink2); }
+.stat.gold { background: linear-gradient(170deg, var(--gold-hi), var(--gold-lo)); border-color: var(--gold-edge); color: var(--gold-ink); }
+.stat.gold b { color: var(--gold-ink); } .stat.gold span { color: #4a3208; }
+.stat.gold::after, .btn.gold::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.45) 48%, rgba(255,248,230,.6) 50%, transparent 66%); transform: translateX(-130%); animation: glint 6.5s ease-in-out infinite; }
+.pipe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--hero-ink2); }
+.pipe b { color: #fff; font-variant-numeric: tabular-nums; }
+.pipe .p { padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(159,208,255,.22); }
+
+/* Sections */
+main { padding-block: 28px 64px; display: flex; flex-direction: column; gap: 44px; }
+.shead { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.shead h2 { font-size: clamp(24px, 3vw, 32px); }
+.shead p { margin: 4px 0 0; color: var(--muted); max-width: 60ch; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { border: 1px solid var(--line2); background: var(--panel); color: var(--ink2); border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 40px; }
+.seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+
+.job { position: relative; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; box-shadow: var(--shadow); min-width: 0; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.job:hover { transform: translateY(-3px); border-color: var(--line2); }
+.job.fit { border-top: 3px solid var(--gold); }
+.jtop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kind { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 6px; background: var(--blue-soft); color: var(--blue); }
+.kind.tender { background: var(--gold-soft); color: var(--gold-text); }
+.due { font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--panel2); color: var(--ink2); margin-left: auto; white-space: nowrap; }
+.due.soon { background: var(--hot-soft); color: var(--hot); }
+.job h3 { font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; }
+.jmeta { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.hits { display: flex; gap: 6px; flex-wrap: wrap; }
+.hit { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); }
+.jacts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+.btn { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 7px 14px; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; cursor: pointer; transition: border-color .2s, transform .2s; }
+.btn:hover { border-color: var(--blue); }
+.btn.gold { background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo)); border-color: var(--gold-edge); color: var(--gold-ink); box-shadow: inset 0 1px 0 #fff1cc, 0 1px 2px rgba(21,41,66,.22); }
+.btn.gold:hover { filter: brightness(1.04); }
+.btn.picked { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+.btn svg.i { width: 15px; height: 15px; }
+
+.rows { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 8px 18px; align-items: center; padding: 14px 16px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; transition: background .2s; }
+.row:first-child { border-top: 0; }
+.row:hover { background: var(--panel2); }
+.row .who b { display: block; font-weight: 700; overflow-wrap: anywhere; }
+.row .who span { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+.bar { height: 10px; border-radius: 5px; background: var(--panel2); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); transform-origin: left; }
+.row .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.row .num span { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) { .row { grid-template-columns: minmax(0, 1fr) auto; } .row .bar { grid-column: 1 / -1; grid-row: 2; } }
+
+.firm { display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; box-shadow: var(--shadow); min-width: 0; cursor: pointer; text-align: left; transition: transform .2s, border-color .2s; }
+.firm:hover { transform: translateY(-3px); border-color: var(--line2); }
+.ftop { display: flex; gap: 12px; align-items: center; }
+.mono { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; font-family: var(--serif); font-weight: 700; font-size: 20px; background: linear-gradient(150deg, var(--blue-soft), var(--panel2)); color: var(--blue); border: 1px solid var(--line); }
+.firm h3 { font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; }
+.firm .jmeta { font-size: 13.5px; }
+.spark-bars { display: flex; align-items: end; gap: 4px; height: 38px; }
+.spark-bars i { flex: 1; min-width: 6px; max-width: 34px; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo)); transform-origin: bottom; }
+.fnums { display: flex; gap: 16px; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; }
+.fnums b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.empty { border: 1px dashed var(--line2); border-radius: var(--r); padding: 22px; color: var(--muted); background: var(--panel); }
+.empty b { display: block; color: var(--ink); font-family: var(--serif); font-size: 18px; margin-bottom: 2px; }
+details.more { margin-top: 14px; }
+details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+.foot { color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+/* Panel */
+.scrim { position: fixed; inset: 0; z-index: 30; background: rgba(6,14,24,.5); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.panel { position: fixed; z-index: 31; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); background: var(--bg); border-left: 1px solid var(--line); box-shadow: -24px 0 60px rgba(6,14,24,.25); transform: translateX(104%); transition: transform .3s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.panel.on { transform: none; }
+.phead { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.phead .x { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line2); background: var(--panel); cursor: pointer; display: grid; place-items: center; }
+.phead span { font-weight: 600; color: var(--muted); font-size: 14px; }
+.pbody { flex: 1; overflow-y: auto; padding: 18px 16px 28px; padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 16px; }
+.pbody h2 { font-size: 26px; line-height: 1.15; overflow-wrap: anywhere; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fact { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.fact span { display: block; font-size: 12.5px; color: var(--muted); }
+.fact b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.box h3 { font-size: 17px; margin-bottom: 8px; }
+.box ul { margin: 0; padding-left: 18px; color: var(--ink2); }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.status { display: flex; flex-wrap: wrap; gap: 6px; }
+.status button { border: 1px solid var(--line2); background: var(--panel); border-radius: 999px; padding: 6px 12px; min-height: 38px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.status button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.wins { display: flex; flex-direction: column; }
+.win { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+.win:first-child { border-top: 0; }
+.win b { font-weight: 600; overflow-wrap: anywhere; }
+.win span { font-size: 13px; color: var(--muted); grid-column: 1; }
+.win .v { grid-row: 1; grid-column: 2; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.win .bar { grid-column: 1 / -1; height: 7px; }
+.toast { position: fixed; z-index: 40; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 10px); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.skel { height: 150px; border-radius: var(--r); background: linear-gradient(90deg, var(--panel), var(--panel2), var(--panel)); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
+
+/* Entrance, only on first load */
+.enter .job, .enter .firm, .enter .rows, .enter .stat { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n, 0) * 55ms); }
+.enter .bar i, .panel.on .bar i { animation: growx .9s .2s cubic-bezier(.2,.8,.2,1) both; }
+.enter .spark-bars i { animation: growy .8s .25s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes growx { from { transform: scaleX(0); } }
+@keyframes growy { from { transform: scaleY(0); } }
+@keyframes sway { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@keyframes driftA { to { transform: translate3d(12vw, 6vh, 0) scale(1.1); } }
+@keyframes driftB { to { transform: translate3d(-10vw, -8vh, 0) scale(.92); } }
+@keyframes twinkle { 0%, 50%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 68% { opacity: 1; transform: scale(1.15) rotate(45deg); } 86% { opacity: 0; transform: scale(.4) rotate(90deg); } }
+@keyframes sheen { 0%, 18% { background-position: 100% 50%; } 58%, 100% { background-position: 0% 50%; } }
+@keyframes glint { 0% { transform: translateX(-130%); } 38%, 100% { transform: translateX(130%); } }
+@keyframes grid { to { background-position: 48px 48px, 48px 48px; } }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(111,227,168,.6); } 100% { box-shadow: 0 0 0 9px rgba(111,227,168,0); } }
+@keyframes skel { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<header class="hero">
+  <i class="beam" aria-hidden="true"></i><i class="pool a" aria-hidden="true"></i><i class="pool b" aria-hidden="true"></i>
+  <i class="spark s1" aria-hidden="true"></i><i class="spark s2" aria-hidden="true"></i><i class="spark s3" aria-hidden="true"></i><i class="spark s4" aria-hidden="true"></i><i class="spark s5" aria-hidden="true"></i>
+  <div class="wrap hero-in">
+    <div class="topline"><div class="mark">Co<span>Lateral</span><em>Lead Magnet</em></div><div class="fresh" id="fresh"><i></i>Loading</div></div>
+    <div><p class="eyebrow" id="forWho">Built for your firm</p><h1 id="headline">Finding work you can win.</h1><p class="lede" id="lede">Open public work in your niche, the buyers who keep hiring firms like yours, and who is winning it.</p></div>
+    <div class="stats" id="stats"></div>
+    <div class="pipe" id="pipe"></div>
+  </div>
+</header>
+<main class="wrap" id="view"><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></main>
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle" aria-hidden="true">
+  <div class="phead"><button class="x" type="button" id="pclose" aria-label="Close"></button><span id="pkind"></span></div>
+  <div class="pbody" id="pbody"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<script>window.__PROFILE__=/*PROFILE*/null;</script>
+<script>
+(() => {
+  "use strict";
+  const P = window.__PROFILE__ || {};
+  const $ = (id) => document.getElementById(id);
+  const S = { leads: [], picks: {}, loaded: false, failed: "", filter: "fit", builtAt: "", open: null, firstPaint: true };
+  let db = null;
+
+  function h(tag, props, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === "class") node.className = v;
+      else if (k === "text") node.textContent = v;
+      else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v === true ? "" : String(v));
+    }
+    for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) node.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    return node;
+  }
+  const PATHS = {
+    ext: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    pin: '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 2.5 15.2 0 18M12 3c-2.5 2.8-2.5 15.2 0 18"/>'
+  };
+  const icon = (name) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true"); s.innerHTML = PATHS[name] || ""; return s; };
+  const safeUrl = (u) => (typeof u === "string" && /^https:\/\//i.test(u.trim()) ? u.trim() : "");
+  const enc = encodeURIComponent;
+  const cbSearch = (q) => "https://canadabuys.canada.ca/en/tender-opportunities?search_filter=" + enc(q);
+  const mapLink = (q) => "https://www.google.com/maps/search/?api=1&query=" + enc(q);
+  const webSearch = (q) => "https://www.google.com/search?q=" + enc(q);
+  const liSearch = (q) => "https://www.linkedin.com/search/results/companies/?keywords=" + enc(q);
+  const money = (n) => (typeof n === "number" && n > 0 ? "$" + Math.round(n).toLocaleString("en-CA") : "");
+  const shortMoney = (n) => (typeof n !== "number" || n <= 0 ? "$0" : n >= 1e6 ? "$" + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : n >= 1e3 ? "$" + Math.round(n / 1e3) + "k" : "$" + Math.round(n));
+  const today = () => { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); } catch { return new Date().toISOString().slice(0, 10); } };
+  const dayMs = (iso) => Date.parse(String(iso).slice(0, 10) + "T12:00:00");
+  const daysUntil = (iso) => Math.round((dayMs(iso) - dayMs(today())) / 86400000);
+  const pretty = (iso) => { const t = dayMs(iso); return isNaN(t) ? "" : new Date(t).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric" }); };
+  const words = String(P.keywords || "").split(",").map((w) => w.trim().toLowerCase()).filter(Boolean);
+  const hitsIn = (text) => words.filter((w) => String(text || "").toLowerCase().includes(w));
+  const OTHER_PROV = /alberta|british columbia|manitoba|saskatchewan|qu[eé]bec|nova scotia|new brunswick|newfoundland|prince edward|yukon|nunavut|northwest territories|\*world/i;
+  const NOT_BUILDING = /\b(software|cryptograph\w*|hardware|ups|gis|cloud|network|cyber\w*|information technology|system architect|technical architect|solutions? architect|enterprise architect)\b/i;
+  const inOntario = (place) => !(OTHER_PROV.test(place || "") && !/ontario/i.test(place || ""));
+  const hash = (text) => { let x = 5381; for (const c of String(text)) x = ((x << 5) + x + c.charCodeAt(0)) >>> 0; return x.toString(36); };
+  const keyOf = (it) => (it.kind || "item") + "-" + hash(`${it.title}|${it.place}|${it.reference || ""}`);
+  const ROLE_WORD = { gc: "general contractors", architect: "architects", owner: "owners" };
+
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800); }
+
+  function openWork() {
+    const seen = new Map();
+    for (const lead of S.leads) for (const it of ((lead.engine || {}).sample || {}).items || []) { const key = keyOf(it); if (!seen.has(key)) seen.set(key, { ...it, key }); }
+    const now = today();
+    return [...seen.values()]
+      .filter((it) => (it.closesAt ? it.closesAt >= now : !it.date || daysUntil(it.date) >= -90))
+      .filter((it) => !NOT_BUILDING.test(`${it.title} ${it.topic || ""}`) && inOntario(it.place))
+      .map((it) => ({ ...it, hits: hitsIn(`${it.title} ${it.buyer || ""}`) }))
+      .sort((a, b) => (b.hits.length > 0) - (a.hits.length > 0) || (a.closesAt || "9999").localeCompare(b.closesAt || "9999") || (b.value || 0) - (a.value || 0));
+  }
+  function allAwards() {
+    return S.leads.flatMap((lead) => ((lead.engine || {}).awards || []).map((a) => ({ ...a, firm: (lead.engine || {}).name || lead.id, firmId: lead.id, role: (lead.engine || {}).role })))
+      .filter((a) => !NOT_BUILDING.test(`${a.title} ${a.topic || ""}`));
+  }
+  function buyers(awards) {
+    const map = new Map();
+    for (const a of awards) {
+      const key = a.buyer || "Buyer not named";
+      const b = map.get(key) || { name: key, wins: 0, total: 0, last: "", fit: 0, titles: [], firms: new Set() };
+      b.wins += 1; b.total += a.value || 0; if (String(a.date) > b.last) b.last = String(a.date || ""); if (hitsIn(`${a.title} ${a.topic}`).length) b.fit += 1; b.titles.push(a); b.firms.add(a.firm);
+      map.set(key, b);
+    }
+    return [...map.values()].sort((a, b) => b.fit - a.fit || b.wins - a.wins || b.total - a.total);
+  }
+  function competitors() {
+    return S.leads.map((lead) => {
+      const e = lead.engine || {};
+      const aw = [...(e.awards || [])].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const fit = aw.filter((a) => hitsIn(`${a.title} ${a.topic}`).length).length;
+      return { id: lead.id, e, aw, fit, total: aw.reduce((s, a) => s + (a.value || 0), 0) };
+    }).filter((f) => (!P.role || f.e.role === P.role) && f.aw.length && f.e.name !== P.business)
+      .sort((a, b) => b.fit - a.fit || b.total - a.total);
+  }
+
+  const counted = new Set();
+  function countUp(el, target, kind, key) {
+    const fmt = (v) => (kind === "money" ? shortMoney(v) : String(Math.round(v)));
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || counted.has(key)) { el.textContent = fmt(target); return; }
+    counted.add(key);
+    const t0 = performance.now();
+    const tick = (now) => { const p = Math.min(1, (now - t0) / 1000); el.textContent = fmt(target * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
+    el.textContent = fmt(0); requestAnimationFrame(tick);
+  }
+  const stagger = (nodes) => nodes.forEach((n, i) => n.style.setProperty("--n", String(Math.min(i, 10))));
+
+  function renderHero(work, awards, firms) {
+    const fit = work.filter((w) => w.hits.length);
+    const soon = work.filter((w) => w.closesAt && daysUntil(w.closesAt) <= 7);
+    const buyerList = buyers(awards);
+    const compTotal = firms.reduce((s, f) => s + f.total, 0);
+    $("forWho").textContent = P.business ? `Built for ${P.business}` : "Built for your firm";
+    const n = fit.length || work.length;
+    $("headline").replaceChildren(h("span", { class: "sheen", text: `${n} open ${n === 1 ? "job" : "jobs"}` }), fit.length ? " in your niche, ready to chase." : " you can chase this week.");
+    $("lede").textContent = `${P.niche ? P.niche + ". " : ""}Public tenders and permits, the buyers who keep hiring ${ROLE_WORD[P.role] || "firms like yours"}, and who is winning that work.`;
+    const tiles = [
+      ["work", fit.length || work.length, "int", fit.length ? "Open jobs in your niche" : "Open jobs", "gold", "work"],
+      ["soon", soon.length, "int", "Close within 7 days", "", "work"],
+      ["buyers", buyerList.length, "int", "Buyers awarding this work", "", "buyers"],
+      ["comp", compTotal, "money", `Won by ${firms.length} competitors`, "", "firms"]
+    ];
+    const box = $("stats"); box.replaceChildren();
+    for (const [key, val, kind, label, cls, target] of tiles) {
+      const b = h("b", { text: "0" });
+      box.append(h("button", { class: "stat " + cls, type: "button", onclick: () => { const el = $(target); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, b, h("span", { text: label })));
+      countUp(b, val, kind, key);
+    }
+    if (S.firstPaint) stagger([...box.children]);
+    const picks = Object.values(S.picks);
+    const by = (s) => picks.filter((p) => p.status === s).length;
+    $("pipe").replaceChildren(h("span", { text: "Your pipeline:" }), ...[["saved", "Saved"], ["pursuing", "Pursuing"], ["bid", "Bid sent"], ["won", "Won"]].map(([k, l]) => h("span", { class: "p" }, h("b", { text: by(k) }), " " + l)));
+    $("fresh").replaceChildren(h("i"), S.builtAt ? `Updated ${pretty(S.builtAt)}` : "Refreshed weekly");
+  }
+
+  function dueChip(it) {
+    if (it.closesAt) { const d = daysUntil(it.closesAt); return h("span", { class: "due" + (d <= 3 ? " soon" : ""), text: d <= 0 ? "Closes today" : d === 1 ? "Closes tomorrow" : `Closes in ${d} days` }); }
+    if (it.date) return h("span", { class: "due", text: `${it.kind === "permit" ? "Issued" : "Posted"} ${pretty(it.date)}` });
+    return null;
+  }
+  function itemLinks(it) {
+    const out = [];
+    const direct = safeUrl(it.url) && !/open\.toronto\.ca\/dataset/i.test(it.url) ? safeUrl(it.url) : "";
+    if (direct) out.push(h("a", { class: "btn gold", href: direct, target: "_blank", rel: "noopener" }, "Open notice", icon("ext")));
+    if (it.kind === "tender") out.push(h("a", { class: "btn" + (direct ? "" : " gold"), href: cbSearch(it.reference || it.title), target: "_blank", rel: "noopener" }, "Find on CanadaBuys", icon("search")));
+    if (it.kind === "permit") out.push(h("a", { class: "btn gold", href: mapLink(it.place), target: "_blank", rel: "noopener" }, "See the site", icon("pin")));
+    if (it.kind === "permit" && safeUrl(it.url)) out.push(h("a", { class: "btn", href: safeUrl(it.url), target: "_blank", rel: "noopener" }, "Permit data", icon("ext")));
+    return out;
+  }
+  function pickButton(it) {
+    const p = S.picks[it.key];
+    return h("button", { class: "btn" + (p ? " picked" : ""), type: "button", onclick: (ev) => { ev.stopPropagation(); setPick(it, p ? null : "saved"); } }, icon("star"), p ? STATUS[p.status] || "Saved" : "Save");
+  }
+  const STATUS = { saved: "Saved", pursuing: "Pursuing", bid: "Bid sent", won: "Won", pass: "Passed" };
+  async function setPick(it, status) {
+    if (!db) { toast("Saving is not available here"); return; }
+    try {
+      if (!status) { await db.collection("picks").doc(it.key).delete(); toast("Removed from your pipeline"); }
+      else { await db.collection("picks").doc(it.key).set({ status, title: it.title, kind: it.kind || "", at: new Date().toISOString() }); toast(STATUS[status]); }
+    } catch { toast("Could not save. Try again."); }
+  }
+
+  function jobCard(it) {
+    return h("article", { class: "job" + (it.hits.length ? " fit" : "") },
+      h("div", { class: "jtop" }, h("span", { class: "kind " + (it.kind || ""), text: it.kind === "permit" ? "Permit" : it.kind === "tender" ? "Tender" : "Notice" }), dueChip(it)),
+      h("h3", {}, h("a", { href: "#", style: "color:inherit;text-decoration:none", onclick: (ev) => { ev.preventDefault(); openItem(it); }, text: it.title })),
+      h("div", { class: "jmeta", text: [it.buyer, it.place, money(it.value)].filter(Boolean).join(" · ") }),
+      it.hits.length ? h("div", { class: "hits" }, it.hits.slice(0, 4).map((w) => h("span", { class: "hit", text: w }))) : null,
+      h("div", { class: "jacts" }, itemLinks(it), pickButton(it), h("button", { class: "btn", type: "button", onclick: () => openItem(it), text: "Details" })));
+  }
+
+  function renderWork(view, work) {
+    const fit = work.filter((w) => w.hits.length);
+    const shown = S.filter === "fit" && fit.length ? fit : S.filter === "tender" ? work.filter((w) => w.kind === "tender") : S.filter === "permit" ? work.filter((w) => w.kind === "permit") : work;
+    const seg = h("div", { class: "seg", role: "group", "aria-label": "Show" }, [["fit", `Your niche (${fit.length})`], ["all", `All (${work.length})`], ["tender", "Tenders"], ["permit", "Permits"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(S.filter === k), onclick: () => { S.filter = k; render(); }, text: l })));
+    const grid = h("div", { class: "grid" }, shown.length ? shown.map(jobCard) : h("div", { class: "empty" }, h("b", { text: "Nothing open in this view" }), "New tenders and permits arrive with the weekly refresh."));
+    if (S.firstPaint) stagger([...grid.children]);
+    view.append(h("section", { id: "work" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Open work you can chase" }), h("p", { text: "Tenders to bid on and permits that show an owner about to build. Gold edge means it matches your niche." })), seg), grid));
+  }
+
+  function renderBuyers(view, awards) {
+    const list = buyers(awards).slice(0, 8);
+    const max = Math.max(1, ...list.map((b) => b.wins));
+    const rows = h("div", { class: "rows" }, list.length ? list.map((b) => h("a", { class: "row", href: "#", onclick: (ev) => { ev.preventDefault(); openBuyer(b); } },
+      h("div", { class: "who" }, h("b", { text: b.name }), h("span", { text: `Last award ${pretty(b.last) || "date not stated"}${b.fit ? ` · ${b.fit} in your niche` : ""}` })),
+      h("div", { class: "bar", role: "img", "aria-label": `${b.wins} awards` }, h("i", { style: `width:${Math.round((b.wins / max) * 100)}%` })),
+      h("div", { class: "num" }, `${b.wins} ${b.wins === 1 ? "award" : "awards"}`, h("span", { text: shortMoney(b.total) })))) : h("div", { class: "empty" }, h("b", { text: "No buyers yet" }), "Buyers appear once awards are read."));
+    view.append(h("section", { id: "buyers" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Buyers who keep hiring" }), h("p", { text: "Public buyers that awarded this kind of work in the last 3 years. Repeat buyers are where to get on the bidders list." }))), rows));
+  }
+
+  function renderFirms(view, firms) {
+    const top = firms.slice(0, 9);
+    const grid = h("div", { class: "grid" }, top.length ? top.map((f) => {
+      const max = Math.max(1, ...f.aw.map((a) => a.value || 0));
+      return h("button", { class: "firm", type: "button", onclick: () => openFirm(f) },
+        h("div", { class: "ftop" }, h("span", { class: "mono", "aria-hidden": "true", text: (f.e.name || "?").replace(/^the\s+/i, "")[0].toUpperCase() }), h("div", {}, h("h3", { text: f.e.name }), h("div", { class: "jmeta", text: [f.e.city, f.e.role === "gc" ? "General contractor" : f.e.role === "architect" ? "Architect" : ""].filter(Boolean).join(" · ") }))),
+        h("div", { class: "spark-bars", role: "img", "aria-label": `${f.aw.length} wins over time` }, f.aw.slice(-10).map((a) => h("i", { style: `height:${Math.max(8, Math.round(((a.value || 0) / max) * 100))}%` }))),
+        h("div", { class: "fnums" }, h("span", {}, h("b", { text: f.aw.length }), f.aw.length === 1 ? " win" : " wins"), h("span", {}, h("b", { text: shortMoney(f.total) }), " won"), f.fit ? h("span", {}, h("b", { text: f.fit }), " in your niche") : null));
+    }) : h("div", { class: "empty" }, h("b", { text: "No competitors listed" }), "They appear once awards are read."));
+    if (S.firstPaint) stagger([...grid.children]);
+    view.append(h("section", { id: "firms" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Who is winning this work" }), h("p", { text: "Firms like yours that won public work recently. Open one to see what they won and from whom." }))), grid));
+  }
+
+  function render() {
+    const view = $("view");
+    if (!S.loaded) { if (S.failed) view.replaceChildren(h("div", { class: "empty" }, h("b", { text: S.failed }), "Close and reopen the page.")); return; }
+    const work = openWork(), awards = allAwards(), firms = competitors();
+    renderHero(work, awards, firms);
+    view.replaceChildren();
+    view.classList.toggle("enter", S.firstPaint);
+    document.querySelector(".hero").classList.toggle("enter", S.firstPaint);
+    if (!S.leads.length) view.append(h("div", { class: "empty" }, h("b", { text: "Your first list is on its way" }), "Open work, buyers and competitors appear here after the first weekly refresh."));
+    else { renderWork(view, work); renderBuyers(view, awards); renderFirms(view, firms); }
+    view.append(h("footer", { class: "foot" },
+      h("div", { text: "Sources: CanadaBuys award notices, contract history and open tenders (Open Government Licence - Canada); City of Toronto building permits (Open Government Licence - Toronto)." }),
+      h("div", { text: "Leads support your pipeline. They are not a guarantee of work. Check every notice on its own site before you bid." })));
+    if (S.firstPaint) { S.firstPaint = false; setTimeout(() => { view.classList.remove("enter"); document.querySelector(".hero").classList.remove("enter"); }, 1600); }
+    if (S.open) S.open();
+  }
+
+  function showPanel(kind, build) {
+    S.open = () => { $("pkind").textContent = kind; $("pbody").replaceChildren(...build()); };
+    S.open();
+    $("panel").classList.add("on"); $("panel").setAttribute("aria-hidden", "false"); $("scrim").classList.add("on");
+    S.opener = document.activeElement; setTimeout(() => $("pclose").focus(), 50);
+  }
+  function closePanel() { S.open = null; $("panel").classList.remove("on"); $("panel").setAttribute("aria-hidden", "true"); $("scrim").classList.remove("on"); if (S.opener && S.opener.focus) S.opener.focus(); }
+  const fact = (label, value) => (value ? h("div", { class: "fact" }, h("span", { text: label }), h("b", { text: value })) : null);
+
+  function openItem(it) {
+    showPanel(it.kind === "permit" ? "Building permit" : "Public tender", () => {
+      const p = S.picks[it.key];
+      const why = [];
+      if (it.hits.length) why.push(`Matches your niche: ${it.hits.join(", ")}.`);
+      if (it.kind === "permit") why.push("A permit names a site where an owner is about to build. Work at this address may still need a contractor or consultant.");
+      if (it.kind === "tender") why.push("An open public tender. Download the documents from the notice and check the closing time and mandatory site visit.");
+      if (it.closesAt && daysUntil(it.closesAt) <= 3) why.push("Closes within 3 days. Decide today.");
+      return [
+        h("h2", { id: "ptitle", text: it.title }),
+        h("div", { class: "facts" }, fact("Buyer or owner", it.buyer), fact("Where", it.place), fact(it.kind === "permit" ? "Issued" : "Closes", pretty(it.closesAt || it.date)), fact("Value", money(it.value)), fact("Reference", it.reference), fact("Source", it.source)),
+        h("div", { class: "links" }, itemLinks(it), it.buyer ? h("a", { class: "btn", href: webSearch(it.buyer), target: "_blank", rel: "noopener" }, "About the buyer", icon("globe")) : null),
+        h("div", { class: "box" }, h("h3", { text: "Why it is on your list" }), h("ul", {}, why.map((w) => h("li", { text: w })))),
+        h("div", { class: "box" }, h("h3", { text: "Where it stands for you" }), h("div", { class: "status" }, Object.entries(STATUS).map(([k, l]) => h("button", { type: "button", "aria-pressed": String(Boolean(p && p.status === k)), onclick: () => setPick(it, p && p.status === k ? null : k), text: l }))))
+      ];
+    });
+  }
+  function winsList(list) {
+    const max = Math.max(1, ...list.map((a) => a.value || 0));
+    return h("div", { class: "wins" }, list.map((a) => h("a", { class: "win", href: safeUrl(a.url) || cbSearch(a.title || a.topic || ""), target: "_blank", rel: "noopener" },
+      h("b", { text: a.title || a.topic || "Award" }), h("span", { class: "v", text: money(a.value) || "Value not published" }),
+      h("span", { text: [a.firm, a.buyer, pretty(a.date)].filter(Boolean).join(" · ") }),
+      h("div", { class: "bar" }, h("i", { style: `width:${Math.max(3, Math.round(((a.value || 0) / max) * 100))}%` })))));
+  }
+  function openBuyer(b) {
+    showPanel("Buyer", () => [
+      h("h2", { id: "ptitle", text: b.name }),
+      h("div", { class: "facts" }, fact("Awards", String(b.wins)), fact("Total awarded", money(b.total)), fact("Last award", pretty(b.last)), fact("Firms hired", String(b.firms.size))),
+      h("div", { class: "links" }, h("a", { class: "btn gold", href: cbSearch(b.name), target: "_blank", rel: "noopener" }, "Their notices on CanadaBuys", icon("search")), h("a", { class: "btn", href: webSearch(b.name + " procurement"), target: "_blank", rel: "noopener" }, "Their procurement page", icon("globe"))),
+      h("div", { class: "box" }, h("h3", { text: "What they awarded" }), winsList([...b.titles].sort((x, y) => String(y.date).localeCompare(String(x.date))))),
+      h("div", { class: "box" }, h("h3", { text: "How to get on their list" }), h("ul", {}, h("li", { text: "Register as a supplier on CanadaBuys and save a search for this buyer." }), h("li", { text: "Watch for their next notice of the same kind and ask for the bidders list." })))
+    ]);
+  }
+  function openFirm(f) {
+    showPanel("Competitor", () => [
+      h("h2", { id: "ptitle", text: f.e.name }),
+      h("div", { class: "facts" }, fact("Based in", f.e.city), fact("Public wins", String(f.aw.length)), fact("Total won", money(f.total)), fact("Latest win", pretty((f.aw[f.aw.length - 1] || {}).date))),
+      h("div", { class: "links" }, safeUrl(f.e.website) ? h("a", { class: "btn gold", href: safeUrl(f.e.website), target: "_blank", rel: "noopener" }, "Website", icon("ext")) : null, h("a", { class: "btn", href: liSearch(f.e.name), target: "_blank", rel: "noopener" }, "LinkedIn", icon("search")), h("a", { class: "btn", href: mapLink(`${f.e.name} ${f.e.city || ""}`), target: "_blank", rel: "noopener" }, "Map", icon("pin"))),
+      h("div", { class: "box" }, h("h3", { text: "What they won" }), winsList([...f.aw].reverse().map((a) => ({ ...a, firm: "" })))),
+      h("div", { class: "box" }, h("h3", { text: "Use it" }), h("ul", {}, h("li", { text: "The buyers above are already hiring firms like yours. Watch them for the next notice." }), h("li", { text: "A large winner may need trade partners or a second contractor on the next job." })))
+    ]);
+  }
+
+  $("pclose").append(icon("x"));
+  $("pclose").addEventListener("click", closePanel);
+  $("scrim").addEventListener("click", closePanel);
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && S.open) closePanel(); });
+
+  async function start() {
+    const timer = setTimeout(() => { if (!S.loaded) { S.failed = "Your list did not load"; render(); } }, 10000);
+    let use = null;
+    try { use = window.claude && window.claude.use ? window.claude.use : null; } catch {}
+    if (!use) { clearTimeout(timer); S.failed = "Open this page from its link to see your list"; render(); return; }
+    db = await window.claude.use("db");
+    if (!db) { clearTimeout(timer); S.failed = "Sign in to see your list"; render(); return; }
+    db.collection("leads").onSnapshot((snap) => {
+      clearTimeout(timer);
+      S.leads = snap.docs.filter((d) => d.exists).map((d) => ({ id: d.id, ...d.data() }));
+      S.builtAt = S.leads.map((l) => (l.engine || {}).builtAt || l.builtAt || "").sort().pop() || S.builtAt;
+      S.loaded = true; S.failed = ""; render();
+    }, () => { clearTimeout(timer); S.failed = "Your list did not load"; render(); });
+    db.collection("picks").onSnapshot((snap) => { S.picks = Object.fromEntries(snap.docs.filter((d) => d.exists).map((d) => [d.id, d.data()])); if (S.loaded) render(); }, () => {});
+    db.doc("leadMeta/run").onSnapshot((snap) => { if (snap.exists && snap.data().builtAt) { S.builtAt = snap.data().builtAt; if (S.loaded) render(); } }, () => {});
+  }
+  start().catch(() => { S.failed = "The page could not start"; render(); });
+})();
+</script>
