@@ -519,7 +519,7 @@ export function DiscoveryPage() {
             {textField("Website", "website")}
             {textField("On behalf of (a client's business name; empty for your own agent)", "onBehalfOf")}
             {textField("One-liner", "oneLiner")}
-            {textField("Offer", "offer", "A free discovery audit")}
+            {textField("Offer", "offer", "A free sample of project leads in your area")}
             <label className="block">
               <span className={labelClass}>Scoring strictness</span>
               <Select className="mt-1.5" value={form.strictness} onChange={(event) => setAgentField("strictness", event.target.value as AgentForm["strictness"])}>

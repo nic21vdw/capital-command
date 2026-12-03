@@ -150,10 +150,10 @@ export const BUILDING_DESIGN_PRESET: AgentPreset = {
     excludeServiceProviders: false,
     excludedKeywords: ["structural engineer", "structural engineering", "MEP", "mechanical engineering", "electrical engineering"],
     mandatoryKeywords: [],
-    additionalCriteria: "Frame code compliance as tracking and organising work the design professional owns, never as the tool determining compliance. The free lead sample is the hook: never offer the ongoing lead system, a website fix or dashboard work for free, and the website and SEO diagnosis is a teaser only. No prices."
+    additionalCriteria: "Frame code compliance as tracking and organising work the design professional owns, never as the tool determining compliance. The free lead sample is the hook: never offer the ongoing lead system, a website fix or dashboard work for free, and the website and SEO diagnosis is a teaser only. Everything free is built from the outside, from public information. Looking inside their files, tools or invoices is the paid audit, done only with their consent: never offer it free and never call the free part an audit. No prices."
   },
   pitch: {
-    valueProp: "I made something that finds new project leads in your area (public tenders, RFPs, permit filings and project announcements) and pulls them into one place. I'm giving a few firms a free sample of leads, plus a quick diagnosis of your website and SEO to go with it. If the leads look good, the next step is a free audit where I map out how a dashboard could automate your fee and invoice tracking too.",
+    valueProp: "I made something that finds new project leads in your area (public tenders, RFPs, permit filings and project announcements) and pulls them into one place. I'm giving a few firms a free sample of leads, plus a quick diagnosis of your website and SEO to go with it. If the leads look good, I can also map out, from the outside, how a dashboard inside the tools you already use could keep your fee and invoice tracking up to date.",
     proofPoints: [],
     callToAction: "Worth a 15 minute call this week to see the sample?"
   },
@@ -168,13 +168,13 @@ export const BUILDING_DESIGN_PRESET: AgentPreset = {
       id: "message",
       kind: "linkedin-message",
       delayDays: 3,
-      prompt: "Follow this order: who you are in one line; the free sample of new project leads in their area (public tenders, RFPs, permit filings and project announcements) pulled into one place, plus a quick website and SEO diagnosis; if the leads look good, a free audit that maps out a dashboard to automate their fee and invoice tracking. End by asking for a 15 minute call this week to see the sample. No prices."
+      prompt: "Follow this order: who you are in one line; the free sample of new project leads in their area (public tenders, RFPs, permit filings and project announcements) pulled into one place, plus a quick website and SEO diagnosis; if the leads look good, a map drawn from the outside of how a dashboard inside the tools they already use could keep their fee and invoice tracking up to date. Never offer a free audit or free work inside their files. End by asking for a 15 minute call this week to see the sample. No prices."
     },
     {
       id: "email",
       kind: "email",
       delayDays: 2,
-      prompt: "Same order as the message: who you are, the free lead sample plus the website and SEO diagnosis, then the free audit for a fee and invoice tracking dashboard if the leads look good. The why-now line names the project, tender or permit the signal refers to and claims nothing about their business. One ask: a 15 minute call this week to see the sample. No prices."
+      prompt: "Same order as the message: who you are, the free lead sample plus the website and SEO diagnosis, then, if the leads look good, the outside-in map of a fee and invoice tracking dashboard inside their own tools. Never offer a free audit or free work inside their files. The why-now line names the project, tender or permit the signal refers to and claims nothing about their business. One ask: a 15 minute call this week to see the sample. No prices."
     },
     {
       id: "email-follow-up",
