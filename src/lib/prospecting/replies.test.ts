@@ -54,3 +54,11 @@ describe("offerPhrase", () => {
     expect(offerPhrase("  ")).toContain("free discovery audit");
   });
 });
+
+describe("EIT rule in replies", () => {
+  it("swaps a model answer that says Nic can seal drawings for the template", async () => {
+    const out = await draftReply("Can you check our drawings?", makeProspect(), makeAgent(), { runAi: async () => ({ text: '{"class":"question","reply":"Yes, I can seal your drawings too."}', refused: false }) });
+    expect(out.draftedBy).toBe("template");
+    expect(out.body).not.toMatch(/seal/i);
+  });
+});
