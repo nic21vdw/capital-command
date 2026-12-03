@@ -346,7 +346,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     const by = (s) => picks.filter((p) => p.status === s).length;
     $("pipe").replaceChildren(h("span", { text: "Your pipeline:" }), ...[["saved", "Saved"], ["pursuing", "Pursuing"], ["bid", "Bid sent"], ["won", "Won"]].map(([k, l]) => h("span", { class: "p" }, h("b", { text: by(k) }), " " + l)));
     const acts = [];
-    if (AUDIT) acts.push(h("a", { class: "btn gold", id: "auditBtn", href: AUDIT, target: "_blank", rel: "noopener" }, icon("doc"), "Read your free growth audit"));
+    if (AUDIT) acts.push(h("a", { class: "btn gold", id: "auditBtn", href: AUDIT, target: "_blank", rel: "noopener" }, icon("doc"), "Read your free Discovery Audit"));
     acts.push(h("button", { class: "btn ghost", id: "helpBtn", type: "button", onclick: () => startTour() }, icon("help"), "How it works"));
     $("heroacts").replaceChildren(...acts);
     $("fresh").replaceChildren(h("i"), S.builtAt ? `Updated ${pretty(S.builtAt)}` : "Refreshed weekly");
@@ -452,7 +452,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
       { el: () => $("buyers"), title: "Buyers who keep hiring", text: "The public buyers that award your kind of work most often. These are the bidders lists to get on." },
       { el: () => $("firms"), title: "Who is winning this work", text: "Firms like yours that won public work recently. Open one to see what they won and who hired them." }
     ];
-    if (AUDIT) all.push({ el: () => $("auditBtn"), title: "Your free growth audit", text: "A written plan for winning more work, built from public information only. A good place to start." });
+    if (AUDIT) all.push({ el: () => $("auditBtn"), title: "Your free Discovery Audit", text: "A written plan for winning more work, built from public information only. A good place to start." });
     all.push({ el: () => $("helpBtn"), title: "Come back any time", text: "Press How it works to see this tour again." });
     return all.filter((st) => st.el());
   }

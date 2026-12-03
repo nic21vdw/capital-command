@@ -7,7 +7,8 @@ const PROFILE_PATTERN = /VB&S|vbs|clause\s*3\.2|clause32|\bEIT\b|P\.?\s?Eng\b|\b
 export const REQUIRED_PROFILE = ["clientId", "business", "niche", "region", "keywords"];
 const PROFILE_SLOT = "/*PROFILE*/null";
 const AUDIT_SLOT = "/*AUDIT*/null";
-const PRICE_PATTERN = /\$\s?\d[\d,.]*\s*k?\s*(?:\/|per)\s*(?:mo|month|year|yr|hour|hr)\b|\bretainer\b|\bper month\b|\bmonthly fee\b/i;
+const PRICE_PATTERN = /\$\s?\d[\d,.]*\s*k?\s*(?:\/|per)\s*(?:mo|month|year|yr|hour|hr)\b|\bretainer\b|\bper month\b|\bmonthly fee\b|\b(?:normally|usually|regularly|fee|fees|price|priced|cost|costs|charge|charges|pay)\b[^.$]{0,30}\$\s?\d|\$\s?\d[\d,.]*\s*k?\s*(?:fee|value|off|discount)\b/i;
+export const DISCOVERY_VALUE_LINE = "Normally $1,500, free for the first few firms.";
 const AUDIT_PATTERN = new RegExp(`${PROFILE_PATTERN.source}|\\bstamp|\\bseal(?:ed|s)?\\b|\\bNic\\b`, "i");
 export const REQUIRED_AUDIT = ["clientId", "business", "preparedAt", "summary", "sections", "beyond"];
 
@@ -64,7 +65,8 @@ export function validateAudit(audit) {
       if (!String(f?.basis ?? "").trim()) problems.push(`audit.sections[${i}].findings[${j}] needs a basis: say where it was seen`);
     });
   });
-  const text = textOf(audit);
+  if (audit?.valueLine != null && audit.valueLine !== DISCOVERY_VALUE_LINE) problems.push(`audit.valueLine must be exactly "${DISCOVERY_VALUE_LINE}"`);
+  const text = textOf({ ...audit, valueLine: undefined });
   const leak = text.match(AUDIT_PATTERN);
   if (leak) problems.push(`audit mentions owner-only wording: ${leak[0]}`);
   const price = text.match(PRICE_PATTERN);
@@ -74,7 +76,7 @@ export function validateAudit(audit) {
   return problems;
 }
 
-export function buildGrowthAudit(template, audit) {
+export function buildDiscoveryAudit(template, audit) {
   const problems = validateAudit(audit);
   if (problems.length) throw new Error(problems.join("; "));
   const out = template.replace(/\r\n/g, "\n");
@@ -94,8 +96,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.error("usage: node tools/lead-app/build-client-copy.mjs --audit <audit.json> <out.html>");
       process.exit(1);
     }
-    const template = await readFile(path.join(here, "growth-audit.html"), "utf8");
-    await writeFile(auditOut, buildGrowthAudit(template, JSON.parse(await readFile(auditPath, "utf8"))));
+    const template = await readFile(path.join(here, "discovery-audit.html"), "utf8");
+    await writeFile(auditOut, buildDiscoveryAudit(template, JSON.parse(await readFile(auditPath, "utf8"))));
     console.log(`wrote ${auditOut}`);
     process.exit(0);
   }

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildClientCopy, buildGrowthAudit, OWNER_ONLY_PATTERN, sharedPack, validateAudit, validateProfile, type ClientProfile } from "../../../tools/lead-app/build-client-copy.mjs";
+import { buildClientCopy, buildDiscoveryAudit, DISCOVERY_VALUE_LINE, OWNER_ONLY_PATTERN, sharedPack, validateAudit, validateProfile, type ClientProfile } from "../../../tools/lead-app/build-client-copy.mjs";
 
 const template = readFileSync(path.join(process.cwd(), "tools", "lead-app", "lead-magnet.html"), "utf8");
 
@@ -66,16 +66,24 @@ describe("Lead Magnet builder", () => {
   });
 });
 
-const auditTemplate = readFileSync(path.join(process.cwd(), "tools", "lead-app", "growth-audit.html"), "utf8");
-const sampleAudit = JSON.parse(readFileSync(path.join(process.cwd(), "tools", "lead-app", "samples", "demo-audit.json"), "utf8"));
+const auditTemplate = readFileSync(path.join(process.cwd(), "tools", "lead-app", "discovery-audit.html"), "utf8");
+const sampleAudit = JSON.parse(readFileSync(path.join(process.cwd(), "tools", "lead-app", "samples", "demo-discovery-audit.json"), "utf8"));
 
-describe("Growth audit builder", () => {
+describe("Discovery Audit builder", () => {
   it("accepts the sample audit and injects it once", () => {
     expect(validateAudit(sampleAudit)).toEqual([]);
-    const out = buildGrowthAudit(auditTemplate, sampleAudit);
+    const out = buildDiscoveryAudit(auditTemplate, sampleAudit);
     expect(out).not.toContain("/*AUDIT*/null");
     expect(out).toContain("Demo Contracting (sample client)");
     expect(out.match(OWNER_ONLY_PATTERN)).toBeNull();
+  });
+
+  it("lets only the agreed value line through", () => {
+    expect(validateAudit({ ...sampleAudit, valueLine: DISCOVERY_VALUE_LINE })).toEqual([]);
+    expect(buildDiscoveryAudit(auditTemplate, sampleAudit)).toContain("Normally $1,500, free for the first few firms.");
+    expect(validateAudit({ ...sampleAudit, valueLine: "Normally $2,500, free this month." }).join(" ")).toContain("valueLine must be exactly");
+    expect(validateAudit({ ...sampleAudit, lede: "This audit is normally $1,500." }).join(" ")).toContain("states a price");
+    expect(validateAudit({ ...sampleAudit, summary: ["The dashboard costs $2,000 to set up."] }).join(" ")).toContain("states a price");
   });
 
   it("refuses a stated price", () => {
@@ -104,7 +112,7 @@ describe("Growth audit builder", () => {
 
   it("refuses links that are not https and escapes script tags", () => {
     expect(validateAudit({ ...sampleAudit, sources: [{ label: "x", url: "http://example.com" }] }).join(" ")).toContain("https");
-    const out = buildGrowthAudit(auditTemplate, { ...sampleAudit, lede: "</script><script>alert(1)</script>" });
+    const out = buildDiscoveryAudit(auditTemplate, { ...sampleAudit, lede: "</script><script>alert(1)</script>" });
     expect(out).not.toContain("</script><script>alert(1)");
   });
 

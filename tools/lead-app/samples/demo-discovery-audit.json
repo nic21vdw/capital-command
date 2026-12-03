@@ -17,18 +17,58 @@
     "openJobs": 5,
     "buyers": 8,
     "topBuyers": [
-      { "name": "Public Services and Procurement Canada", "wins": 21, "total": 158000000 },
-      { "name": "National Research Council of Canada", "wins": 5, "total": 66000000 },
-      { "name": "Parc Downsview Park Inc", "wins": 1, "total": 8000000 },
-      { "name": "National Capital Commission", "wins": 3, "total": 5400000 },
-      { "name": "Royal Canadian Mounted Police", "wins": 2, "total": 3100000 }
+      {
+        "name": "Public Services and Procurement Canada",
+        "wins": 21,
+        "total": 158000000
+      },
+      {
+        "name": "National Research Council of Canada",
+        "wins": 5,
+        "total": 66000000
+      },
+      {
+        "name": "Parc Downsview Park Inc",
+        "wins": 1,
+        "total": 8000000
+      },
+      {
+        "name": "National Capital Commission",
+        "wins": 3,
+        "total": 5400000
+      },
+      {
+        "name": "Royal Canadian Mounted Police",
+        "wins": 2,
+        "total": 3100000
+      }
     ],
     "topCompetitors": [
-      { "name": "EllisDon Corporation", "wins": 5, "total": 96000000 },
-      { "name": "Ledcor Construction Limited", "wins": 1, "total": 30000000 },
-      { "name": "Brawn Construction Ltd", "wins": 5, "total": 20000000 },
-      { "name": "Erritt Construction Ltd.", "wins": 1, "total": 8000000 },
-      { "name": "C&L Construction Ottawa Limited", "wins": 4, "total": 6200000 }
+      {
+        "name": "EllisDon Corporation",
+        "wins": 5,
+        "total": 96000000
+      },
+      {
+        "name": "Ledcor Construction Limited",
+        "wins": 1,
+        "total": 30000000
+      },
+      {
+        "name": "Brawn Construction Ltd",
+        "wins": 5,
+        "total": 20000000
+      },
+      {
+        "name": "Erritt Construction Ltd.",
+        "wins": 1,
+        "total": 8000000
+      },
+      {
+        "name": "C&L Construction Ottawa Limited",
+        "wins": 4,
+        "total": 6200000
+      }
     ],
     "examples": [
       "Maplelawn Garden Wall Rehabilitation",
@@ -146,12 +186,36 @@
     }
   ],
   "plan": [
-    { "when": "Week 1", "action": "Rewrite your homepage's first line and your LinkedIn tagline", "why": "It costs an afternoon and every later step points buyers to it." },
-    { "when": "Week 2", "action": "Register as a supplier on CanadaBuys and save your searches", "why": "New tenders in your niche arrive by email instead of by luck." },
-    { "when": "Weeks 3 to 4", "action": "Publish 3 project pages with owner, scope, schedule and photos", "why": "This is the proof evaluators score." },
-    { "when": "Month 2", "action": "Bid 2 smaller jobs from your Lead Magnet", "why": "A first federal win changes how every later bid reads." },
-    { "when": "Month 2", "action": "Ask 5 recent clients for reviews", "why": "Owners and developers check before they call." },
-    { "when": "Month 3", "action": "Introduce your firm to 3 firms that keep winning this work", "why": "A partner route to references while your own bids build up." }
+    {
+      "when": "Week 1",
+      "action": "Rewrite your homepage's first line and your LinkedIn tagline",
+      "why": "It costs an afternoon and every later step points buyers to it."
+    },
+    {
+      "when": "Week 2",
+      "action": "Register as a supplier on CanadaBuys and save your searches",
+      "why": "New tenders in your niche arrive by email instead of by luck."
+    },
+    {
+      "when": "Weeks 3 to 4",
+      "action": "Publish 3 project pages with owner, scope, schedule and photos",
+      "why": "This is the proof evaluators score."
+    },
+    {
+      "when": "Month 2",
+      "action": "Bid 2 smaller jobs from your Lead Magnet",
+      "why": "A first federal win changes how every later bid reads."
+    },
+    {
+      "when": "Month 2",
+      "action": "Ask 5 recent clients for reviews",
+      "why": "Owners and developers check before they call."
+    },
+    {
+      "when": "Month 3",
+      "action": "Introduce your firm to 3 firms that keep winning this work",
+      "why": "A partner route to references while your own bids build up."
+    }
   ],
   "beyond": {
     "intro": "Everything above comes from outside your firm. We have not seen inside it, and this audit does not guess at it.",
@@ -161,12 +225,22 @@
       "Fee, invoice and cash flow tracking",
       "Staff time spent on admin instead of building"
     ],
-    "offer": "That is the operations audit. It is a separate, paid engagement, done only with your written consent and inside your own tools.",
+    "offer": "That is the operations audit. Unlike this Discovery Audit, it is a separate, paid engagement, done only with your written consent and inside your own tools.",
     "next": "Questions about any step here? Reply to the email this came with."
   },
   "sources": [
-    { "label": "CanadaBuys tender opportunities and award notices (Open Government Licence - Canada)", "url": "https://canadabuys.canada.ca/en/tender-opportunities" },
-    { "label": "Contract Security Program, Public Services and Procurement Canada", "url": "https://www.tpsgc-pwgsc.gc.ca/esc-src/index-eng.html" },
-    { "label": "Infrastructure Health and Safety Association (COR program)", "url": "https://www.ihsa.ca/" }
-  ]
+    {
+      "label": "CanadaBuys tender opportunities and award notices (Open Government Licence - Canada)",
+      "url": "https://canadabuys.canada.ca/en/tender-opportunities"
+    },
+    {
+      "label": "Contract Security Program, Public Services and Procurement Canada",
+      "url": "https://www.tpsgc-pwgsc.gc.ca/esc-src/index-eng.html"
+    },
+    {
+      "label": "Infrastructure Health and Safety Association (COR program)",
+      "url": "https://www.ihsa.ca/"
+    }
+  ],
+  "valueLine": "Normally $1,500, free for the first few firms."
 }

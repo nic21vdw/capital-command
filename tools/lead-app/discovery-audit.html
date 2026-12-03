@@ -1,4 +1,4 @@
-<title>Growth Audit</title>
+<title>Discovery Audit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,6 +55,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.02em
 .hero h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.07; max-width: 20ch; }
 .sheen { background: linear-gradient(100deg, #ffd28f 15%, #fff6e2 35%, #ffb45e 55%, #ffd28f 80%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 7s ease-in-out infinite; }
 .lede { font-size: clamp(17px, 2vw, 19px); color: var(--hero-ink2); max-width: 54ch; margin: 12px 0 0; }
+.value { display: inline-flex; align-items: center; gap: 8px; margin: 16px 0 0; padding: 6px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: var(--gold-hi); background: rgba(255,180,94,.12); border: 1px solid rgba(255,180,94,.45); }
+.value::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .tile { position: relative; overflow: hidden; border-radius: var(--r); padding: 14px 16px; background: rgba(23,43,70,.72); border: 1px solid rgba(159,208,255,.28); color: var(--hero-ink); text-decoration: none; display: flex; flex-direction: column; gap: 2px; transition: transform .2s, border-color .2s; }
 .tile:hover { transform: translateY(-2px); border-color: rgba(159,208,255,.6); }
@@ -139,8 +141,8 @@ section { display: flex; flex-direction: column; gap: 14px; }
   <i class="beam" aria-hidden="true"></i><i class="pool a" aria-hidden="true"></i><i class="pool b" aria-hidden="true"></i>
   <i class="spark s1" aria-hidden="true"></i><i class="spark s2" aria-hidden="true"></i><i class="spark s3" aria-hidden="true"></i>
   <div class="wrap hero-in" id="hero">
-    <div class="topline"><div class="mark">Co<span>Lateral</span><em>Growth audit</em></div><div class="when" id="when"></div></div>
-    <div><p class="eyebrow" id="forWho">Prepared for your firm</p><h1 id="headline">How to win more work.</h1><p class="lede" id="lede">Built from public information only: tenders, awards, permits and your own website.</p></div>
+    <div class="topline"><div class="mark">Co<span>Lateral</span><em>Discovery Audit</em></div><div class="when" id="when"></div></div>
+    <div><p class="eyebrow" id="forWho">Prepared for your firm</p><h1 id="headline">How to win more work.</h1><p class="lede" id="lede">Built from public information only: tenders, awards, permits and your own website.</p><p class="value" id="value" hidden></p></div>
     <div class="tiles" id="tiles"></div>
   </div>
 </header>
@@ -177,11 +179,12 @@ section { display: flex; flex-direction: column; gap: 14px; }
   const market = A.market || null;
   const fixes = sections.reduce((n, s) => n + list(s.findings).length, 0);
 
-  document.title = `Growth Audit: ${A.business || "your firm"}`;
+  document.title = `Discovery Audit: ${A.business || "your firm"}`;
   $("forWho").textContent = `Prepared for ${A.business || "your firm"}`;
   $("when").textContent = [pretty(A.preparedAt), "Public information only"].filter(Boolean).join(" · ");
   $("headline").replaceChildren(h("span", { class: "sheen", text: A.headlineLead || "More clients" }), " " + (A.headlineRest || "from what is already public."));
   if (A.lede) $("lede").textContent = A.lede;
+  if (A.valueLine) { $("value").textContent = `Free Discovery Audit, ${A.valueLine.charAt(0).toLowerCase()}${A.valueLine.slice(1)}`; $("value").hidden = false; }
 
   const tiles = [];
   if (market) {
