@@ -180,3 +180,40 @@ describe("principal hints", () => {
     expect(hints).toEqual([{ name: "Jane Doe", title: "Principal" }, { name: "Robert Lee", title: "President" }]);
   });
 });
+
+describe("who counts as an architect or GC (from the first real run)", () => {
+  const role = (supplier: string, title: string, category = "SRV") => roleFor(award({ supplier, title, category }));
+  it("drops IT, staffing, engineering, civil, marine, trade and public bodies", () => {
+    expect(role("Experis Canada Inc.", "TBIPS Multiple Categories RFP for Cloud Services")).toBeNull();
+    expect(role("Adirondack Information Management", "P.2. Enterprise Architect")).toBeNull();
+    expect(role("S.i. Systems", "Technology Architect - Level 3")).toBeNull();
+    expect(role("Royal Architectural Institute of Canada", "Indian Residential Schools National Monument")).toBeNull();
+    expect(role("AECOM Canada ULC", "Prime Consultant Services")).toBeNull();
+    expect(role("Marine Recycling Corporation", "Removal/Deconstruction/Disposal of the MV Capt. Earl W. Winsor")).toBeNull();
+    expect(role("Microsoft", "Digital Platform Modernization Phase 3", "CNST")).toBeNull();
+    expect(role("BLACK & MCDONALD LIMITED", "HVAC Maintenance Services at 180 Wellington", "CNST")).toBeNull();
+    expect(role("Milestone Environmental Contracting Inc.", "PEC Site Remedial Excavation 2025 to 2027", "CNST")).toBeNull();
+    expect(role("Strong Bros General Contracting Ltd", "Port Maitland Breakwater Repairs", "CNST")).toBeNull();
+    expect(role("Bird Construction Group", "Blackburn - Roof Resurfacing", "CNST")).toBeNull();
+  });
+  it("keeps real architects and building contractors", () => {
+    expect(role("Robertson Martin Architects Incorporated", "Heritage Conservation Architectural Services")).toBe("architect");
+    expect(role("MORIYAMA TESHIMA ARCHITECTS", "Architectural Services for the NCC Building Adaptation Project")).toBe("architect");
+    expect(role("Perkins and Will Canada Inc", "ARCHITECTURAL AND ENGINEERING SERVICES - EMBASSY OF CANADA")).toBe("architect");
+    expect(role("Brawn Construction Ltd", "Centennial Flame Rehabilitation", "CNST")).toBe("gc");
+    expect(role("Ledcor Construction Limited", "M-55 Office Accommodations Project", "CNST")).toBe("gc");
+    expect(role("Pine Valley Corporation", "REQUEST FOR PREQUALIFICATION FOR GENERAL CONTRACTOR FOR THE NATIONAL MUSEUM", "CNST")).toBe("gc");
+  });
+  it("leaves out a firm whose building wins are a small share of what it wins", () => {
+    const it = (title: string) => award({ supplier: "Acme Group", title, category: "SRV" });
+    const firms = firmsFromAwards([it("Office fit-up, 200 Town Centre"), it("Snow removal"), it("Janitorial services"), it("Fleet rental"), it("Courier services")], "2025-01-01");
+    expect(firms).toHaveLength(0);
+  });
+  it("leaves out national-scale firms", () => {
+    expect(sizeOf(firm({ role: "gc", totalValue: 400_000_000, largestValue: 90_000_000 }))).toMatchObject({ keep: false });
+    expect(fitScore(firm({ role: "gc", totalValue: 20_000_000, awardCount: 5 }), 10)).toBeGreaterThan(fitScore(firm({ role: "gc", totalValue: 90_000_000, awardCount: 5 }), 10));
+  });
+  it("does not read a heading as part of a principal's name", () => {
+    expect(principalHints({ url: "", title: "", description: "", text: "LEADERSHIP Matt Swann, President. Control System Engineering President" })).toEqual([{ name: "Matt Swann", title: "President" }]);
+  });
+});

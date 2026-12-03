@@ -52,7 +52,7 @@ export function bigFirms(firms: readonly Firm[]): { kept: Firm[]; dropped: Recor
     const size = sizeOf(firm);
     if (size.keep) kept.push(firm);
     else {
-      const key = size.known ? "under the size bar" : "too few wins and no published values";
+      const key = size.reason.startsWith("national") ? "national-scale firm" : size.known ? "under the size bar" : "too few wins and no published values";
       dropped[key] = (dropped[key] ?? 0) + 1;
     }
   }

@@ -90,10 +90,11 @@ export function teaserPoints(site: SiteText, firm: Firm): TeaserPoint[] {
 export type PrincipalHint = { name: string; title: string };
 
 const LEAD_TITLE = "(Principal|President|Founder|Co-Founder|Owner|Managing Partner|Managing Principal|Chief Executive Officer|CEO)";
-const PERSON = "([A-Z][a-zA-Z'À-ſ-]+(?: [A-Z]\\.)?(?: [A-Z][a-zA-Z'À-ſ-]+){1,2})";
-const NOT_A_NAME = /\b(Our|The|About|Contact|Meet|Team|Home|Services|Projects|Read|More|Ontario|Canada|Architects?|Architecture|Construction|Contracting|Builders?|Design|Group|Inc|Ltd)\b/;
-const NAME_THEN_TITLE = new RegExp(`${PERSON}\\s*(?:,|\\||-|–)?\\s*${LEAD_TITLE}\\b`, "g");
-const TITLE_THEN_NAME = new RegExp(`\\b${LEAD_TITLE}\\s*(?:,|:|\\||-|–)?\\s*${PERSON}`, "g");
+const NAME_WORD = "[A-Z][a-z'\\u00C0-\\u017F-]+(?:[A-Z][a-z'\\u00C0-\\u017F-]+)?";
+const PERSON = `(${NAME_WORD}(?: [A-Z]\\.)?(?: ${NAME_WORD}){1,2})`;
+const NOT_A_NAME = /\b(Our|The|About|Contact|Meet|Team|Home|Services|Projects|Read|More|Ontario|Canada|Architects?|Architecture|Construction|Contracting|Builders?|Design|Group|Inc|Ltd|Leadership|Engineering|Systems?|Control|Management|Executive|Vice|Senior|Office|Company)\b/;
+const NAME_THEN_TITLE = new RegExp(`${PERSON}\\s*(?:,|\\||-|\u2013)?\\s*${LEAD_TITLE}\\b`, "g");
+const TITLE_THEN_NAME = new RegExp(`\\b${LEAD_TITLE}\\s*(?:,|:|\\||-|\u2013)?\\s*${PERSON}`, "g");
 
 /** Who to ask for (the principal, Nic 2026-12-03): names the firm's own pages put next to a principal-level title. A hint to check, never a fact. */
 export function principalHints(site: SiteText): PrincipalHint[] {

@@ -88,25 +88,43 @@ export function parseAwards(csv: string, source: string): Award[] {
 }
 
 const ENGINEERING = /\b(engineer|engineers|engineering|structural|mechanical|electrical|mep|geotechnical|geotech|surveying|surveyors|environmental consult|ingenierie|ingénierie|genie|génie)\b/i;
-const TRADE_NAME = /\b(roofing|roofers|electric|electrical|plumbing|heating|hvac|refrigeration|paving|asphalt|landscap\w*|painting|painters|flooring|fence|fencing|elevator|glass|glazing|drywall|masonry|concrete|excavat\w*|demolition|sprinkler|fire protection|insulation|doors|windows|janitorial|cleaning|security|signs?|furniture)\b/i;
-const ARCHITECT = /\b(architect\w*|a\s?&\s?e services|a-e services|interior design|heritage conservation|design consultant|prime consultant)\b/i;
-const GENERAL = /\b(general contract\w*|construct\w*|renovat\w*|retrofit|rehabilitat\w*|fit[- ]?up|addition|new building|design[- ]build|building envelope|recapitali[sz]ation|modernization|modernisation)\b/i;
-const TRADE_WORK = /\b(roof(ing)? replacement|hvac|boiler|chiller|electrical|lighting|paving|asphalt|painting|flooring|carpet|plumbing|elevator|fencing|landscap\w*|snow|janitorial|cleaning|security guard|fire alarm|sprinkler|generator|window replacement|door replacement)\b/i;
+/** Engineering-led and project-management consultancies whose names do not say so. They are never leads (owner rule, 2026-12-02). */
+const ENGINEERING_FIRMS = /\b(aecom|stantec|arup|arcadis|wsp|jacobs|parsons|golder|tetra tech|englobe|morrison hershfield|dillon|hatch|snc|atkinsrealis|atkinsréalis|exp services|colliers project leaders|cbre|jll|altus)\b/i;
+const TRADE_NAME = /\b(roofing|roofers|roof|electric|electrical|plumbing|heating|hvac|mech|refrigeration|boiler|paving|asphalt|landscap\w*|painting|painters|flooring|fence|fencing|elevator|glass|glazing|drywall|masonry|concrete|excavat\w*|demolition|sprinkler|fire protection|insulation|doors|windows|janitorial|cleaning|maintenance|security|signs?|furniture|carpenters|joiners|restoration)\b/i;
+/** Not building design or construction firms at all: IT and staffing, utilities and telecom, marine, environmental, civil, public bodies. */
+const NOT_A_BUILDING_FIRM = /\b(technolog\w*|systems?|software|solutions|consulting|consultants|recruit\w*|staffing|informati\w*|data|digital|labs?|nuclear|satellite|telesat|nav canada|microsoft|accenture|kpmg|deloitte|ibm|honeywell|siemens|ameresco|marine|recycling|environmental|remediation|civil|infrastructure|underground|power|energy|property services?|equipment|rental|exhibit\w*|institute|association|society|university|college|council|first nation)\b/i;
+const IT_WORK = /\b(tbips|tsps|sbips|software|programmer|analyst|enterprise architect\w*|technology architect\w*|application architect\w*|data architect\w*|storage architect\w*|solutions? architect\w*|security architect\w*|it professional|information technology|database|cloud|network|cyber\w*|digital|saas|satcom|satellite|informatics|web content|drupal)\b/i;
+const CIVIL_WORK = /\b(dam|bridge|breakwater|wharf|dock|harbour|sewer|storm drainage|pathways?|road|highway|remediation|remedial|excavation|dredg\w*|vessel|ferry|tunnels?|culvert|retaining wall|slope|escarpment|rail\w*|site redevelopment)\b/i;
+const ARCHITECT_NAME = /\b(architect|architects|architecture|architectes?)\b/i;
+const ARCHITECT_WORK = /\b(architectural (and|&) engineering|a\s?&\s?e services?|a-e services?|architectural (design )?services|architectural design|heritage conservation architect\w*|interior design services|prime consultant)\b/i;
+const BUILDING_WORK = /\b(general contract\w*|construction of|construct (a|the|new)|new building|building addition|addition to|renovation|renovations|renovate|fit[- ]?up|design[- ]build|construction management|building rehabilitation|rehabilitation of the building|accommodations? (project|facility)|interior alterations?|office accommodations?|living units?|health centre|facility project|housing)\b/i;
+const TRADE_WORK = /\b(roof(ing)? (replacement|resurfacing|repairs?)|hvac|boiler|chiller|electrical|lighting|paving|asphalt|painting|flooring|carpet|plumbing|elevator|fencing|landscap\w*|snow|janitorial|cleaning|security guard|fire alarm|sprinkler|generator|window replacement|door replacement|maintenance services|building automation|controls?)\b/i;
 const GOODS_ONLY = /\bGD\b/;
 
-/** The service-firm types CoLateral sells to. Engineering, MEP and trade firms are never leads, whatever they won (owner rule, 2026-12-02). */
+/**
+ * The service-firm types CoLateral sells to: architects and general contractors that design or build
+ * buildings. Engineering, MEP, trade, civil, IT and public bodies are never leads, whatever they won
+ * (owner rule, 2026-12-02). "Architect" in an IT title (enterprise architect) is not an architect.
+ */
 export function roleFor(award: Award): Role | null {
   const name = award.supplier;
-  if (ENGINEERING.test(name) || TRADE_NAME.test(name)) return null;
   const text = `${award.title} ${award.topic}`;
+  if (ENGINEERING.test(name) || ENGINEERING_FIRMS.test(name) || TRADE_NAME.test(name)) return null;
   if (GOODS_ONLY.test(award.category) && !/\b(SRV|CNST)/.test(award.category)) return null;
-  if (ARCHITECT.test(name) || ARCHITECT.test(text)) return "architect";
-  if (/\bCNST\b/.test(award.category) || GENERAL.test(text) || /\b(contracting|construction|builders?|constructors?|general contractors?)\b/i.test(name)) {
-    if (TRADE_WORK.test(text) && !GENERAL.test(text)) return null;
-    return "gc";
-  }
+  if (IT_WORK.test(text)) return null;
+  if (ARCHITECT_NAME.test(name) && !/\binstitute\b/i.test(name)) return "architect";
+  if (NOT_A_BUILDING_FIRM.test(name)) return null;
+  if (ARCHITECT_WORK.test(text)) return "architect";
+  if (CIVIL_WORK.test(text) && !BUILDING_WORK.test(text)) return null;
+  if (TRADE_WORK.test(text) && !BUILDING_WORK.test(text)) return null;
+  if (BUILDING_WORK.test(text) || (/\bCNST\b/.test(award.category) && /\b(contracting|construction|builders?|constructors?|general)\b/i.test(name))) return "gc";
   return null;
 }
+
+/** National-scale firms have their own systems and will not buy a $2,000 a month dashboard; they are left out by won value. */
+export const NATIONAL_SCALE: Record<Role, number> = { architect: 40_000_000, gc: 100_000_000 };
+/** A firm is a lead only when building design or construction is a real share of what it wins, not one stray award. */
+export const MIN_BUILDING_SHARE = 0.4;
 
 export function isOntario(award: Award): boolean {
   const province = award.province.trim().toLowerCase();
@@ -130,17 +148,20 @@ export type Firm = {
 /** One lead per firm: awards grouped by the firm's identifying name words, newest first, role by majority, with what it won in total. */
 export function firmsFromAwards(awards: readonly Award[], sinceDate: string): Firm[] {
   const groups = new Map<string, { award: Award; role: Role }[]>();
+  const totals = new Map<string, number>();
   for (const award of awards) {
     if (!isOntario(award)) continue;
     if (award.date && award.date < sinceDate) continue;
-    const role = roleFor(award);
-    if (!role) continue;
     const key = companyKey(award.supplier);
     if (!key) continue;
+    totals.set(key, (totals.get(key) ?? 0) + 1);
+    const role = roleFor(award);
+    if (!role) continue;
     groups.set(key, [...(groups.get(key) ?? []), { award, role }]);
   }
   const firms: Firm[] = [];
   for (const [key, entries] of groups) {
+    if (entries.length < MIN_BUILDING_SHARE * (totals.get(key) ?? entries.length)) continue;
     const sorted = [...entries].sort((a, b) => b.award.date.localeCompare(a.award.date));
     const architects = entries.filter((entry) => entry.role === "architect").length;
     const role: Role = architects * 2 >= entries.length ? "architect" : "gc";
