@@ -22,6 +22,9 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {
+   "out_bite": 3.07
+  },
   "out_start": 0
  },
  {
@@ -40,6 +43,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 2.5
  },
  {
@@ -66,6 +70,9 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {
+   "in_bite": 0.02
+  },
   "out_start": 7.9
  },
  {
@@ -84,6 +91,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 20.8
  },
  {
@@ -102,6 +110,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 22.8
  },
  {
@@ -120,6 +129,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 33.5
  },
  {
@@ -138,6 +148,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 45.6
  },
  {
@@ -163,6 +174,9 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {
+   "in_bite": 0.45
+  },
   "out_start": 50.2
  },
  {
@@ -181,6 +195,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 70.4
  },
  {
@@ -199,6 +214,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 82.4
  },
  {
@@ -225,6 +241,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 93.5
  },
  {
@@ -263,6 +280,9 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {
+   "out_bite": 29.15
+  },
   "out_start": 109.2
  },
  {
@@ -288,6 +308,10 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {
+   "in_bite": 0.5,
+   "gain_db": 2.0
+  },
   "out_start": 137.9
  },
  {
@@ -314,6 +338,7 @@
     0
    ]
   ],
+  "ov": {},
   "out_start": 148.9
  },
  {
@@ -339,6 +364,9 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {
+   "out_extra": 0.05
+  },
   "out_start": 170.3
  },
  {
@@ -369,6 +397,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 179.2
  },
  {
@@ -399,6 +428,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 193.6
  },
  {
@@ -435,6 +465,7 @@
     0.2
    ]
   ],
+  "ov": {},
   "out_start": 200.0
  },
  {
@@ -453,7 +484,7 @@
      "map": [
       [
        0,
-       62.2
+       62.5
       ],
       [
        3.6,
@@ -465,6 +496,9 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {
+   "skip_words": 1
+  },
   "out_start": 206.3
  },
  {
@@ -490,6 +524,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 209.9
  },
  {
@@ -516,6 +551,7 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {},
   "out_start": 223.6
  },
  {
@@ -542,6 +578,9 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {
+   "out_bite": 3.39
+  },
   "out_start": 229.6
  },
  {
@@ -568,6 +607,9 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {
+   "out_extra": 0.04
+  },
   "out_start": 232.8
  },
  {
@@ -594,6 +636,9 @@
   ],
   "note": "",
   "audio": null,
+  "ov": {
+   "out_bite": 1.64
+  },
   "out_start": 233.9
  },
  {
@@ -629,6 +674,7 @@
     2.3
    ]
   ],
+  "ov": {},
   "out_start": 235.3
  }
 ]

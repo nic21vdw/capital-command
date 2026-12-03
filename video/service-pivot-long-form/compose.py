@@ -4,7 +4,7 @@ KIT = os.path.dirname(os.path.abspath(__file__))
 BASE = sys.argv[1] if len(sys.argv) > 1 else r'C:\Users\nic21\Videos\service pivot long form'
 VERSION = sys.argv[2] if len(sys.argv) > 2 else 'v1'
 BITES = os.path.join(BASE, 'bites')
-WORK = os.path.join(BASE, 'build')
+WORK = os.path.join(BASE, 'build ' + VERSION)
 REVIEW = os.path.join(BASE, 'review ' + VERSION)
 os.makedirs(WORK, exist_ok=True)
 os.makedirs(REVIEW, exist_ok=True)
@@ -44,7 +44,8 @@ def probe_dur(path):
     return float(r.stdout.strip())
 
 
-def snap(bite, a, b):
+def snap(bite, a, b, ov=None):
+    ov = ov or {}
     e = entry(bite)
     ss = float(e['sourceStart'])
     ws = e.get('words') or []
@@ -61,8 +62,18 @@ def snap(bite, a, b):
         i = min(last, key=lambda k: abs(ws[k]['end'] - lb))
         next_start = ws[i + 1]['start'] - 0.02 if i + 1 < len(ws) else bite_len
         nb = min(next_start, ws[i]['end'] + PAD_OUT)
+    if ov.get('skip_words'):
+        inside = [w for w in ws if w['start'] >= na - 0.05 and w['end'] <= nb + 0.05]
+        k = ov['skip_words']
+        if len(inside) > k:
+            na = max(inside[k - 1]['end'] + 0.02, inside[k]['start'] - PAD_IN)
+    if 'in_bite' in ov:
+        na = ov['in_bite']
+    if 'out_bite' in ov:
+        nb = ov['out_bite']
+    nb += ov.get('out_extra', 0.0)
     na = max(0.0, na)
-    nb = min(bite_len - 0.04, nb)
+    nb = min(bite_len - 0.01, nb)
     spoken = ' '.join(w['word'].strip() for w in ws if w['start'] >= na - 0.05 and w['end'] <= nb + 0.05)
     return round(na, 3), round(nb, 3), ss, spoken
 
@@ -82,7 +93,7 @@ def render_segment(s, pickup_lufs=None):
     real = not s['bite'].startswith('PICKUP')
     inputs, vf = [], []
     if real:
-        na, nb, ss, spoken = snap(s['bite'], s['src_in'], s['src_out'])
+        na, nb, ss, spoken = snap(s['bite'], s['src_in'], s['src_out'], s.get('ov'))
         dur = round((nb - na) * FPS) / FPS
         nb = na + dur
         inputs += ['-ss', '%.3f' % na, '-t', '%.3f' % (dur + 0.5), '-i', os.path.join(BITES, s['bite'] + '.mp4')]
@@ -106,7 +117,8 @@ def render_segment(s, pickup_lufs=None):
     vf.append('%sconcat=n=%d:v=1:a=0[v]' % (''.join(labels), len(labels)))
     fades = 'afade=t=in:d=%.3f,afade=t=out:st=%.3f:d=%.3f' % (FADE, dur - FADE, FADE)
     if real:
-        vf.append('[0:a]atrim=0:%.3f,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,%s[a]' % (dur, fades))
+        gain = ',volume=%.2fdB' % s['ov']['gain_db'] if s.get('ov', {}).get('gain_db') else ''
+        vf.append('[0:a]atrim=0:%.3f,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo%s,%s[a]' % (dur, gain, fades))
     else:
         n_in = len([x for x in inputs if x == '-i'])
         parts = []
@@ -122,7 +134,7 @@ def render_segment(s, pickup_lufs=None):
         vf.append('%samix=inputs=%d:normalize=0:duration=longest%s,aresample=48000,atrim=0:%.3f,asetpts=PTS-STARTPTS,%s[a]'
                   % (mix, len(parts) + 1, norm, dur, fades))
     run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error'] + inputs +
-        ['-filter_complex', ';'.join(vf), '-map', '[v]', '-map', '[a]', '-t', '%.3f' % dur,
+        ['-filter_complex', ';'.join(vf), '-map', '[v]', '-map', '[a]', '-frames:v', str(int(round(dur * FPS))),
          '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-r', '30',
          '-c:a', 'pcm_s16le', '-ar', '48000', out])
     return out
@@ -155,7 +167,10 @@ ln = ('loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=%s:measured_TP=%s:measured_LRA=%
       % (m['input_i'], m['input_tp'], m['input_lra'], m['input_thresh'], m['target_offset']))
 name = 'service pivot long form %s' % VERSION
 final = os.path.join(BASE, name + '.mp4')
-run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', joined, '-af', ln + ',aresample=48000',
+total = probe_dur(joined)
+run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', joined,
+     '-vf', 'fade=t=out:st=%.3f:d=0.6:color=0xF4F8FC' % (total - 0.6),
+     '-af', ln + ',aresample=48000,afade=t=out:st=%.3f:d=0.5' % (total - 0.5),
      '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
      '-c:a', 'aac', '-b:a', '320k', '-ar', '48000', final])
 small = os.path.join(BASE, name + ' small.mp4')
