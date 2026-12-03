@@ -25,7 +25,7 @@ function firstName(prospect: Prospect): string {
   return prospect.facts.name.trim().split(/\s+/)[0] ?? "there";
 }
 
-const DEFAULT_OFFER = "a free discovery audit, where I look at how your team works and show you the best places to save time";
+const DEFAULT_OFFER = "a free outside-in look, built from public information only, at where your team could save time";
 
 export function offerPhrase(offer: string): string {
   const trimmed = offer.trim().replace(/[.!\s]+$/, "");

@@ -49,9 +49,10 @@ describe("offerPhrase", () => {
     const out = await draftReply("Sounds good", makeProspect(), makeAgent({ offer: BUILDING_DESIGN_PRESET.offer }), { runAi: async () => null });
     expect(out.body).toContain("free sample of new project leads");
   });
-  it("adds an article and falls back to the free discovery audit", () => {
+  it("adds an article and falls back to a free outside-in offer, never a free audit", () => {
     expect(offerPhrase("Free workflow review.")).toBe("a free workflow review");
-    expect(offerPhrase("  ")).toContain("free discovery audit");
+    expect(offerPhrase("  ")).toContain("free outside-in look");
+    expect(offerPhrase("  ")).not.toMatch(/audit/);
   });
 });
 
