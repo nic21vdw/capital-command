@@ -114,7 +114,7 @@ def render_segment(s, pickup_lufs=None):
             inputs += ['-i', os.path.join(KIT, 'clips', 'g%s_%d.mp4' % (s['id'], k))]
             vf.append('[%d:v]trim=start=0:end=%.3f,%s[v%d]' % (idx, p1 - p0, VCHAIN, k))
         labels.append('[v%d]' % k)
-    vf.append('%sconcat=n=%d:v=1:a=0[v]' % (''.join(labels), len(labels)))
+    vf.append('%sconcat=n=%d:v=1:a=0,trim=end_frame=%d[v]' % (''.join(labels), len(labels), int(round(dur * FPS))))
     fades = 'afade=t=in:d=%.3f,afade=t=out:st=%.3f:d=%.3f' % (FADE, dur - FADE, FADE)
     if real:
         gain = ',volume=%.2fdB' % s['ov']['gain_db'] if s.get('ov', {}).get('gain_db') else ''
@@ -134,7 +134,7 @@ def render_segment(s, pickup_lufs=None):
         vf.append('%samix=inputs=%d:normalize=0:duration=longest%s,aresample=48000,atrim=0:%.3f,asetpts=PTS-STARTPTS,%s[a]'
                   % (mix, len(parts) + 1, norm, dur, fades))
     run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error'] + inputs +
-        ['-filter_complex', ';'.join(vf), '-map', '[v]', '-map', '[a]', '-frames:v', str(int(round(dur * FPS))),
+        ['-filter_complex', ';'.join(vf), '-map', '[v]', '-map', '[a]',
          '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-r', '30',
          '-c:a', 'pcm_s16le', '-ar', '48000', out])
     return out
