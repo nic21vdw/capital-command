@@ -4,3 +4,7 @@ export const REQUIRED_PROFILE: string[];
 export function validateProfile(profile: ClientProfile): string[];
 export function sharedPack(profile: ClientProfile, registry?: ClientProfile[], options?: { disclosed?: boolean }): string[];
 export function buildClientCopy(source: string, profile: ClientProfile, options?: { registry?: ClientProfile[]; disclosed?: boolean }): string;
+export type GrowthAudit = Record<string, unknown>;
+export const REQUIRED_AUDIT: string[];
+export function validateAudit(audit: GrowthAudit): string[];
+export function buildGrowthAudit(source: string, audit: GrowthAudit): string;

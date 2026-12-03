@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildClientCopy, OWNER_ONLY_PATTERN, sharedPack, validateProfile, type ClientProfile } from "../../../tools/lead-app/build-client-copy.mjs";
+import { buildClientCopy, buildGrowthAudit, OWNER_ONLY_PATTERN, sharedPack, validateAudit, validateProfile, type ClientProfile } from "../../../tools/lead-app/build-client-copy.mjs";
 
 const template = readFileSync(path.join(process.cwd(), "tools", "lead-app", "lead-magnet.html"), "utf8");
 
@@ -63,5 +63,53 @@ describe("Lead Magnet builder", () => {
   it("refuses a template that carries owner markers or owner text", () => {
     expect(() => buildClientCopy(template + "/*OWNER_ONLY_START*/", profile)).toThrow(/owner markers/);
     expect(() => buildClientCopy(template + "<p>VB&S</p>", profile)).toThrow(/Owner-only/);
+  });
+});
+
+const auditTemplate = readFileSync(path.join(process.cwd(), "tools", "lead-app", "growth-audit.html"), "utf8");
+const sampleAudit = JSON.parse(readFileSync(path.join(process.cwd(), "tools", "lead-app", "samples", "demo-audit.json"), "utf8"));
+
+describe("Growth audit builder", () => {
+  it("accepts the sample audit and injects it once", () => {
+    expect(validateAudit(sampleAudit)).toEqual([]);
+    const out = buildGrowthAudit(auditTemplate, sampleAudit);
+    expect(out).not.toContain("/*AUDIT*/null");
+    expect(out).toContain("Demo Contracting (sample client)");
+    expect(out.match(OWNER_ONLY_PATTERN)).toBeNull();
+  });
+
+  it("refuses a stated price", () => {
+    const priced = { ...sampleAudit, beyond: { ...sampleAudit.beyond, offer: "The operations audit is paid, with consent, then $2,000/month for the dashboard." } };
+    expect(validateAudit(priced).join(" ")).toContain("states a price");
+  });
+
+  it("insists the operations audit is called paid and consent-based", () => {
+    const free = { ...sampleAudit, beyond: { items: ["Your files"], offer: "We can look inside your files for free." } };
+    expect(validateAudit(free).join(" ")).toContain("paid and needs consent");
+  });
+
+  it("refuses owner-only and licence wording anywhere in the audit", () => {
+    const leak = { ...sampleAudit, summary: ["A licensed engineer will seal your drawings."] };
+    expect(validateAudit(leak).join(" ")).toContain("owner-only");
+  });
+
+  it("needs a basis for every finding and refuses reserved or repeated section ids", () => {
+    const [first] = sampleAudit.sections;
+    const bad = { ...sampleAudit, sections: [{ ...first, id: "plan", findings: [{ title: "Unsourced claim" }] }, { ...first }, { ...first }] };
+    const text = validateAudit(bad).join(" ");
+    expect(text).toContain("needs a basis");
+    expect(text).toContain('"plan" is taken');
+    expect(text).toContain(`"${first.id}" is taken`);
+  });
+
+  it("refuses links that are not https and escapes script tags", () => {
+    expect(validateAudit({ ...sampleAudit, sources: [{ label: "x", url: "http://example.com" }] }).join(" ")).toContain("https");
+    const out = buildGrowthAudit(auditTemplate, { ...sampleAudit, lede: "</script><script>alert(1)</script>" });
+    expect(out).not.toContain("</script><script>alert(1)");
+  });
+
+  it("only takes an https audit link in a client profile", () => {
+    expect(validateProfile({ ...profile, auditUrl: "javascript:alert(1)" })).toContain("profile.auditUrl must be an https link");
+    expect(validateProfile({ ...profile, auditUrl: "https://claude.ai/artifact/abc" })).toEqual([]);
   });
 });

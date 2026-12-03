@@ -1,0 +1,172 @@
+{
+  "clientId": "demo-ottawa-gc",
+  "business": "Demo Contracting (sample client)",
+  "preparedAt": "2026-12-03",
+  "headlineLead": "More federal renovation work",
+  "headlineRest": "is already out there. Here is how to get in front of it.",
+  "lede": "Built from public information only: open tenders, 3 years of public awards, and what a buyer sees when they look you up. Nothing from inside your firm.",
+  "sample": "Sample audit for a made-up firm. The market numbers are real public records from December 3, 2026. The website and review findings are examples that show the format, because this firm does not exist.",
+  "summary": [
+    "Say who you build for. Your homepage should name federal and institutional renovation in occupied buildings in its first line, so a project manager who searches for that finds you and stays.",
+    "Get on the bidders list of the 2 buyers that award most of this work. Public Services and Procurement Canada and the National Research Council made 26 awards for this kind of work in 3 years. Bid 2 smaller jobs from your Lead Magnet this quarter.",
+    "Show proof a buyer can check. Three project pages with the owner, scope, schedule and photos do more than any slogan, and they are what an evaluator looks for before a shortlist."
+  ],
+  "market": {
+    "title": "Where your next clients are",
+    "intro": "Public buyers in your region award renovation, repair and replacement work every month. These are the ones that did it most in the last 3 years, and the firms that won it.",
+    "openJobs": 5,
+    "buyers": 8,
+    "topBuyers": [
+      { "name": "Public Services and Procurement Canada", "wins": 21, "total": 158000000 },
+      { "name": "National Research Council of Canada", "wins": 5, "total": 66000000 },
+      { "name": "Parc Downsview Park Inc", "wins": 1, "total": 8000000 },
+      { "name": "National Capital Commission", "wins": 3, "total": 5400000 },
+      { "name": "Royal Canadian Mounted Police", "wins": 2, "total": 3100000 }
+    ],
+    "topCompetitors": [
+      { "name": "EllisDon Corporation", "wins": 5, "total": 96000000 },
+      { "name": "Ledcor Construction Limited", "wins": 1, "total": 30000000 },
+      { "name": "Brawn Construction Ltd", "wins": 5, "total": 20000000 },
+      { "name": "Erritt Construction Ltd.", "wins": 1, "total": 8000000 },
+      { "name": "C&L Construction Ottawa Limited", "wins": 4, "total": 6200000 }
+    ],
+    "examples": [
+      "Maplelawn Garden Wall Rehabilitation",
+      "T86 Rooftop Units Replacement",
+      "M-54 Parking Lot, Watermain and Storm Rehabilitation Project",
+      "Sanitary and Storm Sewer Separation, Phase 4"
+    ],
+    "leadMagnetUrl": "https://claude.ai/artifact/EcV5XxDB8XjN1iVC35Ph4j",
+    "asOf": "2026-12-03",
+    "source": "CanadaBuys award notices, contract history and open tenders"
+  },
+  "sections": [
+    {
+      "id": "found",
+      "title": "How buyers find you",
+      "intro": "Before a public buyer adds you to a bidders list, someone searches your name. This is what they see.",
+      "findings": [
+        {
+          "title": "Your homepage does not say who you build for",
+          "impact": "high",
+          "saw": "The first line reads \"Quality construction since 1998\". Federal, institutional and occupied-building work is not mentioned until the third page.",
+          "why": "A project manager decides in seconds whether a contractor does their kind of job. A general line makes you look like a residential builder, and search engines cannot match you to \"institutional renovation Ottawa\".",
+          "fix": [
+            "Change the first line to the work you want more of, for example \"Renovation and repair of federal and institutional buildings across Eastern Ontario, including occupied sites\".",
+            "Add one sentence under it with your project size range and the regions you cover.",
+            "Put the same words in the page title and your LinkedIn company tagline."
+          ],
+          "basis": "Example finding for a made-up firm. In a real audit: your homepage as read on the audit date."
+        },
+        {
+          "title": "No project pages for public work",
+          "impact": "high",
+          "saw": "The projects page is a photo gallery with no owner, scope, value range or dates.",
+          "why": "Evaluators score past performance. A page that names the owner, what you did and how you kept the building running answers their questions before they ask.",
+          "fix": [
+            "Write 3 project pages: owner type, scope, value range, schedule, and one problem you solved on site.",
+            "Lead with occupied-building work: phasing, after-hours shifts, noise and dust control, escorts on secure sites.",
+            "Ask each owner for permission to name them, or describe them by type."
+          ],
+          "basis": "Example finding for a made-up firm. In a real audit: your projects page as read on the audit date."
+        },
+        {
+          "title": "4 Google reviews, none in the last year",
+          "impact": "low",
+          "saw": "Your Google Business Profile shows 4 reviews, the newest from 2024, and no photos of recent work.",
+          "why": "Owners and developers check reviews before they call. A quiet profile reads as a quiet firm.",
+          "fix": [
+            "Ask 5 recent clients for a short review, with a direct link.",
+            "Add 10 photos of finished work and set the service area to the regions you cover."
+          ],
+          "basis": "Example finding for a made-up firm. In a real audit: your public Google Business Profile."
+        }
+      ]
+    },
+    {
+      "id": "bidders",
+      "title": "Getting on the bidders list",
+      "intro": "Most public renovation work goes to firms that already bid with the same buyers. Getting on that list is a process, not luck.",
+      "findings": [
+        {
+          "title": "No federal awards under your name in 3 years",
+          "impact": "high",
+          "saw": "Public award records from 2023 to 2026 show no contracts to your firm, while 8 buyers awarded work in your niche in the same period.",
+          "why": "Evaluators look for a record with the same kind of owner. The first 1 or 2 smaller wins make every later bid stronger.",
+          "fix": [
+            "Register as a supplier on CanadaBuys and save searches for your categories in the National Capital Region and Eastern Ontario.",
+            "Bid 2 smaller jobs this quarter from the open work in your Lead Magnet. Under $1M is a realistic start.",
+            "Federal security screening runs through the Contract Security Program and needs a sponsor, usually tied to a bid. Ask about it on the first tender that requires it."
+          ],
+          "basis": "CanadaBuys award notices and contract history, 2023 to 2026, searched by firm name.",
+          "basisUrl": "https://canadabuys.canada.ca/en/tender-opportunities"
+        },
+        {
+          "title": "2 buyers award most of this work",
+          "impact": "medium",
+          "saw": "Public Services and Procurement Canada made 21 awards worth about $158M, and the National Research Council made 5 worth about $66M.",
+          "why": "Repeat buyers publish the same kinds of jobs again. Knowing their calendar beats chasing every notice.",
+          "fix": [
+            "Go to their industry days, bidders conferences and mandatory site visits. That is where you meet the project leads.",
+            "Read the last 3 awards from each buyer in your Lead Magnet to see the scopes, values and winners."
+          ],
+          "basis": "CanadaBuys award notices, 2023 to 2026."
+        },
+        {
+          "title": "The firms winning it could become your partners",
+          "impact": "medium",
+          "saw": "Brawn Construction won 5 jobs in your niche and C&L Construction Ottawa won 4. Both are based in Ottawa.",
+          "why": "Large winners subcontract scopes and look for reliable trade partners on the next job. It is the fastest route to a reference on federal work.",
+          "fix": [
+            "Introduce your firm to 3 of these winners as a partner for the scopes you do best.",
+            "Ask to be on their invited list for the next job with the same buyer."
+          ],
+          "basis": "CanadaBuys award notices, 2023 to 2026."
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "title": "What proves you can do the job",
+      "intro": "A buyer who has never worked with you needs evidence they can check in 5 minutes.",
+      "findings": [
+        {
+          "title": "Your safety record is not shown",
+          "impact": "low",
+          "saw": "No safety program, certification or record is mentioned on your site.",
+          "why": "Many public owners ask about safety at prequalification. Showing it early removes a reason to say no.",
+          "fix": [
+            "If you hold an Ontario Certificate of Recognition (COR), show it on your homepage and in every bid.",
+            "If you do not, list it as a goal and show the safety training your crews already have."
+          ],
+          "basis": "Example finding for a made-up firm. In a real audit: your website and public prequalification lists.",
+          "basisUrl": "https://www.ihsa.ca/"
+        }
+      ]
+    }
+  ],
+  "plan": [
+    { "when": "Week 1", "action": "Rewrite your homepage's first line and your LinkedIn tagline", "why": "It costs an afternoon and every later step points buyers to it." },
+    { "when": "Week 2", "action": "Register as a supplier on CanadaBuys and save your searches", "why": "New tenders in your niche arrive by email instead of by luck." },
+    { "when": "Weeks 3 to 4", "action": "Publish 3 project pages with owner, scope, schedule and photos", "why": "This is the proof evaluators score." },
+    { "when": "Month 2", "action": "Bid 2 smaller jobs from your Lead Magnet", "why": "A first federal win changes how every later bid reads." },
+    { "when": "Month 2", "action": "Ask 5 recent clients for reviews", "why": "Owners and developers check before they call." },
+    { "when": "Month 3", "action": "Introduce your firm to 3 firms that keep winning this work", "why": "A partner route to references while your own bids build up." }
+  ],
+  "beyond": {
+    "intro": "Everything above comes from outside your firm. We have not seen inside it, and this audit does not guess at it.",
+    "items": [
+      "How you price bids, and your win rate",
+      "How leads and follow-ups are tracked, and what slips",
+      "Fee, invoice and cash flow tracking",
+      "Staff time spent on admin instead of building"
+    ],
+    "offer": "That is the operations audit. It is a separate, paid engagement, done only with your written consent and inside your own tools.",
+    "next": "Questions about any step here? Reply to the email this came with."
+  },
+  "sources": [
+    { "label": "CanadaBuys tender opportunities and award notices (Open Government Licence - Canada)", "url": "https://canadabuys.canada.ca/en/tender-opportunities" },
+    { "label": "Contract Security Program, Public Services and Procurement Canada", "url": "https://www.tpsgc-pwgsc.gc.ca/esc-src/index-eng.html" },
+    { "label": "Infrastructure Health and Safety Association (COR program)", "url": "https://www.ihsa.ca/" }
+  ]
+}
