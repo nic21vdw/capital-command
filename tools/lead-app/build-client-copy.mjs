@@ -57,7 +57,7 @@ export function validateAudit(audit) {
   const ids = new Set();
   sections.forEach((s, i) => {
     if (!/^[a-z][a-z0-9-]*$/.test(String(s?.id ?? ""))) problems.push(`audit.sections[${i}].id must be lowercase letters, digits and hyphens`);
-    if (["short", "market", "plan", "beyond"].includes(s?.id) || ids.has(s?.id)) problems.push(`audit.sections[${i}].id "${s?.id}" is taken`);
+    if (["short", "market", "map", "plan", "beyond"].includes(s?.id) || ids.has(s?.id)) problems.push(`audit.sections[${i}].id "${s?.id}" is taken`);
     ids.add(s?.id);
     if (!String(s?.title ?? "").trim()) problems.push(`audit.sections[${i}].title is required`);
     (Array.isArray(s?.findings) ? s.findings : []).forEach((f, j) => {

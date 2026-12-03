@@ -349,7 +349,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     if (AUDIT) acts.push(h("a", { class: "btn gold", id: "auditBtn", href: AUDIT, target: "_blank", rel: "noopener" }, icon("doc"), "Read your free Discovery Audit"));
     acts.push(h("button", { class: "btn ghost", id: "helpBtn", type: "button", onclick: () => startTour() }, icon("help"), "How it works"));
     $("heroacts").replaceChildren(...acts);
-    $("fresh").replaceChildren(h("i"), S.builtAt ? `Updated ${pretty(S.builtAt)}` : "Refreshed weekly");
+    $("fresh").replaceChildren(h("i"), S.builtAt ? `Sample pulled ${pretty(S.builtAt)}` : "Your free sample");
   }
 
   function dueChip(it) {
@@ -392,7 +392,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     const fit = work.filter((w) => w.hits.length);
     const shown = S.filter === "fit" && fit.length ? fit : S.filter === "tender" ? work.filter((w) => w.kind === "tender") : S.filter === "permit" ? work.filter((w) => w.kind === "permit") : work;
     const seg = h("div", { class: "seg", role: "group", "aria-label": "Show" }, [["fit", `Your niche (${fit.length})`], ["all", `All (${work.length})`], ["tender", "Tenders"], ["permit", "Permits"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(S.filter === k), onclick: () => { S.filter = k; render(); }, text: l })));
-    const grid = h("div", { class: "grid" }, shown.length ? shown.map(jobCard) : h("div", { class: "empty" }, h("b", { text: "Nothing open in this view" }), "New tenders and permits arrive with the weekly refresh."));
+    const grid = h("div", { class: "grid" }, shown.length ? shown.map(jobCard) : h("div", { class: "empty" }, h("b", { text: "Nothing open in this view" }), "Switch to All to see every open job in your sample."));
     if (S.firstPaint) stagger([...grid.children]);
     view.append(h("section", { id: "work" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Open work you can chase" }), h("p", { text: "Tenders to bid on and permits that show an owner about to build. Gold edge means it matches your niche." })), seg), grid));
   }
@@ -428,11 +428,11 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     view.replaceChildren();
     view.classList.toggle("enter", S.firstPaint);
     document.querySelector(".hero").classList.toggle("enter", S.firstPaint);
-    if (!S.leads.length) view.append(h("div", { class: "empty" }, h("b", { text: "Your first list is on its way" }), "Open work, buyers and competitors appear here after the first weekly refresh."));
+    if (!S.leads.length) view.append(h("div", { class: "empty" }, h("b", { text: "Your sample is on its way" }), "Open work, buyers and competitors appear here once your sample is pulled."));
     else { renderWork(view, work); renderBuyers(view, awards); renderFirms(view, firms); }
     view.append(h("footer", { class: "foot" },
       h("div", { text: "Sources: CanadaBuys award notices, contract history and open tenders (Open Government Licence - Canada); City of Toronto building permits (Open Government Licence - Toronto)." }),
-      h("div", { text: "Leads support your pipeline. They are not a guarantee of work. Check every notice on its own site before you bid." })));
+      h("div", { text: "This is a one-time free sample, pulled on the date at the top. Leads support your pipeline. They are not a guarantee of work. Check every notice on its own site before you bid." })));
     if (S.firstPaint) { S.firstPaint = false; setTimeout(() => { view.classList.remove("enter"); document.querySelector(".hero").classList.remove("enter"); }, 1600); }
     if (S.open) S.open();
     if (T.on) placeTour();
@@ -444,7 +444,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
   function tourSeen() { try { return localStorage.getItem(TOUR_KEY) === "done"; } catch { return false; } }
   function tourSteps() {
     const all = [
-      { el: () => $("headline") && $("headline").parentElement, title: "This is your Lead Magnet", text: `Open public work picked for ${P.business || "your firm"}, refreshed every week. Here is a 1 minute look around.` },
+      { el: () => $("headline") && $("headline").parentElement, title: "This is your Lead Magnet", text: `A free sample of open public work picked for ${P.business || "your firm"}. Here is a 1 minute look around.` },
       { el: () => $("stats"), title: "Your numbers at a glance", text: "Open jobs in your niche, what closes this week, the buyers and the competitors. Tap any number to jump to it." },
       { el: () => document.querySelector("#work .seg"), title: "Filter the work", text: "Your niche shows jobs that match your keywords. Switch to all jobs, tenders only or permits only." },
       { el: () => document.querySelector("#work .job"), title: "Open it, check it, save it", text: "Each job links to its official posting. Save adds it to your pipeline, and Details explains why it is on your list." },

@@ -9,7 +9,7 @@
   "summary": [
     "Say who you build for. Your homepage should name federal and institutional renovation in occupied buildings in its first line, so a project manager who searches for that finds you and stays.",
     "Get on the bidders list of the 2 buyers that award most of this work. Public Services and Procurement Canada and the National Research Council made 26 awards for this kind of work in 3 years. Bid 2 smaller jobs from your Lead Magnet this quarter.",
-    "Show proof a buyer can check. Three project pages with the owner, scope, schedule and photos do more than any slogan, and they are what an evaluator looks for before a shortlist."
+    "Show proof a buyer can check, and stop chasing invoices by hand. Three project pages win the shortlist; a live billing view (mapped in Part 6) keeps the cash coming in as the work grows."
   ],
   "market": {
     "title": "Where your next clients are",
@@ -242,5 +242,33 @@
       "url": "https://www.ihsa.ca/"
     }
   ],
-  "valueLine": "Normally $1,500, free for the first few firms."
+  "valueLine": "Normally $1,500, free for the first few firms.",
+  "map": {
+    "title": "Your dashboard map: progress billing and holdback",
+    "intro": "From the outside, this is how a dashboard inside the tools you already use could keep your billing up to date. It starts with what you invoice owners and what you owe subs.",
+    "steps": [
+      {
+        "label": "Invoice goes out",
+        "detail": "The tracker logs each proper invoice and its date the moment it is sent, so the payment clock starts on its own."
+      },
+      {
+        "label": "Due and overdue",
+        "detail": "A reminder before the due date, an overdue flag after it, and a follow-up drafted for your project manager to approve and send."
+      },
+      {
+        "label": "Holdback by job",
+        "detail": "What is held back on each job, and when each release can be asked for, listed in one place instead of in a binder."
+      },
+      {
+        "label": "Sub pay apps",
+        "detail": "Incoming pay applications matched to the owner payment they depend on, with the date each sub has to be paid flagged."
+      },
+      {
+        "label": "One view per job",
+        "detail": "Billed, paid, held back and overdue for every job, live, on one screen the whole office uses."
+      }
+    ],
+    "note": "Drawn from the outside, from how firms like yours usually bill. Your real map starts from your own tools and is built in the operations audit, which is paid and only done with your written consent.",
+    "basis": "How Ontario general contractors commonly bill public work, including prompt payment and holdback under the Construction Act. Payment dates on your jobs come from your contracts; confirm them with your own advisors."
+  }
 }
