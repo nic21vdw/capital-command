@@ -1,9 +1,10 @@
+import type { OntarioSources, PipelineItem } from "./ontario.mjs";
 export type ClientProfile = Record<string, unknown> & { clientId?: string; niche?: string; region?: string };
 export const OWNER_ONLY_PATTERN: RegExp;
 export const REQUIRED_PROFILE: string[];
 export function validateProfile(profile: ClientProfile): string[];
 export function sharedPack(profile: ClientProfile, registry?: ClientProfile[], options?: { disclosed?: boolean }): string[];
-export function buildClientCopy(source: string, profile: ClientProfile, options?: { registry?: ClientProfile[]; disclosed?: boolean; operator?: boolean }): string;
+export function buildClientCopy(source: string, profile: ClientProfile, options?: { registry?: ClientProfile[]; disclosed?: boolean; operator?: boolean; ontario?: OntarioSources | null; now?: string }): string;
 export const RECIPIENT_FIELDS: string[];
 export const OPERATOR_TRACE: RegExp;
 export function recipientProfile(profile: ClientProfile, shared?: string[]): Record<string, unknown>;
@@ -14,3 +15,5 @@ export function validateAudit(audit: DiscoveryAudit): string[];
 export function buildDiscoveryAudit(source: string, audit: DiscoveryAudit): string;
 export const DISCOVERY_VALUE_LINE: string;
 export const VERSION_TITLES: Record<string, string>;
+export const ONTARIO_LIMIT: number;
+export function ontarioForProfile(profile: ClientProfile, sources: OntarioSources | null | undefined, now?: string): Partial<PipelineItem>[];

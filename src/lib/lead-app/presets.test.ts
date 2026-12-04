@@ -104,7 +104,7 @@ describe("exported client copy with two overlapping clients", () => {
 
   it("ships only the allowlisted recipient fields and a generic overlap flag", () => {
     const html = buildClientCopy(template, first, { registry, disclosed: true });
-    const injected = JSON.parse(html.match(/window\.__PROFILE__=(\{.*?\});<\/script>/)![1]);
+    const injected = JSON.parse(html.match(/window\.__PROFILE__=(\{.*?\});window/)![1]);
     expect(Object.keys(injected).sort()).toEqual([...RECIPIENT_FIELDS, "viewKey", "shared"].sort());
     expect(injected.shared).toBe(true);
     expect(injected.viewKey).toMatch(/^[0-9a-f]{12}$/);

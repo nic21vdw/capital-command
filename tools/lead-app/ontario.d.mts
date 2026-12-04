@@ -1,0 +1,10 @@
+export type OntarioSources = { builds: { source: string; url: string; licence?: string; snapshot: string; files?: Record<string, string>; rows: Record<string, unknown>[] }; io: { source: string; url: string; snapshot: string; rows: Record<string, string>[] } };
+export type PipelineItem = { id: string; kind: string; title: string; owner: string; place: string; stage: string; budget: string; summary: string; why: string; source: string; sourceUrl: string; snapshot: string };
+export const SOURCE_FILES: { builds: string; io: string };
+export function parseCsv(text: string): Record<string, string>[];
+export function buildsRow(row: Record<string, unknown>): { category: string; project: string; status: string; target: string; community: string; area: string; budget: number; summary: string; website: string };
+export function money(n: number): string;
+export function windowStart(text: string): string | null;
+export function ontarioPipeline(role: "architect" | "gc", sources: OntarioSources, options?: { now?: string; region?: string }): PipelineItem[];
+export function loadSources(files?: { builds: string; io: string }): Promise<OntarioSources>;
+export function refreshBuilds(fetchImpl?: typeof fetch, files?: { builds: string; io: string }): Promise<number>;

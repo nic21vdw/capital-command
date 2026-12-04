@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { loadSources, ontarioPipeline } from "./ontario.mjs";
 import { buildPrompt, classifySynthetic, INPUT_FIELDS, MASTER_PROMPTS, PRESET_IDS, validateMatches } from "./presets.mjs";
 
 export const OWNER_ONLY_PATTERN = /VB&S|vbs|clause\s*3\.2|clause32|\bNic\b|\bEIT\b|P\.?\s?Eng\b|\blawyer\b|london|Engineer-in-Training|licensed|\bstamp|\bseal\b/i;
@@ -10,6 +11,9 @@ export const REQUIRED_PROFILE = ["clientId", "business", "niche", "region", "key
 const PROFILE_SLOT = "/*PROFILE*/null";
 export const RECIPIENT_FIELDS = ["business", "role", "niche", "region", "keywords", "auditUrl"];
 const OPERATOR_SLOT = "/*OPERATOR_DATA*/null";
+const ONTARIO_SLOT = "/*ONTARIO*/null";
+export const ONTARIO_LIMIT = 12;
+const ONTARIO_FIELDS = ["id", "kind", "title", "owner", "place", "stage", "budget", "why", "sourceUrl"];
 const OPERATOR_VALIDATE_SLOT = "/*OPERATOR_VALIDATE*/";
 const OPERATOR_BLOCKS = [/<!--OPERATOR_START-->[\s\S]*?<!--OPERATOR_END-->/g, /\/\*OPERATOR_START\*\/[\s\S]*?\/\*OPERATOR_END\*\//g];
 export const OPERATOR_TRACE = /OPERATOR_|MASTER PROMPT|pursuit researcher|preconstruction lead|SHARED INPUTS AND RULES|validateMatches|isOwner|Owner tools|registry|sharedWith/i;
@@ -63,6 +67,14 @@ const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
 export const VERSION_TITLES = { architect: "Lead Magnet for Architects", gc: "Lead Magnet for Contractors", owner: "Lead Magnet for Owners", internal: "Lead Magnet Internal" };
 const TITLE_TAG = "<title>Lead Magnet</title>";
 
+export function ontarioForProfile(profile, sources, now) {
+  if (!sources || profile.role === "owner") return [];
+  return ontarioPipeline(profile.role === "architect" ? "architect" : "gc", sources, { now, region: String(profile.operator?.workLocation || "") })
+    .filter((item) => !OWNER_ONLY_PATTERN.test(Object.values(item).join(" ")))
+    .slice(0, ONTARIO_LIMIT)
+    .map((item) => Object.fromEntries(ONTARIO_FIELDS.map((key) => [key, item[key] ?? ""])));
+}
+
 export function buildClientCopy(template, profile, options = {}) {
   const problems = validateProfile(profile);
   if (problems.length) throw new Error(problems.join("; "));
@@ -83,6 +95,7 @@ export function buildClientCopy(template, profile, options = {}) {
   if (leaked) throw new Error(`Owner-only text would ship to the client: ${leaked[0]}`);
   if (out.split(PROFILE_SLOT).length !== 2) throw new Error("Profile slot not found exactly once");
   out = out.replace(PROFILE_SLOT, () => json(recipientProfile(profile, shared)));
+  if (out.split(ONTARIO_SLOT).length === 2) out = out.replace(ONTARIO_SLOT, () => json(ontarioForProfile(profile, options.ontario, options.now)));
   if (out.split(TITLE_TAG).length === 2) out = out.replace(TITLE_TAG, () => `<title>${options.operator ? VERSION_TITLES.internal : VERSION_TITLES[profile.role] || VERSION_TITLES.gc}</title>`);
   if (options.operator) {
     out = out.replace(OPERATOR_SLOT, () => json(operatorData(profile)));
@@ -155,6 +168,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const template = await readFile(path.join(here, "lead-magnet.html"), "utf8");
   const profile = JSON.parse(await readFile(profilePath, "utf8"));
   const registry = registryPath ? JSON.parse(await readFile(registryPath, "utf8")) : [];
-  await writeFile(outPath, buildClientCopy(template, profile, { registry, disclosed: process.argv.includes("--disclosed"), operator: process.argv.includes("--operator") }));
+  const ontario = process.argv.includes("--no-ontario") ? null : await loadSources();
+  await writeFile(outPath, buildClientCopy(template, profile, { registry, ontario, disclosed: process.argv.includes("--disclosed"), operator: process.argv.includes("--operator") }));
   console.log(`wrote ${outPath}`);
 }
