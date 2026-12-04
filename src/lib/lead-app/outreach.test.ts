@@ -93,7 +93,7 @@ describe("outreach exports", () => {
 
   it("numbers sources in the order they first appear", () => {
     const html = buildExport(load("gc"));
-    const first = html.slice(html.indexOf('<section class="leads">')).match(/>\[(\d+)\]</);
+    const first = html.slice(html.indexOf('<section class="leads"')).match(/>\[(\d+)\]</);
     expect(first?.[1]).toBe("1");
   });
 

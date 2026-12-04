@@ -80,7 +80,7 @@ const cite = (c, n) => (httpsUrl(c.url) ? `<a href="${esc(httpsUrl(c.url))}" tar
 
 function sourcesBlock(sources) {
   if (!sources.length) return "";
-  return `<section class="sources"><h3>Sources</h3><ol>${sources.map((s) => `<li>${esc(s.label || s.url)}${s.checked ? `, checked ${esc(prettyDate(s.checked))}` : ""}. <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a></li>`).join("")}</ol></section>`;
+  return `<section class="sources" id="sources"><h3>Sources</h3><ol>${sources.map((s) => `<li>${esc(s.label || s.url)}${s.checked ? `, checked ${esc(prettyDate(s.checked))}` : ""}. <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a></li>`).join("")}</ol></section>`;
 }
 
 function collect() {
@@ -138,62 +138,97 @@ ${ref}<p class="limits">This brief does not include bid pricing, quantity takeof
 }
 
 export const EXPORT_CSS = `
-:root{color-scheme:light;--ink:#14202e;--ink2:#3c4d61;--muted:#6b7a8c;--line:#d9e0e8;--accent:#1f4e79;--paper:#ffffff;--ground:#eef2f6;--warn:#8a5a00;--warnbg:#fff4dc}
-body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-.sheet{max-width:8.5in;margin:24px auto;background:var(--paper);box-shadow:0 8px 30px rgba(20,32,46,.08);padding:44px max(16px,6vw) 36px;box-sizing:border-box}
-@media (max-width:640px){.sheet{margin:0;padding:28px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))}}
-h1,h2,h3{font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
-h1{font-size:clamp(28px,4.4vw,40px);letter-spacing:-.01em}
-.kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
-.lede{color:var(--ink2);max-width:62ch;margin:12px 0 0}
-.top{border-bottom:3px solid var(--accent);padding-bottom:18px;margin-bottom:20px}
-.sample{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);background:var(--warnbg);border:1px solid #f0d49a;border-radius:999px;padding:3px 10px;margin-bottom:14px}
-.focus{background:#f3f6fa;border-left:3px solid var(--accent);padding:10px 14px;margin:14px 0 0;color:var(--ink2)}
-.proj.noimg{grid-template-columns:1fr}
-.fit{background:#f3f6fa;border-left:3px solid var(--accent);padding:10px 14px;margin:12px 0 0}
-.projects{display:flex;flex-direction:column;gap:22px}
-.proj{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;break-inside:avoid;padding-bottom:22px;border-bottom:1px solid var(--line)}
-@media (max-width:640px){.proj{grid-template-columns:1fr}.ph{aspect-ratio:16/5}}
-.ph{aspect-ratio:4/3;max-width:100%;border:1.5px dashed #b8c4d2;border-radius:6px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--muted);font-size:12.5px;background:repeating-linear-gradient(135deg,#f7f9fb 0 10px,#f1f4f8 10px 20px)}
-figure{margin:0}figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
-.pbody{min-width:0}.pnum{font:700 12px/1 system-ui,sans-serif;color:var(--accent);letter-spacing:.1em}
-.proj h2{font-size:21px;margin-top:4px}.pmeta{color:var(--muted);font-size:13.5px;margin:4px 0 10px}
-dl{margin:0;display:grid;gap:8px}dt{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}dd{margin:2px 0 0}
-.proof dd{font-weight:600}
-.cites{font-size:12.5px;color:var(--muted);margin:10px 0 0}
-a{color:var(--accent)}
+:root{color-scheme:dark;--bg:#0a1628;--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.035);--gl:rgba(255,255,255,.14);--ink:#f1f7ff;--ink2:#d3e3f2;--muted:#9fb6cc;--line:rgba(255,255,255,.12);--blue:#9fd0ff;--blue-hi:#4da6ff;--blue-soft:rgba(77,166,255,.16);--blue-edge:rgba(159,208,255,.35);--gold-ink:#152942;--gold-soft:rgba(255,180,94,.14);--gold-line:rgba(255,196,90,.42);--gold-text:#ffc95c;--ok:#7ff0a8;--ok-soft:rgba(40,200,110,.14);--hot:#ff9a8a;--hot-soft:rgba(255,120,100,.16);--sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--head:"Outfit","Inter",ui-sans-serif,system-ui,sans-serif;--r:18px;--shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px -30px rgba(0,0,0,.7)}
+body{margin:0;background:radial-gradient(1100px 640px at 50% -10%,rgba(56,140,255,.16),transparent 64%) no-repeat,var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+.bar{border-bottom:1px solid var(--line);background:rgba(12,24,44,.6)}
+.bar-in,.sheet{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}.brand img{width:34px;height:34px;border-radius:9px;display:block}
+.wm{font:800 21px/1 var(--sans);letter-spacing:-.035em;color:#f4f8ff}.wm span{color:var(--blue-hi)}
+.by{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:3px}
+.for{font-size:12.5px;font-weight:600;color:var(--blue);background:var(--blue-soft);border:1px solid var(--blue-edge);border-radius:999px;padding:5px 12px;min-width:0;overflow-wrap:anywhere}
+.sheet{padding-block:30px 44px}
+h1,h2,h3{font-family:var(--head);font-weight:700;letter-spacing:-.02em;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}
+.kicker{font-size:13px;font-weight:700;color:var(--blue);margin:0 0 8px}
+.lede{color:var(--ink2);max-width:62ch;margin:12px 0 0;font-size:16.5px}
+.top{margin-bottom:8px}
+.sample{display:inline-block;font-size:12px;font-weight:700;color:var(--gold-text);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:4px 12px;margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:22px 0 16px}
+.tile{background:var(--glass);border:1px solid var(--gl);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+.tile b{display:block;font:700 30px/1.05 var(--head);color:#fff;font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--muted);font-weight:600}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.nav a{font-size:13px;font-weight:600;color:var(--ink2);text-decoration:none;border:1px solid var(--gl);background:var(--glass2);border-radius:999px;padding:6px 13px}
+.nav a:first-child{background:var(--blue-soft);border-color:var(--blue-edge);color:var(--blue)}
+.leads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:stretch}
+.lead .mail{margin-top:auto}
+.lead{display:flex;flex-direction:column;gap:10px;background:var(--glass);border:1px solid var(--gl);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);min-width:0}
+.lead.best{border-color:var(--gold-line)}
+.lhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lnum{width:30px;height:30px;border-radius:10px;background:var(--blue-soft);border:1px solid var(--blue-edge);color:var(--blue);display:grid;place-items:center;font:700 14px/1 var(--head);flex:none}
+.pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid var(--blue-edge);background:var(--blue-soft);color:var(--blue);white-space:nowrap}
+.pill.money{border-color:rgba(127,240,168,.3);background:var(--ok-soft);color:var(--ok)}
+.pill.first{border-color:var(--gold-line);background:var(--gold-soft);color:var(--gold-text)}
+.lead h3{font-size:20px;line-height:1.2}
+.pmeta{color:var(--muted);font-size:13.5px;margin:0}
+.lead dl{display:grid;gap:8px;margin:0}
+.lead dl>div{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+dl{margin:0}dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}dd{margin:3px 0 0;color:var(--ink2)}dd b{color:#fff}
+.mail summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;border-radius:12px;padding:11px 14px;border:1px solid var(--blue-edge);background:var(--blue-soft);color:var(--blue)}
+.mail summary::-webkit-details-marker{display:none}
+.mail summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.mail[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+.lead.best .mail summary{background:linear-gradient(180deg,#ffd28f,#ffb45e 55%,#f6a448);color:var(--gold-ink);border-color:#f0a040}
+.mail[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.mailbox{background:rgba(5,12,24,.55);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:14px;font-size:14px;color:var(--ink2)}
+.subj{font-weight:700;color:#fff;margin-bottom:8px}.mbody{white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:var(--blue)}
 .miss{color:var(--muted);font-style:italic}
-.tbc{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);background:var(--warnbg);border-radius:4px;padding:1px 6px;white-space:nowrap}
-.opp h2{font-size:24px}.ofacts{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;margin:14px 0}
-@media (max-width:640px){.ofacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.check{margin-top:22px;break-inside:avoid}.check h2{font-size:18px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.check h2 span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;flex:none}
+.tbc{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-text);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.part{margin-top:30px;background:var(--glass2);border:1px solid var(--gl);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.ptitle{font-size:clamp(24px,3.2vw,32px);margin-bottom:4px}
+.focus,.fit{background:var(--blue-soft);border:1px solid var(--blue-edge);border-radius:12px;padding:10px 14px;margin:14px 0 0;color:var(--ink2)}
+.focus b,.fit b{color:#fff}
+.projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.proj{display:flex;flex-direction:column;gap:12px;background:var(--glass);border:1px solid var(--gl);border-radius:var(--r);padding:14px;min-width:0}
+.ph{aspect-ratio:16/9;max-width:100%;border:1.5px dashed rgba(159,208,255,.3);border-radius:12px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--muted);font-size:12.5px;background:repeating-linear-gradient(135deg,rgba(159,208,255,.06) 0 10px,transparent 10px 20px)}
+figure{margin:0}figure img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
+.pbody{min-width:0}.pnum{font:700 12px/1 var(--head);color:var(--blue);letter-spacing:.1em}
+.proj h2{font-size:19px;margin-top:4px}.proj .pmeta{margin:4px 0 10px}
+.proj dl{display:grid;gap:8px}
+.proof dd{color:#fff;font-weight:600}
+.cites{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.opp{margin-top:6px}.opp h2{font-size:24px}.ofacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:14px 0}
+.ofacts>div{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.opp>p{color:var(--ink2)}
+.check{margin-top:16px;background:var(--glass);border:1px solid var(--gl);border-radius:var(--r);padding:16px;min-width:0}
+.check h2{font-size:18px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.check h2 span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--blue-soft);border:1px solid var(--blue-edge);color:var(--blue);font-size:13px;flex:none}
 .why{color:var(--ink2);font-size:14px}
 .tablewrap{overflow-x:auto}
-@media (max-width:640px){.tablewrap thead{display:none}.tablewrap table,.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block;width:100%}.tablewrap tr{border-bottom:1px solid var(--line);padding:8px 0}.tablewrap td{border:0;padding:2px 0}.tablewrap td[data-h]::before{content:attr(data-h) ": ";font-weight:700;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}}
-table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.gates{list-style:none;margin:0;padding:0;display:grid;gap:10px}.gates li{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.gates b{margin-right:8px}.g{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:4px;padding:1px 6px}
-.g.req{background:#fde8e4;color:#9b2c1a}.g.no{background:#e3f4ea;color:#1d6b3b}.g.unk{background:var(--warnbg);color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid var(--line);color:var(--ink2)}th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:640px){.tablewrap thead{display:none}.tablewrap table,.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block;width:100%}.tablewrap tr{border-bottom:1px solid var(--line);padding:8px 0}.tablewrap td{border:0;padding:2px 0}.tablewrap td[data-h]::before{content:attr(data-h) ": ";font-weight:700;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}}
+.gates{list-style:none;margin:0;padding:0;display:grid;gap:10px}.gates li{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.gates b{margin-right:8px;color:#fff}.g{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:999px;padding:2px 8px}
+.g.req{background:var(--hot-soft);color:var(--hot)}.g.no{background:var(--ok-soft);color:var(--ok)}.g.unk{background:var(--gold-soft);color:var(--gold-text)}
 .gates div{margin-top:4px;color:var(--ink2);font-size:14px}
-.confirm{padding-left:20px}.confirm li{margin-top:6px}
-.limits{margin-top:22px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
-.sources{margin-top:22px;font-size:12px;color:var(--muted)}.sources h3{font-size:13px;color:var(--ink2);margin-bottom:6px}.sources ol{padding-left:18px;margin:0}.sources li{margin-top:3px;overflow-wrap:anywhere}
-.leads{display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
-.lead{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;border:1px solid var(--line);border-radius:10px;padding:16px;break-inside:avoid}
-.lnum{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 16px/1 system-ui,sans-serif}
-.lead h3{font-size:19px;line-height:1.25}.lead dl{margin-top:10px}
-.mail{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}.mail summary{cursor:pointer;font-weight:600;color:var(--accent)}
-.mailbox{margin-top:8px;background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px}
-.subj{font-weight:700;margin-bottom:8px}.mbody{white-space:pre-wrap}
-.part{margin-top:34px;padding-top:24px;border-top:3px solid var(--accent)}.ptitle{font-size:clamp(24px,3.4vw,32px);margin-bottom:6px}
-.next{margin-top:30px;background:#f3f6fa;border-radius:10px;padding:16px 18px;break-inside:avoid}.next h2{font-size:20px;margin-bottom:6px}.next ol{margin:0;padding-left:20px}.next li{margin-top:6px}
-@media (max-width:640px){.lead{grid-template-columns:1fr}.lnum{width:30px;height:30px;font-size:14px}}
-@media print{.mail{display:block}.mail>summary{list-style:none}}
-.foot{margin-top:18px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-@media print{body{background:#fff}.sheet{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:letter;margin:.6in}}
+.confirm{padding-left:20px;margin:0;color:var(--ink2)}.confirm li{margin-top:6px}
+.limits{margin-top:18px;font-size:12.5px;color:var(--muted)}
+.next{margin-top:30px;background:var(--glass);border:1px solid var(--gold-line);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow)}.next h2{font-size:22px}
+.next ol{list-style:none;counter-reset:s;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.next li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;color:var(--ink2)}
+.next li::before{content:counter(s);width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font:700 14px/1 var(--head);background:var(--blue-soft);border:1px solid var(--blue-edge);color:var(--blue)}
+.next li:first-child{color:#fff;font-weight:600}
+.next li:first-child::before{background:linear-gradient(180deg,#ffd28f,#ffb45e);color:var(--gold-ink);border-color:#f0a040}
+.sources{margin-top:26px;font-size:12px;color:var(--muted)}.sources h3{font-size:14px;color:var(--ink2);margin-bottom:6px}.sources ol{padding-left:18px;margin:0}.sources li{margin-top:3px;overflow-wrap:anywhere}
+.foot{margin-top:16px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.part{padding:16px}.next{padding:16px}}
+@media print{body{background:#0a1628;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mailbox{display:block}}
 `;
 
+const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSI5IiBmaWxsPSIjZWFmNGZkIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjAgMjApIHNjYWxlKDEuNjUpIHRyYW5zbGF0ZSgtMTYgLTE3KSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjNWViMmYyIiBkPSJNOCAxOGgydjFoLTJ6Ii8+PHBhdGggZmlsbD0iIzAwNzhkNCIgZD0iTTYgMTloM3YyaC0zeiIvPjxwYXRoIGZpbGw9IiM1ZWIyZjIiIGQ9Ik02IDE5aDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjMDA3OGQ0IiBkPSJNMjIgMThoMnYxaC0yek0yMyAxOWgzdjJoLTN6Ii8+PHBhdGggZmlsbD0iIzAwNWE5ZSIgZD0iTTIzIDIwaDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjMDA3OGQ0IiBkPSJNNiAxMmgyMHYzaC0yMHpNMTAgMTVoMTJ2OWgtMTJ6TTYgMjRoMjB2MmgtMjB6Ii8+PHBhdGggZmlsbD0iIzVlYjJmMiIgZD0iTTYgMTJoMjB2MWgtMjB6TTEwIDE1aDF2OWgtMXpNNiAyNGgyMHYxaC0yMHoiLz48cGF0aCBmaWxsPSIjMDA1YTllIiBkPSJNMjEgMTVoMXY5aC0xek0yNSAxMmgxdjNoLTF6TTYgMjVoMjB2MWgtMjB6TTExIDI2aDN2MWgtM3pNMTAgMjdoM3YxaC0zek0xOCAyNmgzdjFoLTN6TTE5IDI3aDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMTMgNmg2djFoLTZ6TTEyIDdoOHYxaC04ek0xMSA4aDEwdjFoLTEwek0xMSA5aDEwdjFoLTEwek0xMSAxMGgxMHYxaC0xMHoiLz48cGF0aCBmaWxsPSIjYThjNGRlIiBkPSJNMTggNmgxdjFoLTF6TTE5IDdoMXYxaC0xek0yMCA4aDF2M2gtMXoiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNOSAxMWgxNHYxaC0xNHoiLz48cGF0aCBmaWxsPSIjYThjNGRlIiBkPSJNOSAxMmgxNHYxaC0xNHoiLz48cGF0aCBmaWxsPSIjMTAyYTQzIiBkPSJNMTMgMTdoMnYyaC0yek0xNyAxN2gydjJoLTJ6TTEzIDIwaDF2MWgtMXpNMTggMjBoMXYxaC0xek0xNCAyMWg0djFoLTR6Ii8+PC9nPjwvc3ZnPg==";
+export const FONT_LINK = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700&display=swap">';
 export const LEAD_LIMIT = 3;
 const leadsOf = (doc) => list(doc?.leads).slice(0, LEAD_LIMIT);
 const NEXT_STEPS = {
@@ -259,17 +294,48 @@ export function validateLeads(doc) {
   return problems;
 }
 
+function routeLabel(route) {
+  return { "io-pre": "Infrastructure Ontario, pre-RFQ", "io-active": "Infrastructure Ontario, in market", "io-plan": "Infrastructure Ontario plan" }[route] || "Public owner, planning";
+}
+
+const MON = { january: "Jan", february: "Feb", march: "Mar", april: "Apr", may: "May", june: "Jun", july: "Jul", august: "Aug", september: "Sep", october: "Oct", november: "Nov", december: "Dec" };
+function timingLabel(l) {
+  if (str(l.timing)) return str(l.timing);
+  const m = str(l.whyNow).match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\s+(opening|finish|completion)/i);
+  return m ? `${/opening/i.test(m[3]) ? "Opens" : "Finish"} ${MON[m[1].toLowerCase()]} ${m[2]}` : "";
+}
+
+function moneyM(v) {
+  const m = str(v).match(/\$\s?([\d.,]+)\s*([kmb])?/i);
+  if (!m) return 0;
+  const n = parseFloat(m[1].replace(/,/g, ""));
+  return n * ({ k: 0.001, m: 1, b: 1000 }[(m[2] || "m").toLowerCase()]);
+}
+
 function leadsBlock(doc, add) {
   const leads = leadsOf(doc);
-  return `<section class="leads">${leads.map((l, n) => {
+  return `<section class="leads" id="projects">${leads.map((l, n) => {
     const src = add(str(l.sourceLabel) || "Public listing", l.sourceUrl, l.checked);
     const page = httpsUrl(l.contactPage) ? ` ${add(str(l.contactLabel) || `${str(l.contactOrg)} contact page`, l.contactPage, l.contactChecked || l.checked)}` : l.contactStatus === "verified" ? ` ${src}` : "";
-    return `<article class="lead"><div class="lnum">${n + 1}</div><div class="lbody"><h3>${esc(l.title)} ${src}</h3>
-<p class="pmeta">${[esc(l.owner), esc(l.place), esc(l.budget)].filter(Boolean).join(" · ")}</p>
+    return `<article class="lead${n === 0 ? " best" : ""}"><div class="lhead"><div class="lnum">${n + 1}</div>${n === 0 ? '<span class="pill first">Best first move</span>' : ""}${timingLabel(l) ? `<span class="pill">${esc(timingLabel(l))}</span>` : ""}${(str(l.route) && str(l.route) !== "owner") || !timingLabel(l) ? `<span class="pill">${esc(routeLabel(str(l.route)))}</span>` : ""}${str(l.budget) ? `<span class="pill money">${esc(l.budget)}</span>` : ""}</div>
+<h3>${esc(l.title)} ${src}</h3>
+<p class="pmeta">${[esc(l.owner), esc(l.place)].filter(Boolean).join(" · ")}</p>
 <dl><div><dt>Why now</dt><dd>${mark(l.whyNow, l.whyStatus)}</dd></div><div><dt>Why it fits you</dt><dd>${mark(l.fit, l.fitStatus)}</dd></div>
 <div><dt>Who to contact</dt><dd><b>${esc(l.contactOrg)}</b>${str(l.contactTeam) ? `. Ask for the ${esc(str(l.contactTeam).toLowerCase())} team` : ""}${str(l.contactNote) ? `. ${esc(l.contactNote)}` : ""}${l.contactStatus === "unverified" ? ' <span class="tbc">to confirm</span>' : ""}${page}</dd></div></dl>
-<details class="mail"${n === 0 ? " open" : ""}><summary>First email, ready to adapt</summary><div class="mailbox"><div class="subj">Subject: ${esc(l.emailSubject)}</div><div class="mbody">${esc(l.emailBody)}</div></div></details></div></article>`;
+<details class="mail"><summary>First email, ready to adapt</summary><div class="mailbox"><div class="subj">Subject: ${esc(l.emailSubject)}</div><div class="mbody">${esc(l.emailBody)}</div></div></details></article>`;
   }).join("")}</section>`;
+}
+
+function tilesBlock(doc, leads) {
+  const total = leads.reduce((sum, l) => sum + moneyM(l.budget), 0);
+  const priced = leads.filter((l) => moneyM(l.budget) > 0).length;
+  const value = total ? `$${total >= 1000 ? `${(total / 1000).toFixed(1)}B` : `${Math.round(total * 10) / 10}M`}` : "None";
+  const valueLabel = priced === leads.length ? "combined published budgets" : `published budget${priced === 1 ? "" : "s"} (${priced} of ${leads.length} projects)`;
+  const named = leads.filter((l) => str(l.contactOrg)).length;
+  const toConfirm = leads.filter((l) => str(l.contactOrg) && l.contactStatus === "unverified").length;
+  const drafted = leads.filter((l) => str(l.emailBody)).length;
+  const fourth = doc.mode === "gc" && str(doc.opportunity?.closes) ? [esc(str(doc.opportunity.closes).replace(/,?\s*\d{4}.*$/, "")), "your open bid closes"] : [String(drafted), "emails drafted"];
+  return `<div class="tiles">${[[String(leads.length), "projects picked for you"], [esc(value), valueLabel], [String(named), toConfirm ? `contacts named, ${toConfirm} to confirm` : "contacts named"], fourth].map(([b, t]) => `<div class="tile"><b>${b}</b><span>${t}</span></div>`).join("")}</div>`;
 }
 
 export function renderExport(doc) {
@@ -289,10 +355,11 @@ export function renderExport(doc) {
     const headline = `${leads.length} ${leads.length === 1 ? "project" : "projects"} worth your time`;
     const lede = str(doc.leadIntro) || "Picked from Ontario's published plans for a firm like yours. Each one says why now, who to contact, and gives you a first email to send.";
     const steps = (list(doc.nextSteps).length ? list(doc.nextSteps) : NEXT_STEPS[mode]).map((t) => `<li>${esc(t)}</li>`).join("");
-    body = `<header class="top"><div><p class="kicker">Prepared for ${esc(firm)}${geo ? ` · ${esc(geo)}` : ""}</p><h1>${esc(headline)}</h1><p class="lede">${esc(lede)}</p></div></header>
-${leadHtml}
-<section class="part">${mode === "architect" ? `<p class="kicker">Your qualifications sheet</p><h2 class="ptitle">${esc(partTitle)}</h2>` : `<p class="kicker">Bid Readiness Brief</p>`}${part.lede}${part.main}</section>
-<section class="next"><h2>What to do this week</h2><ol>${steps}</ol></section>`;
+    const nav = `<nav class="nav"><a href="#projects">Projects</a><a href="#sheet">${mode === "architect" ? "Your qualifications" : "Bid brief"}</a><a href="#week">This week</a><a href="#sources">Sources</a></nav>`;
+    body = `<header class="top"><p class="kicker">${[esc(doc?.inputs?.sector || doc?.inputs?.trade), esc(geo)].filter(Boolean).join(" · ") || "Ontario"}</p><h1>${esc(headline)}</h1><p class="lede">${esc(lede)}</p></header>
+${tilesBlock(doc, leads)}${nav}${leadHtml}
+<section class="part" id="sheet">${mode === "architect" ? `<p class="kicker">Your qualifications sheet</p><h2 class="ptitle">${esc(partTitle)}</h2>` : `<p class="kicker">Bid Readiness Brief</p>`}${part.lede}${part.main}</section>
+<section class="next" id="week"><h2>What to do this week</h2><ol>${steps}</ol></section>`;
   } else {
     body = `<header class="top"><div><p class="kicker">${part.kicker}</p><h1>${esc(partTitle)}</h1>${part.lede}</div></header>${part.main}`;
   }
@@ -302,12 +369,13 @@ ${leadHtml}
     doc?.quietLine === false ? "" : QUIET_LINE[mode]
   ].filter(Boolean).map((t) => `<div>${esc(t)}</div>`).join("");
   const sample = doc?.fictional ? `<div class="sample">${merged ? "Sample for a fictional firm. The firm, its past projects and its bid package are made up. The Ontario projects are real public listings." : "Fictional sample. Names, projects and sources are made up."}</div>` : "";
-  return { title, css: EXPORT_CSS, body: `<main class="sheet">${sample}${body}<footer class="foot">${foot}</footer></main>` };
+  const bar = `<div class="bar"><div class="bar-in"><div class="brand"><img src="${LOGO}" alt="" width="34" height="34"><div><div class="wm">Co<span>Lateral</span></div><div class="by">${merged ? "Lead Magnet" : "Prepared from public sources"}</div></div></div><span class="for">For ${esc(firm)}</span></div></div>`;
+  return { title, css: EXPORT_CSS, body: `${bar}<main class="sheet">${sample}${body}<footer class="foot">${foot}</footer></main>` };
 }
 
 export function exportProblems(doc, html) {
   const problems = [];
-  const hit = html.match(EXPORT_BLOCK);
+  const hit = html.replace(/data:[^"')\s]+/g, "").match(EXPORT_BLOCK);
   if (hit) problems.push(`Owner-only wording would ship: ${hit[0]}`);
   const internal = [str(doc?.internal?.fitNotes), ...list(doc?.internal?.sourceChecks).map((c) => str(c.note))].filter((t) => t.length >= 12);
   for (const t of internal) if (html.includes(esc(t))) problems.push("Internal notes would ship in the export.");
@@ -317,7 +385,7 @@ export function exportProblems(doc, html) {
 
 export function exportHtml(doc) {
   const { title, css, body } = renderExport(doc);
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(title)}</title><style>${css}</style></head><body>${body}</body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(title)}</title>${FONT_LINK}<style>${css}</style></head><body>${body}</body></html>`;
   const problems = [...validateDoc(doc), ...exportProblems(doc, html)];
   return { html, problems };
 }

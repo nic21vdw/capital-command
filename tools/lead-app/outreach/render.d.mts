@@ -9,5 +9,6 @@ export function renderExport(doc: any): { title: string; css: string; body: stri
 export function exportProblems(doc: any, html: string): string[];
 export function exportHtml(doc: any): { html: string; problems: string[] };
 export const LEAD_LIMIT: number;
+export const FONT_LINK: string;
 export function draftEmail(doc: any, lead: any): { subject: string; body: string };
 export function validateLeads(doc: any): string[];

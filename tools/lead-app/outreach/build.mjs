@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { exportHtml, renderExport } from "./render.mjs";
+import { FONT_LINK, exportHtml, renderExport } from "./render.mjs";
 import { loadSources, ontarioPipeline } from "../ontario.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -36,7 +36,7 @@ export function buildExportFragment(doc) {
   buildExport(doc);
   const { title, css, body } = renderExport(doc);
   const safeTitle = title.replace(/[<&]/g, (c) => (c === "<" ? "&lt;" : "&amp;"));
-  return `<title>${safeTitle}</title>\n<style>${css}</style>\n${body}\n`;
+  return `<title>${safeTitle}</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n${FONT_LINK}\n<style>${css}</style>\n${body}\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
