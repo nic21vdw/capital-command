@@ -233,7 +233,7 @@ function gcCards() {
 
 function teamFor(c) {
   const arch = doc.mode === "architect";
-  if (c.route === "io-active" || (c.route === "io-pre" && arch)) return "Preconstruction lead";
+  if (c.route === "io-active" || (c.route === "io-pre" && arch)) return "Preconstruction";
   if (/school/i.test(c.kind)) return arch ? "Capital projects" : "Purchasing";
   return "Capital projects";
 }

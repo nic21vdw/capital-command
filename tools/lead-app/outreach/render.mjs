@@ -198,7 +198,7 @@ export const LEAD_LIMIT = 3;
 const leadsOf = (doc) => list(doc?.leads).slice(0, LEAD_LIMIT);
 const NEXT_STEPS = {
   architect: ["Send the first email for project 1 this week. It takes five minutes to adapt.", "When they reply or ask for qualifications, send the Selected Work sheet above.", "Come back to projects 2 and 3 when their next milestone is near, and check their sources again first."],
-  gc: ["Send the first email for project 1 this week, to get on the owner's list before it tenders.", "For the open tender, confirm you are on the prequalified list and book the site visit before deciding to bid.", "Come back to projects 2 and 3 when their next milestone is near, and check their sources again first."]
+  gc: ["Send the first email for project 1 this week to get on the owner's list. If its tender is already posted, bid on the posting instead.", "For the open tender, confirm you are on the prequalified list and book the site visit before deciding to bid.", "Come back to projects 2 and 3 when their next milestone is near, and check their sources again first."]
 };
 
 export function draftEmail(doc, lead) {
@@ -263,11 +263,11 @@ function leadsBlock(doc, add) {
   const leads = leadsOf(doc);
   return `<section class="leads">${leads.map((l, n) => {
     const src = add(str(l.sourceLabel) || "Public listing", l.sourceUrl, l.checked);
-    const page = httpsUrl(l.contactPage) ? ` ${add(str(l.contactLabel) || `${str(l.contactOrg)} contact page`, l.contactPage, l.contactChecked || l.checked)}` : "";
+    const page = httpsUrl(l.contactPage) ? ` ${add(str(l.contactLabel) || `${str(l.contactOrg)} contact page`, l.contactPage, l.contactChecked || l.checked)}` : l.contactStatus === "verified" ? ` ${src}` : "";
     return `<article class="lead"><div class="lnum">${n + 1}</div><div class="lbody"><h3>${esc(l.title)} ${src}</h3>
 <p class="pmeta">${[esc(l.owner), esc(l.place), esc(l.budget)].filter(Boolean).join(" · ")}</p>
 <dl><div><dt>Why now</dt><dd>${mark(l.whyNow, l.whyStatus)}</dd></div><div><dt>Why it fits you</dt><dd>${mark(l.fit, l.fitStatus)}</dd></div>
-<div><dt>Who to contact</dt><dd><b>${esc(l.contactOrg)}</b>${str(l.contactTeam) ? `. Ask for ${esc(l.contactTeam)}` : ""}${str(l.contactNote) ? `. ${esc(l.contactNote)}` : ""}${l.contactStatus === "unverified" ? ' <span class="tbc">to confirm</span>' : ""}${page}</dd></div></dl>
+<div><dt>Who to contact</dt><dd><b>${esc(l.contactOrg)}</b>${str(l.contactTeam) ? `. Ask for the ${esc(str(l.contactTeam).toLowerCase())} team` : ""}${str(l.contactNote) ? `. ${esc(l.contactNote)}` : ""}${l.contactStatus === "unverified" ? ' <span class="tbc">to confirm</span>' : ""}${page}</dd></div></dl>
 <details class="mail"${n === 0 ? " open" : ""}><summary>First email, ready to adapt</summary><div class="mailbox"><div class="subj">Subject: ${esc(l.emailSubject)}</div><div class="mbody">${esc(l.emailBody)}</div></div></details></div></article>`;
   }).join("")}</section>`;
 }
@@ -291,7 +291,7 @@ export function renderExport(doc) {
     const steps = (list(doc.nextSteps).length ? list(doc.nextSteps) : NEXT_STEPS[mode]).map((t) => `<li>${esc(t)}</li>`).join("");
     body = `<header class="top"><div><p class="kicker">Prepared for ${esc(firm)}${geo ? ` · ${esc(geo)}` : ""}</p><h1>${esc(headline)}</h1><p class="lede">${esc(lede)}</p></div></header>
 ${leadHtml}
-<section class="part">${mode === "architect" ? `<p class="kicker">Your qualifications sheet</p><h2 class="ptitle">${esc(partTitle)}</h2>` : `<p class="kicker">${esc(partTitle)}</p>`}${part.lede}${part.main}</section>
+<section class="part">${mode === "architect" ? `<p class="kicker">Your qualifications sheet</p><h2 class="ptitle">${esc(partTitle)}</h2>` : `<p class="kicker">Bid Readiness Brief</p>`}${part.lede}${part.main}</section>
 <section class="next"><h2>What to do this week</h2><ol>${steps}</ol></section>`;
   } else {
     body = `<header class="top"><div><p class="kicker">${part.kicker}</p><h1>${esc(partTitle)}</h1>${part.lede}</div></header>${part.main}`;
