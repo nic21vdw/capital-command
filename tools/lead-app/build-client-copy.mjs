@@ -69,7 +69,7 @@ const TITLE_TAG = "<title>Lead Magnet</title>";
 
 export function ontarioForProfile(profile, sources, now) {
   if (!sources || profile.role === "owner") return [];
-  return ontarioPipeline(profile.role === "architect" ? "architect" : "gc", sources, { now, region: String(profile.operator?.workLocation || "") })
+  return ontarioPipeline(profile.role === "architect" ? "architect" : "gc", sources, { now, region: String(profile.operator?.workLocation || ""), radiusKm: Number(profile.operator?.travelRadiusKm) || 0, jobBand: String(profile.operator?.jobBand || "") })
     .filter((item) => !OWNER_ONLY_PATTERN.test(Object.values(item).join(" ")))
     .slice(0, ONTARIO_LIMIT)
     .map((item) => Object.fromEntries(ONTARIO_FIELDS.map((key) => [key, item[key] ?? ""])));

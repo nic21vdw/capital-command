@@ -37,7 +37,7 @@ describe("Ontario pipeline by role", () => {
     }
   });
   it("gives contractors schools and smaller IO jobs, not big P3 consortia work", () => {
-    expect(gc.some((i) => i.kind === "School" && /bidders list/.test(i.why))).toBe(true);
+    expect(gc.some((i) => i.kind === "School" && /prequalified/.test(i.why))).toBe(true);
     expect(gc.find((i) => i.title.includes("Fancsy Family Hospital, Contract 2"))).toBeUndefined();
     expect(gc.find((i) => i.title === "St. Thomas - OPP Detachment")).toBeDefined();
   });
@@ -47,6 +47,19 @@ describe("Ontario pipeline by role", () => {
   });
   it("links every item to its public source over https", () => {
     for (const item of [...gc, ...arch]) expect(item.sourceUrl).toMatch(/^https:\/\//);
+  });
+  it("never sends architects after stipulated-price jobs whose design is already done", () => {
+    expect(arch.some((i) => /DBB|CCDC/.test(i.stage))).toBe(false);
+    expect(arch.find((i) => i.title === "Collingwood General and Marine Hospital")).toBeDefined();
+  });
+  it("keeps a small contractor inside its size band and travel radius", () => {
+    const small = ontarioPipeline("gc", sources, { now: NOW, region: "Ottawa", radiusKm: 250, jobBand: "$2M to $20M construction value" });
+    expect(small.length).toBeGreaterThan(0);
+    expect(small.some((i) => /Brampton|Caledon|St. Thomas|Windsor/.test(i.place))).toBe(false);
+    expect(small.some((i) => /Civic Campus|Ambulatory Care Building/.test(i.title))).toBe(false);
+  });
+  it("dates every Infrastructure Ontario card", () => {
+    for (const item of [...gc, ...arch].filter((i) => i.id.startsWith("io-"))) expect(item.stage).toMatch(/IO plan, June 2026/);
   });
   it("puts projects near the firm first", () => {
     const near = ontarioPipeline("gc", sources, { now: NOW, region: "Clarington" });

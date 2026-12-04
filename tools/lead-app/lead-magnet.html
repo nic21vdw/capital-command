@@ -377,8 +377,8 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     const L = LANES[S.viewPreset] || LANES.gc;
     const lane = laneSource().list;
     const picked = lane.filter((m) => m.lane === "now").slice(0, 3).length + lane.filter((m) => m.lane === "watch").slice(0, 5).length + Math.min(ON.length, 6) + (S.leads.length ? Math.min(n, 6) : 0);
-    $("headline").replaceChildren(h("span", { class: "sheen", text: `${picked} ${picked === 1 ? "job" : "jobs"}` }), " picked for you.");
-    $("lede").textContent = `${P.niche ? P.niche + ". " : ""}Each job links to its public source.`;
+    $("headline").replaceChildren(h("span", { class: "sheen", text: `${picked} ${picked === 1 ? "project" : "projects"}` }), " picked for you.");
+    $("lede").textContent = `${P.niche ? P.niche + ". " : ""}Each one links to its public source.`;
     const box = $("stats"); box.className = "sumline";
     box.replaceChildren(...[nowN ? [nowN, L.tile.toLowerCase()] : null, soon.length ? [soon.length, "close this week"] : null].filter(Boolean).map(([v, l]) => h("span", {}, h("b", { text: v }), l)));
     const picks = Object.values(S.picks);
@@ -444,7 +444,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     const grid = h("div", { class: "grid" }, shown.length ? shown.map(jobCard) : h("div", { class: "empty" }, h("b", { text: "Nothing open right now" }), "New work appears here when the sample is refreshed."));
     if (S.firstPaint) stagger([...grid.children]);
     const more = work.length > shown.length || all ? h("button", { class: "btn showall", type: "button", onclick: () => { S.filter = all ? "fit" : "all"; render(); }, text: all ? "Show fewer" : `Show all ${work.length} open jobs` }) : null;
-    view.append(h("section", { id: "work" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "More open work" }), h("p", { text: "Federal tenders and Toronto permits in your niche, soonest closing first." }))), grid, more));
+    view.append(h("section", { id: "work" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "More open work" }), h("p", { text: `${[shown.some((w) => w.kind !== "permit") ? "Federal tenders" : "", shown.some((w) => w.kind === "permit") ? "Toronto permits" : ""].filter(Boolean).join(" and ")} in your niche, soonest closing first.` }))), grid, more));
   }
 
   function ontCard(o) {
@@ -453,7 +453,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     return h("article", { class: "job" },
       h("div", { class: "jtop" }, h("span", { class: "kind", text: o.kind }), o.budget ? h("span", { class: "due", text: o.budget }) : null),
       h("h3", { text: o.title }),
-      h("div", { class: "jmeta", text: [o.owner, o.place].filter(Boolean).join(" · ") }),
+      h("div", { class: "jmeta", text: [o.owner && !o.title.startsWith(o.owner) ? o.owner : "", o.place].filter(Boolean).join(" · ") }),
       h("div", { class: "stage", text: o.stage }),
       h("p", { class: "nextstep", text: o.why }),
       h("div", { class: "jacts" }, src ? h("a", { class: "btn", href: src, target: "_blank", rel: "noopener" }, "Open source", icon("ext")) : null, pickButton(it)));
@@ -539,7 +539,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
   function render() {
     const view = $("view");
     if (!S.loaded) { if (S.failed) view.replaceChildren(h("div", { class: "empty" }, h("b", { text: S.failed }), "Close and reopen the page.")); return; }
-    const work = openWork(), awards = allAwards(), firms = competitors();
+    const work = P.role === "architect" ? [] : openWork(), awards = allAwards(), firms = competitors();
     renderHero(work, awards, firms);
     view.replaceChildren();
     view.classList.toggle("enter", S.firstPaint);
@@ -547,9 +547,9 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     renderLanes(view);
     renderOntario(view);
     if (!S.leads.length && !ON.length) view.append(h("div", { class: "empty" }, h("b", { text: "Your sample is on its way" }), "Open work, buyers and competitors appear here once your sample is pulled."));
-    else if (S.leads.length) { renderWork(view, work); renderBuyers(view, awards); renderFirms(view, firms); }
+    else if (S.leads.length) { if (work.length) renderWork(view, work); if (P.role !== "architect") { renderBuyers(view, awards); renderFirms(view, firms); } }
     view.append(h("footer", { class: "foot" },
-      h("div", { text: "A one-time free sample from public records: Ontario Builds (Open Government Licence - Ontario), the Infrastructure Ontario Market Update, CanadaBuys (Open Government Licence - Canada) and City of Toronto permits (Open Government Licence - Toronto)." }),
+      h("div", { text: "A one-time free sample from public records: " + [ON.length ? "Ontario Builds (Open Government Licence - Ontario), the Infrastructure Ontario Market Update" : "", S.leads.length && P.role !== "architect" ? "CanadaBuys (Open Government Licence - Canada) and City of Toronto permits (Open Government Licence - Toronto)" : ""].filter(Boolean).join(", ") + "." }),
       h("div", { text: `Leads are not a guarantee of work. Dates and requirements change, so check each notice before you ${P.role === "architect" ? "respond" : "bid"}.` }),
       P.shared ? h("div", { text: "Other firms in your niche and region may receive the same public leads." }) : null));
     if (S.firstPaint) { S.firstPaint = false; setTimeout(() => { view.classList.remove("enter"); document.querySelector(".hero").classList.remove("enter"); }, 1600); }
