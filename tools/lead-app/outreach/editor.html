@@ -140,7 +140,7 @@ function setPath(path, value) {
 const ROWS = {
   citations: ["label", "url", "checked"],
   addenda: ["doc", "date", "change", "trades", "url", "status"],
-  gates: ["gate", "state", "detail", "url"],
+  gates: ["gate", "state", "detail", "url", "source"],
   confirm: ["text", "url"],
   sourceChecks: ["source", "url", "checked", "note"]
 };
@@ -218,14 +218,15 @@ function gcCards() {
       h("div", { class: "grid2" },
         rows("addenda", "addenda", "1. Drawings and addenda", "document | issued | what changed | trades affected | https link | to confirm (optional)"),
         text("addendaNote", "Note on addenda", { wide: true, ph: "Say if none were issued, or what may still come" }),
-        rows("gates", "gates", "2. Gates", "gate | Required, Not required or Unconfirmed | detail | https link"),
+        rows("gates", "gates", "2. Gates", "gate | Required, Not required or Unconfirmed | detail | https link | document name (optional)"),
         rows("confirm", "confirm", "3. Confirm before deciding to bid", "item | https link (optional)"))),
     h("section", { class: "card" }, h("h2", { text: "Reference" }), h("p", { class: "hint", text: "Only when the package asks for it or it clearly helps." }),
       h("div", { class: "grid2" },
         h("div", { class: "f wide" }, check("reference.include", "Add a reference project or qualification paragraph")),
         text("reference.reason", "Why it is needed", { wide: true, ph: "Instructions to bidders, item 4.2, ask for two similar projects" }),
         withStatus("reference.text", "reference.status", "Reference", { wide: true, area: true }),
-        text("reference.url", "Reference source", { type: "url", ph: "https://", wide: true })))
+        text("reference.url", "Reference source", { type: "url", ph: "https://" }),
+        text("reference.checked", "Reference checked on", { type: "date" })))
   ];
 }
 function internalCard() {

@@ -72,7 +72,8 @@
       "gate": "Bid security",
       "state": "Required",
       "detail": "10% bid bond and an agreement to provide 50% performance and 50% labour and material bonds.",
-      "url": "https://example.com/bids/rdsb-2027-014/instructions"
+      "url": "https://example.com/bids/rdsb-2027-014/instructions",
+      "source": "Instructions to bidders"
     },
     {
       "gate": "Subcontractor list with the bid",
@@ -109,7 +110,8 @@
     "text": "Riverside Elementary Addition (fictional), Kanata, 2025: six-classroom addition built over two summers while the school stayed open. The firm adds the reference contact.",
     "status": "unverified",
     "url": "https://example.com/harbourline-builders/projects/riverside",
-    "label": "Firm project page: Riverside"
+    "label": "Firm project page: Riverside",
+    "checked": "2026-12-04"
   },
   "internal": {
     "fitNotes": "They told us they want more school work and have done two additions. Bonding capacity unknown, ask before pushing this one.",
