@@ -149,7 +149,7 @@ ${sec(3, "Confirm before you decide to bid", `${nConfirm} ${nConfirm === 1 ? "qu
 }
 
 export const EXPORT_CSS = `
-:root{color-scheme:dark;--bg:#0a1628;--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.035);--gl:rgba(255,255,255,.14);--ink:#f1f7ff;--ink2:#d3e3f2;--muted:#9fb6cc;--line:rgba(255,255,255,.12);--blue:#9fd0ff;--blue-hi:#4da6ff;--blue-soft:rgba(77,166,255,.16);--blue-edge:rgba(159,208,255,.35);--gold-ink:#152942;--gold-soft:rgba(255,180,94,.14);--gold-line:rgba(255,196,90,.42);--gold-text:#ffc95c;--ok:#7ff0a8;--ok-soft:rgba(40,200,110,.14);--hot:#ff9a8a;--hot-soft:rgba(255,120,100,.16);--sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--head:"Outfit","Inter",ui-sans-serif,system-ui,sans-serif;--r:18px;--shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px -30px rgba(0,0,0,.7)}
+:root{color-scheme:dark;--bg:#0a1628;--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.035);--gl:rgba(255,255,255,.14);--ink:#f1f7ff;--ink2:#d3e3f2;--muted:#9fb6cc;--line:rgba(255,255,255,.12);--blue:#9fd0ff;--blue-hi:#4da6ff;--blue-soft:rgba(77,166,255,.16);--blue-edge:rgba(159,208,255,.35);--gold-ink:#152942;--gold-soft:rgba(255,180,94,.14);--gold-line:rgba(255,196,90,.42);--gold-text:#ffc95c;--note-text:#cdbfff;--note-soft:rgba(170,150,255,.13);--note-line:rgba(170,150,255,.38);--ok:#7ff0a8;--ok-soft:rgba(40,200,110,.14);--hot:#ff9a8a;--hot-soft:rgba(255,120,100,.16);--sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--head:"Outfit","Inter",ui-sans-serif,system-ui,sans-serif;--r:18px;--shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px -30px rgba(0,0,0,.7)}
 body{margin:0;background:radial-gradient(1100px 640px at 50% -10%,rgba(56,140,255,.16),transparent 64%) no-repeat,var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
 .bar{border-bottom:1px solid var(--line);background:rgba(12,24,44,.6)}
 .bar-in,.sheet{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
@@ -164,7 +164,7 @@ h1{font-size:clamp(32px,5vw,52px)}
 .kicker{font-size:13px;font-weight:700;color:var(--blue);margin:0 0 8px}
 .lede{color:var(--ink2);max-width:62ch;margin:12px 0 0;font-size:16.5px}
 .top{margin-bottom:8px}
-.sample{display:inline-block;font-size:12px;font-weight:700;color:var(--gold-text);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:4px 12px;margin-bottom:16px}
+.sample{display:inline-block;font-size:12px;font-weight:700;color:var(--note-text);background:var(--note-soft);border:1px solid var(--note-line);border-radius:999px;padding:4px 12px;margin-bottom:16px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:22px 0 16px}
 .tile{background:var(--glass);border:1px solid var(--gl);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);min-width:0}
 .tile b{display:block;font:700 30px/1.05 var(--head);color:#fff;font-variant-numeric:tabular-nums}
@@ -174,12 +174,12 @@ h1{font-size:clamp(32px,5vw,52px)}
 .nav a:first-child{background:var(--blue-soft);border-color:var(--blue-edge);color:var(--blue)}
 .leads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
 .lead{display:flex;flex-direction:column;gap:10px;background:var(--glass);border:1px solid var(--gl);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);min-width:0}
-.lead.best{border-color:var(--gold-line)}
+.lead.best{border-color:var(--note-line)}
 .lhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lnum{width:30px;height:30px;border-radius:10px;background:var(--blue-soft);border:1px solid var(--blue-edge);color:var(--blue);display:grid;place-items:center;font:700 14px/1 var(--head);flex:none}
 .pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid var(--blue-edge);background:var(--blue-soft);color:var(--blue);white-space:nowrap}
 .pill.money{border-color:rgba(127,240,168,.3);background:var(--ok-soft);color:var(--ok)}
-.pill.first{border-color:var(--gold-line);background:var(--gold-soft);color:var(--gold-text)}
+.pill.first{border-color:var(--note-line);background:var(--note-soft);color:var(--note-text)}
 .lead h3{font-size:20px;line-height:1.2}
 .pmeta{color:var(--muted);font-size:13.5px;margin:0}
 .lead dl{display:grid;gap:8px;margin:0}
@@ -195,7 +195,7 @@ dl{margin:0}dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;colo
 .subj{font-weight:700;color:#fff;margin-bottom:8px}.mbody{white-space:pre-wrap;overflow-wrap:anywhere}
 a{color:var(--blue)}
 .miss{color:var(--muted);font-style:italic}
-.tbc{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-text);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.tbc{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--note-text);background:var(--note-soft);border:1px solid var(--note-line);border-radius:999px;padding:1px 7px;white-space:nowrap}
 .part{margin-top:30px;background:var(--glass2);border:1px solid var(--gl);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
 .ptitle{font-size:clamp(24px,3.2vw,32px);margin-bottom:4px}
 .focus,.fit{background:var(--blue-soft);border:1px solid var(--blue-edge);border-radius:12px;padding:10px 14px;margin:14px 0 0;color:var(--ink2)}
@@ -221,11 +221,11 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left
 @media (max-width:640px){.tablewrap thead{display:none}.tablewrap table,.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block;width:100%}.tablewrap tr{border-bottom:1px solid var(--line);padding:8px 0}.tablewrap td{border:0;padding:2px 0}.tablewrap td[data-h]::before{content:attr(data-h) ": ";font-weight:700;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}}
 .gates{list-style:none;margin:0;padding:0;display:grid;gap:10px}.gates li{background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .gates b{margin-right:8px;color:#fff}.g{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:999px;padding:2px 8px}
-.g.req{background:var(--hot-soft);color:var(--hot)}.g.no{background:var(--ok-soft);color:var(--ok)}.g.unk{background:var(--gold-soft);color:var(--gold-text)}
+.g.req{background:var(--hot-soft);color:var(--hot)}.g.no{background:var(--ok-soft);color:var(--ok)}.g.unk{background:var(--note-soft);color:var(--note-text)}
 .gates div{margin-top:4px;color:var(--ink2);font-size:14px}
 .confirm{padding-left:20px;margin:0;color:var(--ink2)}.confirm li{margin-top:6px}
 .limits{margin-top:18px;font-size:12.5px;color:var(--muted)}
-.next{margin-top:30px;background:var(--glass);border:1px solid var(--gold-line);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow)}.next h2{font-size:22px}
+.next{margin-top:30px;background:var(--glass);border:1px solid var(--note-line);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow)}.next h2{font-size:22px}
 .next ol{list-style:none;counter-reset:s;margin:14px 0 0;padding:0;display:grid;gap:12px}
 .next li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;color:var(--ink2)}
 .next li::before{content:counter(s);width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font:700 14px/1 var(--head);background:var(--blue-soft);border:1px solid var(--blue-edge);color:var(--blue)}
@@ -245,7 +245,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left
 .acts .btn{flex:1 1 auto}
 .hook{margin:0;color:#fff;font-weight:600;font-size:15.5px}
 .pill.soft{border-color:var(--gl);background:var(--glass2);color:var(--ink2)}
-.pill.warn{border-color:var(--gold-line);background:transparent;color:var(--gold-text)}
+.pill.warn{border-color:var(--note-line);background:transparent;color:var(--note-text)}
 .lead[data-pick="y"]{border-color:rgba(127,240,168,.45)}
 .lead[data-pick="n"]{opacity:.55}
 .lead[data-pick="n"] .hook,.lead[data-pick="n"] .more,.lead[data-pick="n"] .mailpanel,.lead[data-pick="n"] [data-act="pursue"],.lead[data-pick="n"] [data-act="mail"],.lead[data-pick="n"] .pill:not(.first){display:none}
@@ -255,7 +255,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left
 .mlabel{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .mailpanel .subj{margin:0}
 [data-ph]{background:var(--blue-soft);border-radius:4px;padding:0 3px;color:#fff}
-[data-ph].empty{background:var(--gold-soft);color:var(--gold-text)}
+[data-ph].empty{background:var(--note-soft);color:var(--note-text)}
 .me{background:var(--glass);border:1px solid var(--gl);border-radius:16px;padding:14px 16px;margin:0 0 12px}
 .me:not(.inmail){display:none}
 .me.inmail{margin:0;padding:12px;background:var(--glass2)}
@@ -268,11 +268,11 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left
 .tabs{display:flex;gap:6px;margin:4px 0 18px;padding:5px;background:var(--glass2);border:1px solid var(--gl);border-radius:14px;width:max-content;max-width:100%;overflow-x:auto;scroll-margin-top:12px}
 .tabs button{font:700 14px/1 var(--sans);color:var(--ink2);background:transparent;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected="true"]{background:var(--blue-soft);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue-edge)}
-.count{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:999px;background:var(--gold-soft);color:var(--gold-text);font-size:11px;margin-left:4px;padding:0 5px}
+.count{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:999px;background:var(--note-soft);color:var(--note-text);font-size:11px;margin-left:4px;padding:0 5px}
 .count:empty{display:none}
 .tile.go{text-align:left;cursor:pointer;font:inherit;color:inherit;border-color:var(--blue-edge)}
 .tile.go span{color:var(--blue)}
-.aftercopy{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--glass);border:1px solid var(--gold-line);border-radius:18px;padding:16px 18px}
+.aftercopy{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--glass);border:1px solid var(--note-line);border-radius:18px;padding:16px 18px}
 .aftercopy b{display:block;color:#fff;font-family:var(--head);font-size:18px}.aftercopy span{color:var(--ink2);font-size:14px}
 .ctabar{display:none}
 .progress{height:8px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);overflow:hidden;margin:14px 0 6px}
@@ -296,20 +296,78 @@ details.check>summary::-webkit-details-marker{display:none}
 details.sources summary{cursor:pointer;list-style:none}details.sources summary h3{display:inline}
 details.sources[open] summary{margin-bottom:6px}
 @media (max-width:760px){.tiles{gap:8px;margin:16px 0 12px}.tile{padding:10px 12px}.tile b{font-size:22px}.tiles>.tile:first-child,.tiles>div.tile:nth-child(4){display:none}.lede{font-size:15px}.sample{font-size:11px}.lm{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}.ctabar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(10,22,40,.94);border-top:1px solid var(--line)}.ctabar span{color:var(--ink2);font-size:13px;font-weight:600}.bar-in .btn.gold{display:none}.tabs{width:100%}.tabs button{flex:1 1 auto;padding:10px 8px}}
+.hero2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:24px;align-items:center;margin-bottom:18px}
+.upd{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12.5px;font-weight:600;color:var(--ok);background:var(--ok-soft);border:1px solid rgba(127,240,168,.28);border-radius:999px;padding:4px 11px}
+.upd i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18)}
+.map{margin:0;background:var(--glass);border:1px solid var(--gl);border-radius:18px;padding:10px 12px 8px;box-shadow:var(--shadow)}
+.map svg{display:block;width:100%;height:auto;background-image:radial-gradient(rgba(159,208,255,.12) 1px,transparent 1.2px);background-size:14px 14px;border-radius:10px}
+.map .ref{fill:rgba(159,208,255,.45)}.map .reft{fill:var(--muted);font:600 9.5px var(--sans)}
+.map .pin circle{fill:var(--blue-hi);stroke:#0a1628;stroke-width:2}.map .pin .halo{fill:rgba(77,166,255,.22);stroke:none}
+.map .pin text{fill:#fff;font:800 9.5px var(--sans);text-anchor:middle}
+.map figcaption{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:4px;text-align:center}
+.rail{display:flex;align-items:stretch;gap:6px;margin:4px 0 18px}
+.stage{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:var(--glass);border:1px solid var(--gl);border-radius:16px;padding:12px 6px;box-shadow:var(--shadow);color:var(--muted)}
+.stage .ico{width:22px;height:22px}
+.stage b{font:700 28px/1 var(--head);color:#fff;font-variant-numeric:tabular-nums}
+.stage span{font-size:12px;font-weight:700}
+.stage.has{border-color:var(--blue-edge);color:var(--blue)}
+.stage.s3.has{border-color:rgba(127,240,168,.45);color:var(--ok)}
+.arrow{align-self:center;width:10px;height:10px;border-top:2px solid var(--gl);border-right:2px solid var(--gl);transform:rotate(45deg);flex:none}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.lc{background:var(--glass);border:1px solid var(--gl);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;min-width:0;transition:opacity .2s}
+.lc.best{border-color:var(--blue-edge)}
+.lc[data-stage="3"]{border-color:rgba(127,240,168,.5)}
+.lc[data-stage="skip"]{opacity:.5}
+.lc[data-stage="skip"] .hook,.lc[data-stage="skip"] .tl,.lc[data-stage="skip"] .steps,.lc[data-stage="skip"] .more,.lc[data-stage="skip"] .mailpanel{display:none}
+.art{position:relative;height:118px;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,rgba(77,166,255,.35),transparent 60%),linear-gradient(135deg,#123a6b,#0d2342)}
+.k-health .art{background:radial-gradient(circle at 30% 20%,rgba(64,220,190,.32),transparent 60%),linear-gradient(135deg,#0f4a52,#0b2a36)}
+.k-building .art{background:radial-gradient(circle at 30% 20%,rgba(150,130,255,.32),transparent 60%),linear-gradient(135deg,#2a2a6b,#141a3e)}
+.ico{width:18px;height:18px;flex:none}
+.ico.big{width:56px;height:56px;color:#fff;opacity:.92;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
+.num{position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font:700 14px/1 var(--head);background:rgba(5,12,24,.45);border:1px solid rgba(255,255,255,.2);color:#fff}
+.new{position:absolute;left:46px;top:14px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#0a1628;background:var(--ok);border-radius:999px;padding:3px 9px}
+.bestt{position:absolute;right:12px;top:14px;font-size:11px;font-weight:700;color:#fff;background:rgba(5,12,24,.45);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 9px}
+.amt{position:absolute;right:14px;bottom:10px;font:700 26px/1 var(--head);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.amt.none{font:600 12.5px/1.2 var(--sans);opacity:.85}
+.stg{position:absolute;left:12px;bottom:10px;font-size:11.5px;font-weight:700;color:#fff;background:rgba(5,12,24,.5);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:3px 10px}
+.lc[data-stage="3"] .stg{background:var(--ok);color:#0a1628;border-color:transparent}
+.me .opt summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--blue);margin-top:8px}
+.lb{padding:16px;display:flex;flex-direction:column;gap:10px}
+.lb h3{font-size:19px;line-height:1.2}
+.lb .hook{margin:0;color:#fff;font-weight:600;font-size:15px}
+.tl{margin:2px 0 4px}
+.tlbar{position:relative;height:8px;border-radius:999px;background:rgba(255,255,255,.08)}
+.tlbar .win{position:absolute;left:0;top:0;bottom:0;width:22%;border-radius:999px;background:linear-gradient(90deg,var(--ok),rgba(127,240,168,.25))}
+.tlbar .dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--blue-hi);border:2px solid #0a1628;box-shadow:0 0 0 3px rgba(77,166,255,.25)}
+.tlx{position:relative;height:18px;margin-top:5px;font-size:11.5px;font-weight:700}
+.tlx .act{position:absolute;left:0;color:var(--ok)}
+.tlx .act b{color:var(--blue)}
+.tlx .ms{position:absolute;transform:translateX(-50%);color:var(--blue);white-space:nowrap}
+.tlx .ms.end{transform:translateX(-100%)}
+.steps{list-style:none;margin:2px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.steps li{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;color:var(--muted);min-width:0}
+.steps li i{height:5px;border-radius:999px;background:rgba(255,255,255,.1)}
+.steps li.on i{background:var(--blue-hi)}
+.steps li.cur span{color:#fff}
+.lc[data-stage="3"] .steps li.on i{background:var(--ok)}
+.btn.big{flex:2 1 auto;padding:12px 16px;font-size:14.5px}
+.btn .ico{width:17px;height:17px}
+.won{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ok);flex:2 1 auto}
+.back{align-self:flex-start;background:none;border:0;padding:0;color:var(--muted);font:600 12.5px var(--sans);cursor:pointer;text-decoration:underline}
+.mini{background:transparent;border:1px solid var(--gl);color:var(--ink2);border-radius:8px;font:600 11.5px var(--sans);padding:3px 8px;cursor:pointer;margin-left:6px;vertical-align:middle}
+.mailpanel{position:relative}
+.mailpanel .close{position:absolute;right:10px;top:10px;margin:0}
+.mail{display:flex;flex-direction:column;gap:8px}
+@media (max-width:760px){.hero2{grid-template-columns:1fr;gap:12px}.map{display:none}.rail{gap:4px}.stage{padding:9px 2px;border-radius:12px}.stage b{font-size:22px}.stage span{font-size:10.5px}.stage .ico{width:18px;height:18px}.arrow{display:none}.art{height:76px}.ico.big{width:38px;height:38px}.lb{padding:14px;gap:9px}.lb h3{font-size:17px}.lm.mailopen .ctabar{display:none}.hero2 h1{font-size:30px}.hero2 .lede{font-size:14px;margin-top:6px}.upd{margin-bottom:8px}.rail{margin:0 0 12px}.stage .ico{display:none}.tabs{margin-bottom:12px}}
 @media print{body{background:#0a1628;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mailbox{display:block}}
 `;
 
 const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSI5IiBmaWxsPSIjZWFmNGZkIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjAgMjApIHNjYWxlKDEuNjUpIHRyYW5zbGF0ZSgtMTYgLTE3KSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjNWViMmYyIiBkPSJNOCAxOGgydjFoLTJ6Ii8+PHBhdGggZmlsbD0iIzAwNzhkNCIgZD0iTTYgMTloM3YyaC0zeiIvPjxwYXRoIGZpbGw9IiM1ZWIyZjIiIGQ9Ik02IDE5aDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjMDA3OGQ0IiBkPSJNMjIgMThoMnYxaC0yek0yMyAxOWgzdjJoLTN6Ii8+PHBhdGggZmlsbD0iIzAwNWE5ZSIgZD0iTTIzIDIwaDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjMDA3OGQ0IiBkPSJNNiAxMmgyMHYzaC0yMHpNMTAgMTVoMTJ2OWgtMTJ6TTYgMjRoMjB2MmgtMjB6Ii8+PHBhdGggZmlsbD0iIzVlYjJmMiIgZD0iTTYgMTJoMjB2MWgtMjB6TTEwIDE1aDF2OWgtMXpNNiAyNGgyMHYxaC0yMHoiLz48cGF0aCBmaWxsPSIjMDA1YTllIiBkPSJNMjEgMTVoMXY5aC0xek0yNSAxMmgxdjNoLTF6TTYgMjVoMjB2MWgtMjB6TTExIDI2aDN2MWgtM3pNMTAgMjdoM3YxaC0zek0xOCAyNmgzdjFoLTN6TTE5IDI3aDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMTMgNmg2djFoLTZ6TTEyIDdoOHYxaC04ek0xMSA4aDEwdjFoLTEwek0xMSA5aDEwdjFoLTEwek0xMSAxMGgxMHYxaC0xMHoiLz48cGF0aCBmaWxsPSIjYThjNGRlIiBkPSJNMTggNmgxdjFoLTF6TTE5IDdoMXYxaC0xek0yMCA4aDF2M2gtMXoiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNOSAxMWgxNHYxaC0xNHoiLz48cGF0aCBmaWxsPSIjYThjNGRlIiBkPSJNOSAxMmgxNHYxaC0xNHoiLz48cGF0aCBmaWxsPSIjMTAyYTQzIiBkPSJNMTMgMTdoMnYyaC0yek0xNyAxN2gydjJoLTJ6TTEzIDIwaDF2MWgtMXpNMTggMjBoMXYxaC0xek0xNCAyMWg0djFoLTR6Ii8+PC9nPjwvc3ZnPg==";
 export const FONT_LINK = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700&display=swap">';
 export const CTA_URL = "https://cal.com/colateral/free-discovery-audit";
-export const PROSPECT_JS = "(() => {\n  const root = document.querySelector(\".lm\");\n  if (!root) return;\n  const all = (q) => Array.from(root.querySelectorAll(q));\n  const key = \"lead-magnet:\" + (root.dataset.key || \"\");\n  let st = {};\n  try { st = JSON.parse(localStorage.getItem(key) || \"{}\") || {}; } catch (e) { st = {}; }\n  [\"me\", \"pick\", \"done\", \"gate\"].forEach((k) => { if (!st[k] || typeof st[k] !== \"object\") st[k] = {}; });\n  const save = () => { try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {} };\n  const show = (id) => {\n    all(\"[role=tab]\").forEach((t) => t.setAttribute(\"aria-selected\", String(t.dataset.tab === id)));\n    all(\"[role=tabpanel]\").forEach((p) => { p.hidden = p.id !== \"tab-\" + id; });\n  };\n  all(\"[data-tab]\").forEach((b) => b.addEventListener(\"click\", () => show(b.dataset.tab)));\n  all(\"[data-go]\").forEach((b) => b.addEventListener(\"click\", () => { show(b.dataset.go); const t = root.querySelector(\".tabs\"); if (t) t.scrollIntoView({ behavior: \"smooth\", block: \"start\" }); }));\n  const fill = () => all(\"[data-ph]\").forEach((s) => { const v = String(st.me[s.dataset.ph] || \"\").trim(); s.textContent = v || s.dataset.def; s.classList.toggle(\"empty\", !v); });\n  all(\"input[data-me]\").forEach((i) => { i.value = st.me[i.dataset.me] || \"\"; i.addEventListener(\"input\", () => { st.me[i.dataset.me] = i.value; save(); fill(); }); });\n  const prog = () => {\n    const items = all(\".todo li\").filter((li) => !li.hidden);\n    const done = items.filter((li) => li.querySelector(\"input\").checked).length;\n    const o = root.querySelector(\"[data-prog]\");\n    if (o) o.textContent = done + \" of \" + items.length + \" done\";\n    const bar = root.querySelector(\".progress i\");\n    if (bar) bar.style.width = (items.length ? (done / items.length) * 100 : 0) + \"%\";\n    const left = root.querySelector(\"[data-left]\");\n    if (left) left.textContent = items.length - done > 0 ? String(items.length - done) : \"\";\n  };\n  const picks = () => {\n    all(\".lead\").forEach((c) => {\n      const v = st.pick[c.dataset.i] || \"\";\n      c.dataset.pick = v;\n      c.querySelector(\"[data-act=pursue]\").setAttribute(\"aria-pressed\", String(v === \"y\"));\n      c.querySelector(\"[data-act=skip]\").setAttribute(\"aria-pressed\", String(v === \"n\"));\n      c.querySelector(\"[data-act=pursue]\").textContent = v === \"y\" ? \"Pursuing\" : \"Pursue\";\n      c.querySelector(\"[data-act=skip]\").textContent = v === \"n\" ? \"Skipped, undo\" : \"Skip\";\n    });\n    const n = Object.keys(st.pick).filter((k) => st.pick[k] === \"y\").length;\n    const out = root.querySelector(\"[data-picked]\");\n    if (out) out.textContent = String(n);\n    all(\".todo li[data-for]\").forEach((li) => { li.hidden = n > 0 ? st.pick[li.dataset.for] !== \"y\" : st.pick[li.dataset.for] === \"n\"; });\n    const hint = root.querySelector(\"[data-hint]\");\n    if (hint) hint.hidden = n > 0;\n    prog();\n  };\n  all(\".lead\").forEach((c) => {\n    const i = c.dataset.i;\n    c.querySelector(\"[data-act=pursue]\").addEventListener(\"click\", () => { st.pick[i] = st.pick[i] === \"y\" ? \"\" : \"y\"; save(); picks(); });\n    c.querySelector(\"[data-act=skip]\").addEventListener(\"click\", () => { st.pick[i] = st.pick[i] === \"n\" ? \"\" : \"n\"; save(); picks(); });\n    const mb = c.querySelector(\"[data-act=mail]\");\n    const panel = c.querySelector(\".mailpanel\");\n    mb.addEventListener(\"click\", () => { const me = root.querySelector(\"[data-me-box]\"); if (me && panel.hidden) { panel.insertBefore(me, panel.firstChild); me.classList.add(\"inmail\"); } panel.hidden = !panel.hidden; mb.setAttribute(\"aria-expanded\", String(!panel.hidden)); mb.textContent = panel.hidden ? \"Get the email\" : \"Hide the email\"; });\n  });\n  all(\"[data-copy]\").forEach((b) => b.addEventListener(\"click\", () => {\n    const node = b.closest(\".mailpanel\").querySelector(b.dataset.copy === \"subj\" ? \".subjtext\" : \".mbody\");\n    const text = node.textContent;\n    const label = b.textContent;\n    const done = (ok) => {\n      if (!ok) { const r = document.createRange(); r.selectNodeContents(node); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); }\n      b.textContent = ok ? \"Copied\" : \"Selected, press Ctrl+C\";\n      setTimeout(() => { b.textContent = label; }, 2200);\n      if (ok) {\n        const a = root.querySelector(\".aftercopy\"); if (a) a.hidden = false;\n        const card = b.closest(\".lead\");\n        if (b.dataset.copy === \"body\" && card) { st.done[\"e\" + card.dataset.i] = true; save(); const box = root.querySelector(\".todo input[data-k=e\" + card.dataset.i + \"]\"); if (box) box.checked = true; prog(); }\n      }\n    };\n    try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (e) { done(false); }\n  }));\n  all(\".todo input\").forEach((i) => { i.checked = !!st.done[i.dataset.k]; i.addEventListener(\"change\", () => { st.done[i.dataset.k] = i.checked; save(); prog(); }); });\n  const gates = () => { const g = all(\"input[data-gate]\"); const n = g.filter((i) => i.checked).length; all(\"[data-gates]\").forEach((o) => { o.textContent = n + \" of \" + g.length; }); };\n  all(\"input[data-gate]\").forEach((i) => { i.checked = !!st.gate[i.dataset.gate]; i.addEventListener(\"change\", () => { st.gate[i.dataset.gate] = i.checked; save(); gates(); }); });\n  const cd = root.querySelector(\"[data-close]\");\n  if (cd) { const d = Math.ceil((new Date(cd.dataset.close + \"T12:00:00\") - new Date()) / 864e5); cd.textContent = d > 1 ? d + \" days to close\" : d === 1 ? \"Closes tomorrow\" : \"Closed\"; }\n  show(\"projects\"); fill(); gates(); picks();\n})();";
+export const PROSPECT_JS = "(() => {\n  const root = document.querySelector(\".lm\");\n  if (!root) return;\n  const all = (q, r) => Array.from((r || root).querySelectorAll(q));\n  const key = \"lead-magnet:\" + (root.dataset.key || \"\");\n  let st = {};\n  try { st = JSON.parse(localStorage.getItem(key) || \"{}\") || {}; } catch (e) { st = {}; }\n  [\"me\", \"stage\", \"skip\", \"gate\"].forEach((k) => { if (!st[k] || typeof st[k] !== \"object\") st[k] = {}; });\n  const save = () => { try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {} };\n  const show = (id) => {\n    all(\"[role=tab]\").forEach((t) => t.setAttribute(\"aria-selected\", String(t.dataset.tab === id)));\n    all(\"[role=tabpanel]\").forEach((p) => { p.hidden = p.id !== \"tab-\" + id; });\n  };\n  all(\"[data-tab]\").forEach((b) => b.addEventListener(\"click\", () => show(b.dataset.tab)));\n  all(\"[data-go]\").forEach((b) => b.addEventListener(\"click\", () => { show(b.dataset.go); const t = root.querySelector(\".tabs\"); if (t) t.scrollIntoView({ behavior: \"smooth\", block: \"start\" }); }));\n  const fill = () => all(\"[data-ph]\").forEach((s) => { const v = String(st.me[s.dataset.ph] || \"\").trim(); s.textContent = v || s.dataset.def; s.classList.toggle(\"empty\", !v); });\n  all(\"input[data-me]\").forEach((i) => { i.value = st.me[i.dataset.me] || \"\"; i.addEventListener(\"input\", () => { st.me[i.dataset.me] = i.value; save(); fill(); }); });\n  const render = () => {\n    const counts = [0, 0, 0, 0];\n    all(\".lc\").forEach((c) => {\n      const i = c.dataset.i;\n      const skip = !!st.skip[i];\n      const s = Math.max(0, Math.min(3, Number(st.stage[i]) || 0));\n      const tag = skip ? \"skip\" : String(s);\n      c.dataset.stage = tag;\n      if (!skip) counts[s] += 1;\n      all(\"[data-s]\", c).forEach((a) => { a.hidden = a.dataset.s !== tag; });\n      const stg = c.querySelector(\"[data-stg]\");\n      if (stg) stg.textContent = skip ? \"Skipped\" : [\"To pick\", \"To email\", \"Follow up\", \"In talks\"][s];\n      const back = c.querySelector(\"[data-do=back]\");\n      if (back) back.hidden = skip || s === 0;\n    });\n    all(\"[data-count]\").forEach((b) => { b.textContent = String(counts[Number(b.dataset.count)]); });\n    all(\".stage\").forEach((el, k) => el.classList.toggle(\"has\", counts[k] > 0));\n    const after = root.querySelector(\".aftercopy\");\n    if (after) after.hidden = counts[2] + counts[3] === 0;\n  };\n  const flash = (b, t) => { const o = b.innerHTML; b.textContent = t; setTimeout(() => { b.innerHTML = o; }, 2200); };\n  const copyNode = (node, b, ok) => {\n    const text = node.textContent;\n    const done = (good) => {\n      if (!good) { const r = document.createRange(); r.selectNodeContents(node); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); }\n      flash(b, good ? \"Copied\" : \"Selected, press Ctrl+C\");\n      if (good && ok) ok();\n    };\n    try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (e) { done(false); }\n  };\n  const openMail = (c, which) => {\n    const p = c.querySelector(\".mailpanel\");\n    const me = root.querySelector(\"[data-me-box]\");\n    if (me) { p.insertBefore(me, p.children[1] || null); me.classList.add(\"inmail\"); }\n    p.hidden = false;\n    all(\".mail\", p).forEach((m) => { m.hidden = m.dataset.m !== which; });\n  };\n  all(\".lc\").forEach((c) => {\n    const i = c.dataset.i;\n    const set = (s) => { st.stage[i] = s; save(); render(); };\n    c.addEventListener(\"click\", (e) => {\n      const b = e.target.closest(\"[data-do]\");\n      if (!b || !c.contains(b)) return;\n      const d = b.dataset.do;\n      const s = Number(st.stage[i]) || 0;\n      const panel = c.querySelector(\".mailpanel\");\n      if (d === \"pursue\") set(1);\n      else if (d === \"skip\") { st.skip[i] = true; save(); render(); }\n      else if (d === \"unskip\") { st.skip[i] = false; save(); render(); }\n      else if (d === \"back\") set(Math.max(0, s - 1));\n      else if (d === \"view\") { if (!panel.hidden) panel.hidden = true; else openMail(c, \"first\"); }\n      else if (d === \"copy\") { openMail(c, \"first\"); copyNode(c.querySelector(\".mail[data-m=first] .mbody\"), b); }\n      else if (d === \"sent\") set(2);\n      else if (d === \"copyfu\") { openMail(c, \"follow\"); copyNode(c.querySelector(\".mail[data-m=follow] .mbody\"), b); }\n      else if (d === \"replied\") set(3);\n      else if (d === \"copysubj\") copyNode(b.closest(\".mail\").querySelector(\".subjtext\"), b);\n      else if (d === \"close\") panel.hidden = true;\n      root.classList.toggle(\"mailopen\", all(\".mailpanel\").some((x) => !x.hidden));\n    });\n  });\n  const gates = () => { const g = all(\"input[data-gate]\"); const n = g.filter((x) => x.checked).length; all(\"[data-gates]\").forEach((o) => { o.textContent = n + \" of \" + g.length; }); };\n  all(\"input[data-gate]\").forEach((x) => { x.checked = !!st.gate[x.dataset.gate]; x.addEventListener(\"change\", () => { st.gate[x.dataset.gate] = x.checked; save(); gates(); }); });\n  const cd = root.querySelector(\"[data-close]\");\n  if (cd) { const d = Math.ceil((new Date(cd.dataset.close + \"T12:00:00\") - new Date()) / 864e5); cd.textContent = d > 1 ? d + \" days to close\" : d === 1 ? \"Closes tomorrow\" : \"Closed\"; }\n  show(\"board\"); fill(); gates(); render();\n})();";
 export const LEAD_LIMIT = 3;
 const leadsOf = (doc) => list(doc?.leads).slice(0, LEAD_LIMIT);
-const NEXT_STEPS = {
-  architect: ["Send the first email for project 1 this week. It takes five minutes to adapt.", "When they reply or ask for qualifications, send the Selected Work sheet above.", "Come back to projects 2 and 3 when their next milestone is near, and check their sources again first."],
-  gc: ["Send the first email for project 1 this week to get on the owner's list. If its tender is already posted, bid on the posting instead.", "For the open tender, confirm you are on the prequalified list and book the site visit before deciding to bid.", "Come back to projects 2 and 3 when their next milestone is near, and check their sources again first."]
-};
-
 export function draftEmail(doc, lead) {
   const arch = doc?.mode === "architect";
   const firm = str(doc?.inputs?.firmName).replace(/\s*\(fictional\)\s*$/i, "") || "[Your firm]";
@@ -368,26 +426,71 @@ export function validateLeads(doc) {
   return problems;
 }
 
-function routeLabel(route) {
-  return { "io-pre": "Infrastructure Ontario, pre-RFQ", "io-active": "Infrastructure Ontario, in market", "io-plan": "Infrastructure Ontario plan" }[route] || "Public owner, planning";
-}
-
 const MON = { january: "Jan", february: "Feb", march: "Mar", april: "Apr", may: "May", june: "Jun", july: "Jul", august: "Aug", september: "Sep", october: "Oct", november: "Nov", december: "Dec" };
 function timingLabel(l) {
   if (str(l.timing)) return str(l.timing);
   const m = str(l.whyNow).match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\s+(opening|finish|completion)/i);
-  return m ? `${/opening/i.test(m[3]) ? "Opens" : "Finish"} ${MON[m[1].toLowerCase()]} ${m[2]}` : "";
+  return m ? `${/opening/i.test(m[3]) ? "Building opens" : "Built by"} ${MON[m[1].toLowerCase()]} ${m[2]}` : "";
 }
 
-function moneyM(v) {
-  const m = str(v).match(/\$\s?([\d.,]+)\s*([kmb])?/i);
-  if (!m) return 0;
-  const n = parseFloat(m[1].replace(/,/g, ""));
-  return n * ({ k: 0.001, m: 1, b: 1000 }[(m[2] || "m").toLowerCase()]);
+const ICONS = {
+  school: '<path d="M3 10l9-5 9 5-9 5-9-5z"/><path d="M7 12.2V16c0 1.4 2.3 3 5 3s5-1.6 5-3v-3.8"/>',
+  health: '<path d="M4 20V9h16v11M2.5 20h19M9 9V5h6v4"/><path d="M12 11.5v5M9.5 14h5"/>',
+  building: '<path d="M4 20V7l8-3 8 3v13"/><path d="M9 20v-5h6v5M8 9h2M14 9h2M8 12.5h2M14 12.5h2"/>',
+  pick: '<circle cx="12" cy="12" r="8"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',
+  email: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M4 7.5l8 5.5 8-5.5"/>',
+  follow: '<path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M5 4.5V8h3.5"/>',
+  talks: '<path d="M4.5 6h15v9.5H9.5L5.5 19v-3.5h-1z"/>'
+};
+const icon = (k, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+const kindOf = (l) => (/school|école|ecole|secondary|elementary|college/i.test(`${str(l.kind)} ${str(l.title)}`) ? "school" : /hospital|health|clinic|care|dialysis|renal|medical/i.test(`${str(l.kind)} ${str(l.title)} ${str(l.owner)}`) ? "health" : "building");
+const CITY = { toronto: [43.65, -79.38], ottawa: [45.42, -75.7], london: [42.98, -81.25], kingston: [44.23, -76.48], hamilton: [43.26, -79.87], barrie: [44.39, -79.69], brampton: [43.73, -79.76], mississauga: [43.59, -79.64], orangeville: [43.92, -80.1], "carleton place": [45.14, -76.14], brockville: [44.59, -75.68], cornwall: [45.02, -74.73], oakville: [43.47, -79.69], milton: [43.52, -79.88], kemptville: [45.02, -75.65], collingwood: [44.5, -80.22], windsor: [42.31, -83.04], sudbury: [46.49, -80.99], peterborough: [44.3, -78.32], kitchener: [43.45, -80.49], waterloo: [43.47, -80.52], guelph: [43.55, -80.25], "niagara falls": [43.09, -79.08], "st. catharines": [43.16, -79.24], belleville: [44.16, -77.38], caledon: [43.87, -79.86], kanata: [45.31, -75.91], oshawa: [43.9, -78.86], whitby: [43.88, -78.94], markham: [43.86, -79.34], vaughan: [43.84, -79.5], newmarket: [44.06, -79.46], brantford: [43.14, -80.26], sarnia: [42.97, -82.4], "owen sound": [44.57, -80.94], "north bay": [46.31, -79.46], pembroke: [45.83, -77.11], hawkesbury: [45.61, -74.61], "smiths falls": [44.9, -76.02], perth: [44.9, -76.25], cobourg: [43.96, -78.17], woodstock: [43.13, -80.75], stratford: [43.37, -80.98], chatham: [42.4, -82.19], orillia: [44.61, -79.42], lindsay: [44.36, -78.74] };
+const xy = ([lat, lon]) => [10 + ((lon + 83.4) / 9.2) * 300, 10 + ((46.8 - lat) / 5) * 180];
+
+function mapBlock(leads) {
+  const pins = leads.map((l, n) => ({ n, c: CITY[str(l.place).split(",")[0].trim().toLowerCase()] })).filter((p) => p.c);
+  if (!pins.length) return "";
+  const placed = [];
+  const dots = pins.map(({ n, c }) => { let [x, y] = xy(c);
+    for (let k = 0; k < 6 && placed.some(([a, b]) => Math.hypot(a - x, b - y) < 17); k += 1) { x += 13; y -= 9; }
+    placed.push([x, y]); return `<g class="pin"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" class="halo"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}">${n + 1}</text></g>`; }).join("");
+  const refs = ["Toronto", "Ottawa", "London", "Kingston", "Windsor", "Sudbury"].map((name) => { const [x, y] = xy(CITY[name.toLowerCase()]); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" class="ref"/>${placed.some(([a, b]) => Math.hypot(a - x - 18, b - y) < 22) ? "" : `<text x="${(x + 5).toFixed(1)}" y="${(y + 3.5).toFixed(1)}" class="reft">${name}</text>`}`; }).join("");
+  return `<figure class="map"><svg viewBox="0 0 320 200" role="img" aria-label="Where the projects are in Ontario">${refs}${dots}</svg><figcaption>Where they are</figcaption></figure>`;
+}
+
+function updatedOf(doc, leads) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str(doc.updated))) return str(doc.updated);
+  return leads.map((l) => str(l.checked)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop() || "";
+}
+
+function timelineBlock(l, updated) {
+  const t = timingLabel(l);
+  const m = t.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})$/);
+  const u = updated.match(/^(\d{4})-(\d{2})/);
+  if (!m || !u) return "";
+  const at = +m[2] + Object.values(MON).indexOf(m[1]) / 12;
+  const now = +u[1] + (+u[2] - 1) / 12;
+  const pos = Math.max(4, Math.min(96, ((at - now) / 5) * 100));
+  const labels = pos < 42 ? `<span class="act">Act now · <b>${esc(t)}</b></span>` : `<span class="act">Act now</span><span class="ms${pos > 70 ? " end" : ""}" style="left:${pos.toFixed(1)}%">${esc(t)}</span>`;
+  return `<div class="tl" aria-label="${esc(t)}"><div class="tlbar"><i class="win"></i><i class="dot" style="left:${pos.toFixed(1)}%"></i></div><div class="tlx">${labels}</div></div>`;
+}
+
+export function draftFollowUp(doc, lead) {
+  const arch = doc?.mode === "architect";
+  const firm = str(doc?.inputs?.firmName).replace(/\s*\(fictional\)\s*$/i, "") || "[Your firm]";
+  const route = str(lead?.route) || "owner";
+  const title = str(lead?.title) || "[project]";
+  const team = str(lead?.contactTeam);
+  const named = /\bproject$/i.test(title) ? `the ${title}` : `the ${title} project`;
+  const hello = route === "io-active" || (route === "io-pre" && arch) ? "Hello [name]," : `Hello${team ? ` ${team} team` : ""},`;
+  const ask = arch ? "Is the design team selection still ahead, and is there a roster or request for proposals we should watch for?" : "Is there a prequalification or bidders list we should be on, and when do you expect to tender?";
+  const offer = arch ? "Happy to send a one-page sheet of our most relevant work if it helps." : "Happy to send our prequalification package if it helps.";
+  return { subject: `Following up: ${title}`, body: [hello, `Following up on my note last week about ${named}. ${ask}`, offer, `Thank you,\n[Your name]\n[Your title], ${firm}\n[Phone]`, `${firm}, [Mailing address]. If you would rather not hear from us, reply "unsubscribe".`].join("\n\n") };
 }
 
 function personal(text) {
-  return esc(text).replace(/\[(Your name|Your title|Phone|Mailing address)\]/g, (all, k) => `<span class="ph-${{ "Your name": "name", "Your title": "title", Phone: "phone", "Mailing address": "addr" }[k]}" data-ph="${{ "Your name": "name", "Your title": "title", Phone: "phone", "Mailing address": "addr" }[k]}" data-def="${all}">${all}</span>`);
+  const key = { "Your name": "name", "Your title": "title", Phone: "phone", "Mailing address": "addr" };
+  return esc(text).replace(/\[(Your name|Your title|Phone|Mailing address)\]/g, (all, k) => `<span data-ph="${key[k]}" data-def="${all}">${all}</span>`);
 }
 
 function hookLine(l) {
@@ -396,58 +499,39 @@ function hookLine(l) {
   return parts[parts.length - 1] || "";
 }
 
-function leadsBlock(doc, add) {
+function boardBlock(doc, add, updated) {
   const leads = leadsOf(doc);
-  return `<section class="leads">${leads.map((l, n) => {
+  const arch = doc.mode === "architect";
+  const freshCount = leads.filter((l) => updated && str(l.checked) === updated).length;
+  return `<section class="board">${leads.map((l, n) => {
     const src = add(str(l.sourceLabel) || "Public listing", l.sourceUrl, l.checked);
     const page = httpsUrl(l.contactPage) ? ` ${add(str(l.contactLabel) || `${str(l.contactOrg)} contact page`, l.contactPage, l.contactChecked || l.checked)}` : l.contactStatus === "verified" ? ` ${src}` : "";
     const city = str(l.place).split(",")[0].trim();
-    const pills = [
-      n === 0 ? '<span class="pill first">Best first move</span>' : "",
-      timingLabel(l) ? `<span class="pill">${esc(timingLabel(l))}</span>` : "",
-      (str(l.route) && str(l.route) !== "owner") || !timingLabel(l) ? `<span class="pill">${esc(routeLabel(str(l.route)))}</span>` : "",
-      str(l.budget) ? `<span class="pill money">${esc(l.budget)}</span>` : "",
-      str(l.like) ? `<span class="pill soft">${esc(l.like)}</span>` : "",
-      l.contactStatus === "unverified" ? '<span class="pill warn">Owner to confirm</span>' : ""
-    ].join("");
-    return `<article class="lead${n === 0 ? " best" : ""}" data-i="${n}"><div class="lhead"><div class="lnum">${n + 1}</div>${pills}</div>
-<h3>${esc(l.title)} ${src}</h3>
-<p class="pmeta">${[esc(str(l.owner).replace(/\s*\(.*\)\s*$/, "")), esc(city)].filter(Boolean).join(" · ")}</p>
+    const k = kindOf(l);
+    const fresh = freshCount > 0 && freshCount < leads.length && str(l.checked) === updated;
+    const fu = draftFollowUp(doc, l);
+    const mail = (m, label, subj, body) => `<div class="mail" data-m="${m}"${m === "first" ? "" : " hidden"}><p class="mlabel">${label}</p><div class="subj">Subject: <span class="subjtext">${esc(subj)}</span> <button type="button" class="mini" data-do="copysubj">Copy subject</button></div><div class="mbody">${personal(body)}</div></div>`;
+    return `<article class="lc k-${k}${n === 0 ? " best" : ""}" data-i="${n}" data-stage="0">
+<div class="art">${icon(k, "big")}<span class="num">${n + 1}</span>${fresh ? '<span class="new">New</span>' : ""}${n === 0 ? '<span class="bestt">Best first move</span>' : ""}${str(l.budget) ? `<b class="amt">${esc(l.budget)}</b>` : '<b class="amt none">Budget not published</b>'}<span class="stg" data-stg>To pick</span></div>
+<div class="lb"><h3>${esc(l.title)}</h3>
+<p class="pmeta">${[esc(str(l.owner).replace(/\s*\(.*\)\s*$/, "")), esc(city)].filter(Boolean).join(" · ")}${l.contactStatus === "unverified" ? ' <span class="tbc">owner to confirm</span>' : ""}</p>
 <p class="hook">${esc(hookLine(l))}</p>
-<div class="acts"><button type="button" class="btn ghost" data-act="pursue" aria-pressed="false">Pursue</button><button type="button" class="btn ghost" data-act="skip" aria-pressed="false">Skip</button><button type="button" class="btn blue" data-act="mail" aria-expanded="false">Get the email</button></div>
-<details class="more"><summary>Details and sources</summary><dl><div><dt>Why now</dt><dd>${mark(l.whyNow, l.whyStatus)}</dd></div><div><dt>Why it fits you</dt><dd>${mark(l.fit, l.fitStatus)}</dd></div>
+${timelineBlock(l, updated)}
+<div class="acts" data-s="0"><button type="button" class="btn blue big" data-do="pursue">Pursue this</button><button type="button" class="btn ghost" data-do="skip">Skip</button></div>
+<div class="acts" data-s="1" hidden><button type="button" class="btn blue big" data-do="copy">${icon("email")}Copy the email</button><button type="button" class="btn ghost" data-do="sent">I sent it</button></div>
+<div class="acts" data-s="2" hidden><button type="button" class="btn blue big" data-do="replied">They replied</button><button type="button" class="btn ghost" data-do="copyfu">Copy follow-up</button></div>
+<div class="acts" data-s="3" hidden><span class="won">${icon("talks")}In talks. Nice work.</span>${arch ? '<button type="button" class="btn ghost" data-go="sheet">Send your sheet</button>' : ""}</div>
+<div class="acts" data-s="skip" hidden><button type="button" class="btn ghost" data-do="unskip">Skipped. Undo</button></div>
+<button type="button" class="back" data-do="back" hidden>Back a step</button>
+<details class="more"><summary>Why it fits and who to contact</summary><dl><div><dt>Why now</dt><dd>${mark(l.whyNow, l.whyStatus)} ${src}</dd></div><div><dt>Why it fits you</dt><dd>${mark(l.fit, l.fitStatus)}</dd></div>
 <div><dt>Who to contact</dt><dd><b>${esc(l.contactOrg)}</b>${str(l.contactTeam) ? `. Ask for the ${esc(str(l.contactTeam).toLowerCase())} team` : ""}${str(l.contactNote) ? `. ${esc(l.contactNote)}` : ""}${l.contactStatus === "unverified" ? ' <span class="tbc">to confirm</span>' : ""}${page}</dd></div></dl></details>
-<div class="mailpanel" hidden><p class="mlabel">First email, ready to adapt</p><div class="subj">Subject: <span class="subjtext">${esc(l.emailSubject)}</span></div><div class="mbody">${personal(l.emailBody)}</div><div class="acts"><button type="button" class="btn ghost" data-copy="subj">Copy subject</button><button type="button" class="btn blue" data-copy="body">Copy email</button></div></div></article>`;
+<div class="mailpanel" hidden><button type="button" class="mini close" data-do="close">Close</button>${mail("first", "First email, ready to adapt", l.emailSubject, l.emailBody)}${mail("follow", "Follow-up, a week later", fu.subject, fu.body)}</div></div></article>`;
   }).join("")}</section>`;
 }
 
-function weekList(doc, leads) {
-  const items = [];
-  leads.forEach((l, n) => {
-    const short = str(l.title).length > 46 ? `${str(l.title).slice(0, 44).replace(/\s+\S*$/, "")}...` : str(l.title);
-    if (l.contactStatus === "unverified") items.push({ k: `c${n}`, f: n, t: `Confirm who owns ${short}` });
-    items.push({ k: `e${n}`, f: n, t: `Copy and send the first email for ${short}` });
-    if (timingLabel(l)) items.push({ k: `r${n}`, f: n, t: `Set a reminder to check ${short} again: ${timingLabel(l)}` });
-  });
-  if (doc.mode === "gc") {
-    list(doc.gates).filter((g) => /^required$/i.test(str(g.state))).forEach((g, k) => items.push({ k: `g${k}`, t: `Bid brief: clear "${str(g.gate)}"` }));
-    if (list(doc.confirm).length) items.push({ k: "q", t: "Bid brief: answer the questions before deciding to bid" });
-  } else items.push({ k: "s", t: "When an owner replies, attach your Selected Work sheet" });
-  list(doc.nextSteps).forEach((t, k) => items.push({ k: `x${k}`, t: str(t) }));
-  return `<ul class="todo">${items.map((it) => `<li${it.f === undefined ? "" : ` data-for="${it.f}"`}><label><input type="checkbox" data-k="${it.k}"><span>${esc(it.t)}</span></label></li>`).join("")}</ul>`;
-}
-
-function tilesBlock(doc, leads) {
-  const total = leads.reduce((sum, l) => sum + moneyM(l.budget), 0);
-  const priced = leads.filter((l) => moneyM(l.budget) > 0).length;
-  const value = total ? `$${total >= 1000 ? `${(total / 1000).toFixed(1)}B` : `${Math.round(total * 10) / 10}M`}` : "None";
-  const valueLabel = priced === leads.length ? "combined published budgets" : `published budget${priced === 1 ? "" : "s"} (${priced} of ${leads.length} projects)`;
-  const named = leads.filter((l) => str(l.contactOrg)).length;
-  const toConfirm = leads.filter((l) => str(l.contactOrg) && l.contactStatus === "unverified").length;
-  const drafted = leads.filter((l) => str(l.emailBody)).length;
-  const fourth = doc.mode === "gc" && str(doc.opportunity?.closes) ? [esc(str(doc.opportunity.closes).replace(/,?\s*\d{4}.*$/, "")), "your open bid closes"] : [String(drafted), "emails drafted"];
-  const cells = [[String(leads.length), "projects picked for you"], [esc(value), valueLabel], [String(named), toConfirm ? `contacts named, ${toConfirm} to confirm` : "contacts named"], fourth];
-  return `<div class="tiles">${cells.map(([b, t], k) => k === 3 && doc.mode === "gc" && str(doc.opportunity?.closes) ? `<button type="button" class="tile go" data-go="sheet"><b>${b}</b><span>${t}. Open the brief</span></button>` : `<div class="tile"><b>${b}</b><span>${t}</span></div>`).join("")}</div>`;
+function railBlock(leads) {
+  const st = [["pick", "To pick"], ["email", "To email"], ["follow", "Follow up"], ["talks", "In talks"]];
+  return `<div class="rail">${st.map(([k, t], n) => `<div class="stage s${n}">${icon(k)}<b data-count="${n}">${n === 0 ? leads.length : 0}</b><span>${t}</span></div>`).join('<span class="arrow" aria-hidden="true"></span>')}</div>`;
 }
 
 export function renderExport(doc) {
@@ -457,7 +541,8 @@ export function renderExport(doc) {
   const leads = leadsOf(doc);
   const merged = leads.length > 0;
   const firm = str(doc?.inputs?.firmName) || "Firm";
-  const leadHtml = merged ? leadsBlock(doc, c.add) : "";
+  const updated = merged ? updatedOf(doc, leads) : "";
+  const boardHtml = merged ? boardBlock(doc, c.add, updated) : "";
   const part = mode === "architect" ? architectBody(doc, c) : gcBody(doc, c);
   const partTitle = MODES[mode].title(doc);
   const title = merged ? `Lead Magnet for ${firm}` : `${partTitle}, ${firm}`;
@@ -465,18 +550,16 @@ export function renderExport(doc) {
   let body;
   const cta = doc?.cta !== false;
   if (merged) {
-    const headline = `${leads.length} ${leads.length === 1 ? "project" : "projects"} worth your time`;
-    const lede = str(doc.leadIntro) || "Pick the ones worth chasing, copy the email, and send it this week.";
     const arch = mode === "architect";
-    body = `<header class="top"><p class="kicker">${[esc(doc?.inputs?.sector || doc?.inputs?.trade), esc(geo)].filter(Boolean).join(" · ") || "Ontario"}</p><h1>${esc(headline)}</h1><p class="lede">${esc(lede)}</p></header>
-${tilesBlock(doc, leads)}
-<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="projects" aria-selected="true">Projects</button><button type="button" role="tab" data-tab="sheet" aria-selected="false">${arch ? "Your sheet" : "Bid brief"}</button><button type="button" role="tab" data-tab="week" aria-selected="false">This week <span class="count" data-left></span></button></div>
-<section role="tabpanel" id="tab-projects"><div class="me" data-me-box><p><b>Make the emails yours.</b> Fill this once and all ${leads.length} emails update.</p><div class="mefields"><label>Your name<input data-me="name" autocomplete="name"></label><label>Your title<input data-me="title" autocomplete="organization-title"></label><label>Phone<input data-me="phone" type="tel" autocomplete="tel"></label><label>Mailing address<input data-me="addr" autocomplete="street-address"></label></div></div>
-<p class="picked"><b data-picked>0</b> of ${leads.length} picked. Tap Pursue on the ones worth chasing.</p>
-${leadHtml}
-${cta ? `<div class="aftercopy" hidden><div><b>Want picks like these every month?</b><span>A free 15-minute call to see what else we can take off your plate.</span></div><a class="btn gold" href="${CTA_URL}" target="_blank" rel="noopener">Book a free audit</a></div>` : ""}</section>
-<section role="tabpanel" id="tab-sheet" class="part">${arch ? `<p class="kicker">Your qualifications sheet</p><h2 class="ptitle">${esc(partTitle)}</h2>` : `<p class="kicker">Bid Readiness Brief</p>`}${part.lede}${part.main}${arch ? '<p class="attach">Attach this sheet when an owner replies to your email.</p>' : ""}</section>
-<section role="tabpanel" id="tab-week" class="next"><h2>What to do this week</h2><div class="progress"><i></i></div><p class="prog" data-prog></p><p class="hint" data-hint>Showing every project. Pick the ones worth chasing on the Projects tab to focus this list.</p>${weekList(doc, leads)}</section>`;
+    const firmShort = firm.replace(/\s*\(fictional\)\s*$/i, "");
+    const lede = str(doc.leadIntro) || `${leads.length} Ontario ${leads.length === 1 ? "project" : "projects"} picked for ${firmShort}. Move each one along until you are in talks.`;
+    body = `<header class="hero2"><div class="htext"><p class="upd"><i></i>Updated by Claude${updated ? ` · ${esc(prettyDate(updated))}` : ""}</p><h1>Your lead board</h1><p class="lede">${esc(lede)}</p></div>${mapBlock(leads)}</header>
+${railBlock(leads)}
+<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="board" aria-selected="true">Lead board</button><button type="button" role="tab" data-tab="sheet" aria-selected="false">${arch ? "Qualifications sheet" : "Bid brief"}</button></div>
+<section role="tabpanel" id="tab-board"><div class="me" data-me-box><p><b>Sign your emails once.</b> Every email fills in.</p><div class="mefields"><label>Your name<input data-me="name" autocomplete="name"></label><label>Your title<input data-me="title" autocomplete="organization-title"></label></div><details class="opt"><summary>Add phone and mailing address</summary><div class="mefields"><label>Phone<input data-me="phone" type="tel" autocomplete="tel"></label><label>Mailing address<input data-me="addr" autocomplete="street-address"></label></div></details></div>
+${boardHtml}
+${cta ? `<div class="aftercopy" hidden><div><b>Want a fresh board every month?</b><span>A free 15-minute call to see what else we can take off your plate.</span></div><a class="btn gold" href="${CTA_URL}" target="_blank" rel="noopener">Book a free audit</a></div>` : ""}</section>
+<section role="tabpanel" id="tab-sheet" class="part">${arch ? `<p class="kicker">Your qualifications sheet</p><h2 class="ptitle">${esc(partTitle)}</h2>` : `<p class="kicker">Bid Readiness Brief</p>`}${part.lede}${part.main}${arch ? '<p class="attach">Attach this sheet when an owner replies to your email.</p>' : ""}</section>`;
   } else {
     body = `<header class="top"><div><p class="kicker">${part.kicker}</p><h1>${esc(partTitle)}</h1>${part.lede}</div></header>${part.main}`;
   }

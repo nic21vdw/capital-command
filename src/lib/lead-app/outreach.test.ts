@@ -97,7 +97,7 @@ describe("outreach exports", () => {
   it("is one page per prospect: three projects, their sheet, then what to do this week", () => {
     for (const mode of ["architect", "gc"]) {
       const html = buildExport(load(mode));
-      const order = ["3 projects worth your time", "Why now", "Who to contact", "First email", mode === "architect" ? "Selected Work for" : "Bid Readiness Brief", "What to do this week", "<h3>Sources</h3>"].map((t) => html.indexOf(t));
+      const order = ["Your lead board", "Why now", "Who to contact", "First email", mode === "architect" ? "Selected Work for" : "Bid Readiness Brief", "<h3>Sources</h3>"].map((t) => html.indexOf(t));
       expect(order.every((i) => i > -1)).toBe(true);
       expect([...order].sort((a, b) => a - b)).toEqual(order);
     }
@@ -105,7 +105,7 @@ describe("outreach exports", () => {
 
   it("numbers sources in the order they first appear", () => {
     const html = buildExport(load("gc"));
-    const first = html.slice(html.indexOf('<section class="leads"')).match(/>\[(\d+)\]</);
+    const first = html.slice(html.indexOf('<section class="board"')).match(/>\[(\d+)\]</);
     expect(first?.[1]).toBe("1");
   });
 
