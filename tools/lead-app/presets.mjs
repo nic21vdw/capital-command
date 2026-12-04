@@ -195,7 +195,7 @@ export const SYNTHETIC_SET = [
   }
 ];
 
-const when = (iso) => iso.replace("T", " ").slice(0, 16);
+const when = (iso) => new Date(iso).toLocaleString("en-CA", { timeZone: "America/Toronto", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 export function classifySynthetic(preset, records = SYNTHETIC_SET, checkedAt = SYNTHETIC_CHECKED_AT) {
   const firm = SYNTHETIC_FIRMS[preset];

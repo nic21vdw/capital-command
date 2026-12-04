@@ -58,8 +58,9 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .hero h1 { font-size: clamp(30px, 5vw, 50px); line-height: 1.05; max-width: 16ch; }
 .sheen { background: linear-gradient(100deg, #ffd28f 15%, #fff6e2 35%, #ffb45e 55%, #ffd28f 80%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 7s ease-in-out infinite; }
 .lede { font-family: var(--sans); font-size: clamp(17px, 2vw, 20px); color: var(--hero-ink2); max-width: 46ch; margin: 12px 0 0; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (min-width: 760px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 559px) { .stats { gap: 8px; } .stats .stat { padding: 10px 10px 12px; } .stats .stat b { font-size: 28px; } .stats .stat span { font-size: 12.5px; line-height: 1.3; display: block; } }
+@media (min-width: 760px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 780px; } }
 .stat { position: relative; overflow: hidden; border-radius: var(--r); padding: 14px 16px 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(159,208,255,.25); backdrop-filter: blur(6px); text-align: left; cursor: pointer; color: inherit; transition: transform .2s, border-color .2s, background .2s; }
 .stat:hover { transform: translateY(-3px); border-color: rgba(159,208,255,.55); background: rgba(255,255,255,.09); }
 .stat b { display: block; font-family: var(--serif); font-size: clamp(30px, 4vw, 40px); line-height: 1.05; font-variant-numeric: tabular-nums; color: #fff; }
@@ -68,6 +69,10 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .stat.gold b { color: var(--gold-ink); } .stat.gold span { color: #4a3208; }
 .stat.gold::after, .btn.gold::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.45) 48%, rgba(255,248,230,.6) 50%, transparent 66%); transform: translateX(-130%); animation: glint 6.5s ease-in-out infinite; }
 .pipe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--hero-ink2); }
+.pipe[hidden] { display: none; }
+.sumline { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; color: var(--hero-ink2); }
+.sumline b { color: #fff; font-family: var(--serif); font-size: 22px; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.sumline span { display: inline-flex; align-items: baseline; }
 .pipe b { color: #fff; font-variant-numeric: tabular-nums; }
 .pipe .p { padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(159,208,255,.22); }
 
@@ -193,6 +198,19 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
 .heroacts .btn { min-height: 44px; padding: 9px 16px; font-size: 15px; border-radius: 999px; }
 .heroacts .btn.ghost { background: rgba(255,255,255,.08); border-color: rgba(159,208,255,.4); color: var(--hero-ink); }
 .heroacts .btn.ghost:hover { border-color: var(--hero-blue); }
+.heroacts .textlink { background: none; border: 0; color: var(--hero-ink2); font-weight: 600; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(159,208,255,.45); }
+.heroacts .textlink:hover { color: #fff; }
+.match details.more { margin-top: 0; font-size: 14px; }
+.match details.more summary { font-size: 14px; }
+.match details.more[open] > :not(summary) { margin-top: 10px; }
+.showall { margin-top: 14px; }
+.lanes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; }
+.lanes > section { min-width: 0; }
+.lanes .grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .lanes.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; } }
+.firms-more { margin-top: 18px; }
+.firms-more > summary { font-family: var(--serif); font-size: 18px; }
+.firms-more .grid { margin-top: 14px; }
 .tour { position: fixed; inset: 0; z-index: 60; }
 .tour-spot { position: fixed; border-radius: 16px; border: 2px solid var(--gold); box-shadow: 0 0 0 9999px rgba(5,14,24,.7), 0 0 0 6px rgba(255,180,94,.25); transition: top .35s cubic-bezier(.2,.8,.2,1), left .35s cubic-bezier(.2,.8,.2,1), width .35s cubic-bezier(.2,.8,.2,1), height .35s cubic-bezier(.2,.8,.2,1); pointer-events: none; animation: halo 2.4s ease-in-out infinite; }
 .tour-card { position: fixed; width: min(360px, calc(100vw - 32px)); background: var(--panel); color: var(--ink); border: 1px solid var(--line2); border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,.35); padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 8px; transition: top .35s cubic-bezier(.2,.8,.2,1), left .35s cubic-bezier(.2,.8,.2,1); }
@@ -317,8 +335,8 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
   const AUDIT = safeUrl(P.auditUrl);
   const ROLE_WORD = { gc: "general contractors", architect: "architects", owner: "owners" };
   const LANES = {
-    gc: { now: "Bid Now", nowText: "Up to 3 jobs you can still qualify for and price. Each one is checked against its own notice: closing time, site visit, eligibility.", watchText: "Named projects moving from design to prequalification or tender. Get ready before the bid call.", emptyNow: "No open job passed every check on this pull. That is better than a padded list." },
-    architect: { now: "Pursue Now", nowText: "Up to 3 calls where a design role is open now. Each one is checked against its own notice: closing time, registration and team requirements.", watchText: "Funded or approved projects where the design team is not chosen yet. Get known before the RFP.", emptyNow: "No open design call passed every check on this pull. That is better than a padded list." }
+    gc: { now: "Bid Now", tile: "Ready to bid", nowText: "Checked against the notice. Start here.", watchText: "Not out for bids yet. Get ready early.", emptyNow: "Nothing passed every check this time." },
+    architect: { now: "Pursue Now", tile: "Ready to pursue", nowText: "A design role is open now. Checked against the notice.", watchText: "Funded, but no design team chosen yet. Get known early.", emptyNow: "Nothing passed every check this time." }
   };
   const GATE_WORD = { met: "Met", pending: "To do", failed: "Failed", unknown: "Not confirmed" };
   const at = (iso) => { const t = Date.parse(iso); if (isNaN(t)) return ""; try { return new Date(t).toLocaleString("en-CA", { timeZone: "America/Toronto", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch { return String(iso).slice(0, 16).replace("T", " "); } };
@@ -374,32 +392,25 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
 
   function renderHero(work, awards, firms) {
     const fit = work.filter((w) => w.hits.length);
-    const soon = work.filter((w) => w.closesAt && daysUntil(w.closesAt) <= 7);
-    const buyerList = buyers(awards);
-    const compTotal = firms.reduce((s, f) => s + f.total, 0);
+    const soon = (work.filter((w) => w.hits.length).length ? work.filter((w) => w.hits.length) : work).filter((w) => w.closesAt && daysUntil(w.closesAt) <= 7);
     $("forWho").textContent = P.business ? `Built for ${P.business}` : "Built for your firm";
     const n = fit.length || work.length;
-    $("headline").replaceChildren(h("span", { class: "sheen", text: `${n} open ${n === 1 ? "job" : "jobs"}` }), fit.length ? " in your niche, ready to chase." : " you can chase this week.");
-    $("lede").textContent = `${P.niche ? P.niche + ". " : ""}Public tenders and permits, the buyers who keep hiring ${ROLE_WORD[P.role] || "firms like yours"}, and who is winning that work.`;
-    const tiles = [
-      ["work", fit.length || work.length, "int", fit.length ? "Open jobs in your niche" : "Open jobs", "gold", "work"],
-      ["soon", soon.length, "int", "Close within 7 days", "", "work"],
-      ["buyers", buyerList.length, "int", "Buyers awarding this work", "", "buyers"],
-      ["comp", compTotal, "money", `Won by ${firms.length} competitors`, "", "firms"]
-    ];
-    const box = $("stats"); box.replaceChildren();
-    for (const [key, val, kind, label, cls, target] of tiles) {
-      const b = h("b", { text: "0" });
-      box.append(h("button", { class: "stat " + cls, type: "button", onclick: () => { const el = $(target); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, b, h("span", { text: label })));
-      countUp(b, val, kind, key);
-    }
-    if (S.firstPaint) stagger([...box.children]);
+    const nowN = laneSource().list.filter((m) => m.lane === "now").slice(0, 3).length;
+    const L = LANES[S.viewPreset] || LANES.gc;
+    const lane = laneSource().list;
+    const picked = lane.filter((m) => m.lane === "now").slice(0, 3).length + lane.filter((m) => m.lane === "watch").slice(0, 5).length + Math.min(n, 6);
+    $("headline").replaceChildren(h("span", { class: "sheen", text: `${picked} ${picked === 1 ? "job" : "jobs"}` }), " picked for you.");
+    $("lede").textContent = `${P.niche ? P.niche + ". " : ""}Each job links to its public source.`;
+    const box = $("stats"); box.className = "sumline";
+    box.replaceChildren(...[nowN ? [nowN, L.tile.toLowerCase()] : null, [soon.length, "close this week"]].filter(Boolean).map(([v, l]) => h("span", {}, h("b", { text: v }), l)));
     const picks = Object.values(S.picks);
     const by = (s) => picks.filter((p) => p.status === s).length;
-    $("pipe").replaceChildren(h("span", { text: "Your pipeline:" }), ...[["saved", "Saved"], ["pursuing", "Pursuing"], ["bid", "Bid sent"], ["won", "Won"]].map(([k, l]) => h("span", { class: "p" }, h("b", { text: by(k) }), " " + l)));
+    const used = [["saved", "Saved"], ["pursuing", "Pursuing"], ["bid", "Bid sent"], ["won", "Won"]].filter(([k]) => by(k));
+    $("pipe").hidden = !used.length;
+    $("pipe").replaceChildren(h("span", { text: "Your pipeline:" }), ...used.map(([k, l]) => h("span", { class: "p" }, h("b", { text: by(k) }), " " + l)));
     const acts = [];
     if (AUDIT) acts.push(h("a", { class: "btn gold", id: "auditBtn", href: AUDIT, target: "_blank", rel: "noopener" }, icon("doc"), "Read your free Discovery Audit"));
-    acts.push(h("button", { class: "btn ghost", id: "helpBtn", type: "button", onclick: () => startTour() }, icon("help"), "How it works"));
+    acts.push(h("button", { class: "textlink", id: "helpBtn", type: "button", onclick: () => startTour() }, icon("help"), "How it works"));
     for (const extra of S.extraActs) acts.push(extra());
     $("heroacts").replaceChildren(...acts);
     $("fresh").replaceChildren(h("i"), S.builtAt ? `Sample pulled ${pretty(S.builtAt)}` : "Your free sample");
@@ -419,6 +430,13 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     if (it.kind === "permit" && safeUrl(it.url)) out.push(h("a", { class: "btn", href: safeUrl(it.url), target: "_blank", rel: "noopener" }, "Permit data", icon("ext")));
     return out;
   }
+  function cardLink(it) {
+    const direct = safeUrl(it.url) && !/open\.toronto\.ca\/dataset/i.test(it.url) ? safeUrl(it.url) : "";
+    if (direct) return h("a", { class: "btn", href: direct, target: "_blank", rel: "noopener", title: "Opens the official posting" }, "Open notice", icon("ext"));
+    if (it.kind === "tender") return h("a", { class: "btn", href: cbSearch(it.reference || it.title), target: "_blank", rel: "noopener", title: "Opens a CanadaBuys search for this notice" }, "Find notice", icon("search"));
+    if (it.kind === "permit") return h("a", { class: "btn", href: mapLink(it.place), target: "_blank", rel: "noopener" }, "See the site", icon("pin"));
+    return null;
+  }
   function pickButton(it) {
     const p = S.picks[it.key];
     return h("button", { class: "btn" + (p ? " picked" : ""), type: "button", onclick: (ev) => { ev.stopPropagation(); setPick(it, p ? null : "saved"); } }, icon("star"), p ? STATUS[p.status] || "Saved" : "Save");
@@ -437,27 +455,28 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
       h("div", { class: "jtop" }, h("span", { class: "kind " + (it.kind || ""), text: it.kind === "permit" ? "Permit" : it.kind === "tender" ? "Tender" : "Notice" }), dueChip(it)),
       h("h3", {}, h("a", { href: "#", style: "color:inherit;text-decoration:none", onclick: (ev) => { ev.preventDefault(); openItem(it); }, text: it.title })),
       h("div", { class: "jmeta", text: [it.buyer, it.place, money(it.value)].filter(Boolean).join(" · ") }),
-      it.hits.length ? h("div", { class: "hits" }, it.hits.slice(0, 4).map((w) => h("span", { class: "hit", text: w }))) : null,
-      h("div", { class: "jacts" }, itemLinks(it), pickButton(it), h("button", { class: "btn", type: "button", onclick: () => openItem(it), text: "Details" })));
+      h("div", { class: "jacts" }, cardLink(it), pickButton(it)));
   }
 
   function renderWork(view, work) {
     const fit = work.filter((w) => w.hits.length);
-    const shown = S.filter === "fit" && fit.length ? fit : S.filter === "tender" ? work.filter((w) => w.kind === "tender") : S.filter === "permit" ? work.filter((w) => w.kind === "permit") : work;
-    const seg = h("div", { class: "seg", role: "group", "aria-label": "Show" }, [["fit", `Your niche (${fit.length})`], ["all", `All (${work.length})`], ["tender", "Tenders"], ["permit", "Permits"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(S.filter === k), onclick: () => { S.filter = k; render(); }, text: l })));
-    const grid = h("div", { class: "grid" }, shown.length ? shown.map(jobCard) : h("div", { class: "empty" }, h("b", { text: "Nothing open in this view" }), "Switch to All to see every open job in your sample."));
+    const base = fit.length ? fit : work;
+    const all = S.filter === "all";
+    const shown = all ? work : base.slice(0, 6);
+    const grid = h("div", { class: "grid" }, shown.length ? shown.map(jobCard) : h("div", { class: "empty" }, h("b", { text: "Nothing open right now" }), "New work appears here when the sample is refreshed."));
     if (S.firstPaint) stagger([...grid.children]);
-    view.append(h("section", { id: "work" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Open work you can chase" }), h("p", { text: "Tenders to bid on and permits that show an owner about to build. Gold edge means it matches your niche." })), seg), grid));
+    const more = work.length > shown.length || all ? h("button", { class: "btn showall", type: "button", onclick: () => { S.filter = all ? "fit" : "all"; render(); }, text: all ? "Show fewer" : `Show all ${work.length} open jobs` }) : null;
+    view.append(h("section", { id: "work" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "More open work" }), h("p", { text: "Tenders and permits in your niche, soonest closing first." }))), grid, more));
   }
 
   function renderBuyers(view, awards) {
-    const list = buyers(awards).slice(0, 8);
+    const list = buyers(awards).slice(0, 3);
     const max = Math.max(1, ...list.map((b) => b.wins));
     const rows = h("div", { class: "rows" }, list.length ? list.map((b) => h("a", { class: "row", href: "#", onclick: (ev) => { ev.preventDefault(); openBuyer(b); } },
       h("div", { class: "who" }, h("b", { text: b.name }), h("span", { text: `Last award ${pretty(b.last) || "date not stated"}${b.fit ? ` · ${b.fit} in your niche` : ""}` })),
       h("div", { class: "bar", role: "img", "aria-label": `${b.wins} awards` }, h("i", { style: `width:${Math.round((b.wins / max) * 100)}%` })),
       h("div", { class: "num" }, `${b.wins} ${b.wins === 1 ? "award" : "awards"}`, h("span", { text: shortMoney(b.total) })))) : h("div", { class: "empty" }, h("b", { text: "No buyers yet" }), "Buyers appear once awards are read."));
-    view.append(h("section", { id: "buyers" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Buyers who keep hiring" }), h("p", { text: "Public buyers that awarded this kind of work in the last 3 years. Repeat buyers are where to get on the bidders list." }))), rows));
+    view.append(h("section", { id: "buyers" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Buyers who keep hiring" }), h("p", { text: "Get on their bidders list before the next notice." }))), rows));
   }
 
   function renderFirms(view, firms) {
@@ -470,7 +489,7 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
         h("div", { class: "fnums" }, h("span", {}, h("b", { text: f.aw.length }), f.aw.length === 1 ? " win" : " wins"), h("span", {}, h("b", { text: shortMoney(f.total) }), " won"), f.fit ? h("span", {}, h("b", { text: f.fit }), " in your niche") : null));
     }) : h("div", { class: "empty" }, h("b", { text: "No competitors listed" }), "They appear once awards are read."));
     if (S.firstPaint) stagger([...grid.children]);
-    view.append(h("section", { id: "firms" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Who is winning this work" }), h("p", { text: "Firms like yours that won public work recently. Open one to see what they won and from whom." }))), grid));
+    view.append(h("details", { class: "more firms-more", id: "firms" }, h("summary", { text: `Who is winning this work (${top.length})` }), grid));
   }
 
   function laneSource() {
@@ -480,28 +499,29 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
   function matchCard(m) {
     const key = "match-" + hash(`${m.owner}|${m.solicitation || m.opportunity}`);
     const it = { key, title: m.opportunity, kind: m.lane === "now" ? "tender" : "watch" };
-    const chip = m.lane === "now" ? (m.solicitation ? `Open call ${m.solicitation}` : "Open call") : m.funded === "funded" ? "Funded" : m.funded === "proposed" ? "Proposed" : "Signal";
+    const chip = m.funded === "funded" ? "Funded" : m.funded === "proposed" ? "Proposed" : "Signal";
     const d = m.closesAt ? daysUntil(m.closesAt) : null;
     const gate = m.gate || {};
     const gs = GATE_WORD[gate.status] ? gate.status : "unknown";
     const factRow = (label, value) => h("div", {}, h("dt", { text: label }), h("dd", { class: isUnknown(value) ? "unknown" : null, text: isUnknown(value) ? "Not published" : value }));
     const src = safeUrl(m.sourceUrl);
     return h("article", { class: "match " + (m.lane === "now" ? "now" : "watch") },
-      h("div", { class: "jtop" }, h("span", { class: "kind " + (m.lane === "now" ? "tender" : "watch"), text: chip }), m.sample ? h("span", { class: "kind sample", text: "Synthetic sample" }) : null,
+      h("div", { class: "jtop" }, m.lane === "now" ? null : h("span", { class: "kind watch", text: chip }), m.sample ? h("span", { class: "kind sample", text: "Synthetic sample" }) : null,
         d !== null ? h("span", { class: "due" + (d <= 3 ? " soon" : ""), text: d <= 0 ? "Closes today" : d === 1 ? "Closes tomorrow" : `Closes in ${d} days` }) : null),
       h("h3", { text: m.opportunity }),
       h("div", { class: "jmeta", text: [m.owner, m.municipality].filter(Boolean).join(" · ") }),
-      h("div", { class: "stage", text: m.roleStage }),
-      h("div", { class: "gate " + gs }, h("b", {}, h("span", { text: gate.name || "Gate" }), h("em", { text: GATE_WORD[gs] })), gate.evidence || ""),
-      h("dl", { class: "mfacts" },
-        factRow("Construction budget", m.constructionBudget),
-        factRow("Design fee", m.designFee),
-        factRow(m.lane === "now" ? "Closes" : "Next milestone", m.lane === "now" ? at(m.closesAt) : m.nextMilestone),
-        factRow("Your fit", m.portfolioProof)),
       h("p", { class: "nextstep" }, h("b", { text: "Next: " }), m.nextAction || ""),
-      (m.sourceGaps || []).length ? h("p", { class: "gaps", text: "Not public yet: " + m.sourceGaps.join("; ") }) : null,
-      h("div", { class: "jacts" }, src ? h("a", { class: "btn gold", href: src, target: "_blank", rel: "noopener" }, "Open source", icon("ext")) : null, pickButton(it)),
-      h("div", { class: "checked", text: `Source checked ${at(m.checkedAt) || "time not stated"}` }));
+      h("div", { class: "jacts" }, src ? h("a", { class: "btn", href: src, target: "_blank", rel: "noopener" }, m.lane === "now" ? "Open notice" : "Open source", icon("ext")) : null, pickButton(it)),
+      h("details", { class: "more" }, h("summary", { text: "Why and what is known" }),
+        h("div", { class: "gate " + gs }, h("b", {}, h("span", { text: gate.name || "Gate" }), h("em", { text: GATE_WORD[gs] })), gate.evidence || ""),
+        h("div", { class: "stage", text: [m.roleStage, m.solicitation ? `Call ${m.solicitation}` : ""].filter(Boolean).join(". ") }),
+        h("dl", { class: "mfacts" },
+          factRow("Construction budget", m.constructionBudget),
+          factRow("Design fee", m.designFee),
+          factRow(m.lane === "now" ? "Closes" : "Next milestone", m.lane === "now" ? at(m.closesAt) : m.nextMilestone),
+          factRow("Your fit", m.portfolioProof)),
+        (m.sourceGaps || []).length ? h("p", { class: "gaps", text: "Not public yet: " + m.sourceGaps.join("; ") }) : null),
+      h("div", { class: "checked", text: `Checked ${at(m.checkedAt) || "time not stated"}` }));
   }
   function renderLanes(view) {
     const { list, excluded } = laneSource();
@@ -510,8 +530,9 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     const now = list.filter((m) => m.lane === "now").slice(0, 3), watch = list.filter((m) => m.lane === "watch").slice(0, 5);
     const nowGrid = h("div", { class: "grid" }, now.length ? now.map(matchCard) : h("div", { class: "empty" }, h("b", { text: "Nothing to act on today" }), L.emptyNow));
     const ruled = excluded.length ? h("details", { class: "ruled" }, h("summary", { text: `Checked and ruled out (${excluded.length})` }), h("ul", {}, excluded.map((x) => h("li", {}, h("b", { text: x.opportunity }), ": " + x.reason)))) : null;
-    view.append(h("section", { id: "now" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: L.now }), h("p", { text: L.nowText }))), nowGrid, ruled));
-    if (watch.length) view.append(h("section", { id: "watch" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Early Watchlist" }), h("p", { text: L.watchText }))), h("div", { class: "grid" }, watch.map(matchCard))));
+    const wrap = h("div", { class: "lanes" + (watch.length ? " two" : "") }, h("section", { id: "now" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: L.now }), h("p", { text: L.nowText }))), nowGrid, ruled));
+    if (watch.length) wrap.append(h("section", { id: "watch" }, h("div", { class: "shead" }, h("div", {}, h("h2", { text: "Early Watchlist" }), h("p", { text: L.watchText }))), h("div", { class: "grid" }, watch.map(matchCard))));
+    view.append(wrap);
     if (S.firstPaint) stagger([...view.querySelectorAll(".match")]);
   }
 
@@ -526,9 +547,8 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
     if (!S.leads.length) view.append(h("div", { class: "empty" }, h("b", { text: "Your sample is on its way" }), "Open work, buyers and competitors appear here once your sample is pulled."));
     else { renderLanes(view); renderWork(view, work); renderBuyers(view, awards); renderFirms(view, firms); }
     view.append(h("footer", { class: "foot" },
-      h("div", { text: "Sources: CanadaBuys award notices, contract history and open tenders (Open Government Licence - Canada); City of Toronto building permits (Open Government Licence - Toronto)." }),
-      h("div", { text: "This is a one-time free sample, pulled on the date at the top. Leads support your pipeline. They are not a guarantee of work. Check every notice on its own site before you bid." }),
-      laneSource().list.length ? h("div", { text: "Each card shows when its source was checked. Closing times, addenda and site visits change, so check the owner's notice again before you act." }) : null,
+      h("div", { text: "A one-time free sample from public records: CanadaBuys (Open Government Licence - Canada) and City of Toronto permits (Open Government Licence - Toronto)." }),
+      h("div", { text: "Leads are not a guarantee of work. Dates and site visits change, so check each notice before you bid." }),
       P.shared ? h("div", { text: "Other firms in your niche and region may receive the same public leads." }) : null));
     if (S.firstPaint) { S.firstPaint = false; setTimeout(() => { view.classList.remove("enter"); document.querySelector(".hero").classList.remove("enter"); }, 1600); }
     if (S.open) S.open();
@@ -541,18 +561,10 @@ details.more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
   function tourSeen() { try { return localStorage.getItem(TOUR_KEY) === "done"; } catch { return false; } }
   function tourSteps() {
     const all = [
-      { el: () => $("headline") && $("headline").parentElement, title: "This is your Lead Magnet", text: `A free sample of open public work picked for ${P.business || "your firm"}. Here is a 1 minute look around.` },
-      { el: () => $("stats"), title: "Your numbers at a glance", text: "Open jobs in your niche, what closes this week, the buyers and the competitors. Tap any number to jump to it." },
-      { el: () => $("now"), title: (LANES[S.viewPreset] || LANES.gc).now, text: "The few jobs worth acting on now. Each card shows the gate that decides it, the evidence, and your next step." },
-      { el: () => $("watch"), title: "Early Watchlist", text: "Projects that are funded or moving but not out for bids yet, with the next public milestone to check." },
-      { el: () => document.querySelector("#work .seg"), title: "Filter the work", text: "Your niche shows jobs that match your keywords. Switch to all jobs, tenders only or permits only." },
-      { el: () => document.querySelector("#work .job"), title: "Open it, check it, save it", text: "Each job links to its official posting. Save adds it to your pipeline, and Details explains why it is on your list." },
-      { el: () => $("pipe"), title: "Your pipeline", text: "Saved jobs are counted here. Move a job to Pursuing, Bid sent or Won from its details." },
-      { el: () => $("buyers"), title: "Buyers who keep hiring", text: "The public buyers that award your kind of work most often. These are the bidders lists to get on." },
-      { el: () => $("firms"), title: "Who is winning this work", text: "Firms like yours that won public work recently. Open one to see what they won and who hired them." }
+      { el: () => $("now") || ($("headline") && $("headline").parentElement), title: "Start here", text: `Open public work picked for ${P.business || "your firm"}. The top jobs come first, each with its next step.` },
+      { el: () => document.querySelector("#work .job"), title: "Open it or save it", text: "Tap a title for details. Open notice goes to the official posting, and Save keeps it in your pipeline." }
     ];
-    if (AUDIT) all.push({ el: () => $("auditBtn"), title: "Your free Discovery Audit", text: "A written plan for winning more work, built from public information only. A good place to start." });
-    all.push({ el: () => $("helpBtn"), title: "Come back any time", text: "Press How it works to see this tour again." });
+    if (AUDIT) all.push({ el: () => $("auditBtn"), title: "Your free Discovery Audit", text: "A written plan for winning more work. Press How it works to see this again." });
     return all.filter((st) => st.el());
   }
   function startTour() {

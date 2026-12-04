@@ -23,7 +23,7 @@ describe("research presets on the synthetic set", () => {
     const lakeview = byName(gc.matches, "Lakeview");
     expect(lakeview?.lane).toBe("now");
     expect(lakeview?.gate).toMatchObject({ name: "Mandatory site visit", status: "pending" });
-    expect(String(lakeview?.gate.evidence)).toContain("register by 2026-12-08 16:00");
+    expect(String(lakeview?.gate.evidence)).toContain("register by Dec 8, 4:00 p.m.");
   });
 
   it("excludes the GC lead whose mandatory site visit was missed", () => {
