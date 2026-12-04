@@ -84,14 +84,6 @@
   ],
   "confirm": [
     {
-      "text": "Is the firm on prequalified list RDSB-PQ-2026-03? If not, it cannot bid this one.",
-      "url": "https://example.com/bids/rdsb-2027-014"
-    },
-    {
-      "text": "Can the superintendent attend the site visit on January 19, 2027?",
-      "url": ""
-    },
-    {
       "text": "Have the concrete, mechanical and roofing subtrades priced from Addenda 1 and 2?",
       "url": ""
     },
@@ -129,5 +121,72 @@
         "note": "RTU-3 is new. No change to the electrical drawings listed."
       }
     ]
-  }
+  },
+  "leads": [
+    {
+      "sourceUrl": "https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects",
+      "sourceLabel": "Ontario Builds, September 2026 listing",
+      "checked": "2026-12-04",
+      "route": "owner",
+      "whyStatus": "verified",
+      "fitStatus": "verified",
+      "title": "École élémentaire catholique J.-L.-Couroux Agrandissement",
+      "kind": "School",
+      "owner": "Conseil des écoles catholiques du Centre-Est (likely, not named in the listing)",
+      "place": "Carleton Place, Lanark",
+      "budget": "$4.2M",
+      "whyNow": "In planning for a September 2027 finish. A $4M addition usually builds in about a year, so the tender is likely out now or soon (estimate).",
+      "fit": "A $4.2M occupied-school addition about 50 km from Ottawa, the same kind of job as the Riverside Elementary addition.",
+      "contactOrg": "Conseil des écoles catholiques du Centre-Est (CECCE)",
+      "contactTeam": "Purchasing",
+      "contactNote": "The listing does not name the board. CECCE runs the French Catholic schools in this area, so confirm on its website first. Write in French if you can",
+      "contactStatus": "unverified",
+      "emailSubject": "Prequalification for École élémentaire catholique J.-L.-Couroux Agrandissement",
+      "emailBody": "Hello Purchasing team,\n\nMy name is [Your name] from Harbourline Builders.\n\nI noticed the École élémentaire catholique J.-L.-Couroux Agrandissement project in Carleton Place in Ontario's published capital plan, with a budget of about $4.2M. We would like to bid when it goes to tender.\n\nCould you tell me whether the board will prequalify general contractors for it, and how we get on that list?\n\nI can send our prequalification package (references, safety record and bonding letter) whenever it is useful.\n\nThank you,\n[Your name]\n[Your title], Harbourline Builders\n[Phone]\n\nHarbourline Builders, [Mailing address]. If you would rather not hear from us, reply \"unsubscribe\"."
+    },
+    {
+      "sourceUrl": "https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects",
+      "sourceLabel": "Ontario Builds, September 2026 listing",
+      "checked": "2026-12-04",
+      "route": "owner",
+      "whyStatus": "verified",
+      "fitStatus": "verified",
+      "title": "Brockville Satellite Dialysis Centre",
+      "kind": "Hospital",
+      "owner": "Kingston Health Sciences Centre",
+      "place": "Brockville, Leeds and Grenville",
+      "budget": "",
+      "whyNow": "In planning for a March 2028 finish, so a tender is likely within months (estimate).",
+      "fit": "Renovate and expand a dialysis site: work in an operating health facility about 90 km from Ottawa.",
+      "contactOrg": "Kingston Health Sciences Centre",
+      "contactTeam": "Procurement",
+      "contactNote": "KHSC has posted a contractor prequalification for $2M to $20M work on MERX. Check whether it is open",
+      "contactPage": "https://www.merx.com/solicitations/open-bids/KHSC-PC-QH-Contractor-Pre-Qualification-121-200-2-000-000-00/0000277137",
+      "contactChecked": "2026-12-04",
+      "contactStatus": "verified",
+      "emailSubject": "Prequalification for Brockville Satellite Dialysis Centre",
+      "emailBody": "Hello Procurement team,\n\nMy name is [Your name] from Harbourline Builders.\n\nI noticed the Brockville Satellite Dialysis Centre project in Brockville in Ontario's published capital plan. We would like to bid when it goes to tender.\n\nCould you tell me whether you will prequalify general contractors for it, and how we get on that list?\n\nI can send our prequalification package (references, safety record and bonding letter) whenever it is useful.\n\nThank you,\n[Your name]\n[Your title], Harbourline Builders\n[Phone]\n\nHarbourline Builders, [Mailing address]. If you would rather not hear from us, reply \"unsubscribe\".",
+      "contactLabel": "KHSC contractor prequalification on MERX"
+    },
+    {
+      "sourceUrl": "https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects",
+      "sourceLabel": "Ontario Builds, September 2026 listing",
+      "checked": "2026-12-04",
+      "route": "owner",
+      "whyStatus": "verified",
+      "fitStatus": "verified",
+      "title": "Inpatient Capacity Renovations",
+      "kind": "Hospital",
+      "owner": "Cornwall Community Hospital",
+      "place": "Cornwall, Stormont, Dundas and Glengarry",
+      "budget": "",
+      "whyNow": "In planning for a January 2029 finish, so the tender is likely in early 2027 (estimate).",
+      "fit": "Renovate an inpatient unit and add 20 beds: phased hospital work about 100 km from Ottawa.",
+      "contactOrg": "Cornwall Community Hospital",
+      "contactTeam": "Capital projects",
+      "contactStatus": "verified",
+      "emailSubject": "Prequalification for Inpatient Capacity Renovations",
+      "emailBody": "Hello Capital projects team,\n\nMy name is [Your name] from Harbourline Builders.\n\nI noticed the Inpatient Capacity Renovations project in Cornwall in Ontario's published capital plan. We would like to bid when it goes to tender.\n\nCould you tell me whether you will prequalify general contractors for it, and how we get on that list?\n\nI can send our prequalification package (references, safety record and bonding letter) whenever it is useful.\n\nThank you,\n[Your name]\n[Your title], Harbourline Builders\n[Phone]\n\nHarbourline Builders, [Mailing address]. If you would rather not hear from us, reply \"unsubscribe\"."
+    }
+  ]
 }

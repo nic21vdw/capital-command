@@ -6,20 +6,16 @@
   "inputs": {
     "firmUrl": "https://example.com/northbank-studio",
     "firmName": "Northbank Studio Architects (fictional)",
-    "sector": "K-12 Education",
-    "geography": "Eastern Ontario"
+    "sector": "Education and Health Care",
+    "geography": "Toronto and the GTA"
   },
-  "intro": "Three completed school projects, from an occupied-school addition to a science wing in a 1960s secondary school.",
-  "focus": {
-    "text": "Ontario school boards adding classrooms and child care to schools that stay open during construction.",
-    "url": ""
-  },
+  "intro": "Three completed projects for public owners: an occupied-school addition, a community health clinic and a science wing in a 1960s secondary school.",
   "projects": [
     {
       "name": "Cedar Hollow Public School Addition (fictional)",
       "client": "Riverbend District School Board (fictional)",
       "clientSource": "https://example.com/northbank-studio/projects/cedar-hollow",
-      "location": "Kemptville",
+      "location": "Milton",
       "year": "Completed 2025",
       "role": "Prime consultant and architect of record",
       "scope": "Eight-classroom addition, a new child care wing and a barrier-free main entrance.",
@@ -39,14 +35,14 @@
       "image": {}
     },
     {
-      "name": "St. Brigid Catholic Elementary Renewal (fictional)",
+      "name": "Riverbend Community Health Clinic (fictional)",
       "client": "",
       "clientSource": "",
-      "location": "Perth",
+      "location": "Oakville",
       "year": "Completed 2024",
       "role": "Architect, in association with a mechanical engineer",
-      "scope": "Interior renewal of 14 classrooms, new washrooms and a library refit.",
-      "proof": "Classroom renewal finished in one summer window, ready for the September start.",
+      "scope": "Primary care clinic with 18 exam rooms in a renovated retail building.",
+      "proof": "Opened to patients eleven months after design started.",
       "status": {
         "role": "verified",
         "scope": "verified",
@@ -54,8 +50,8 @@
       },
       "citations": [
         {
-          "label": "Firm project page: St. Brigid",
-          "url": "https://example.com/northbank-studio/projects/st-brigid",
+          "label": "Firm project page: Riverbend clinic",
+          "url": "https://example.com/northbank-studio/projects/riverbend-clinic",
           "checked": "2026-12-04"
         }
       ],
@@ -65,11 +61,11 @@
       "name": "Glen Arbor Secondary Science Wing (fictional)",
       "client": "Riverbend District School Board (fictional)",
       "clientSource": "https://example.com/riverbend-dsb/news/glen-arbor-science-wing",
-      "location": "Brockville",
+      "location": "Mississauga",
       "year": "Completed 2023",
       "role": "Architect of record",
       "scope": "Six new science labs and a prep room in a 1960s secondary school.",
-      "proof": "Six labs opened for the September 2023 term, as the board's release states.",
+      "proof": "Six labs opened for the September 2023 term.",
       "status": {
         "role": "verified",
         "scope": "verified",
@@ -100,12 +96,78 @@
         "note": "Student count of 420 is on the project page, second paragraph."
       },
       {
-        "source": "Firm project page: St. Brigid",
-        "url": "https://example.com/northbank-studio/projects/st-brigid",
+        "source": "Firm project page: Riverbend clinic",
+        "url": "https://example.com/northbank-studio/projects/riverbend-clinic",
         "checked": "2026-12-04",
-        "note": "One summer window is implied by the photos, not stated. Marked to confirm."
+        "note": "Eleven months is from the firm page timeline graphic, not the text. Marked to confirm."
       }
     ]
   },
-  "placeholders": true
+  "placeholders": true,
+  "leads": [
+    {
+      "sourceUrl": "https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects",
+      "sourceLabel": "Ontario Builds, September 2026 listing",
+      "checked": "2026-12-04",
+      "route": "owner",
+      "whyStatus": "verified",
+      "fitStatus": "verified",
+      "title": "Mount Pleasant Secondary School",
+      "kind": "School",
+      "owner": "Peel District School Board (likely, not named in the listing)",
+      "place": "Brampton, Peel",
+      "budget": "$84M",
+      "whyNow": "In planning for a September 2030 opening. Boards usually hire the architect three to four years ahead, so the design team may be chosen around now (estimate).",
+      "fit": "A new secondary school about 30 km from the office. The Glen Arbor science wing and Cedar Hollow addition are school work for a board.",
+      "contactOrg": "Peel District School Board",
+      "contactTeam": "Capital projects",
+      "contactNote": "The listing does not name the board. A public secondary school in Brampton is usually Peel District School Board, so confirm on its website first",
+      "contactStatus": "unverified",
+      "emailSubject": "Design services for Mount Pleasant Secondary School",
+      "emailBody": "Hello Capital projects team,\n\nMy name is [Your name] from Northbank Studio Architects.\n\nI noticed the Mount Pleasant Secondary School project in Brampton in Ontario's published capital plan, with a budget of about $84M. We would like to be considered when the board selects the design team for it.\n\nDo you pick through a prequalified roster or an open request for proposals, and is a design team already in place?\n\nI can send a one-page sheet of our most relevant work whenever it helps.\n\nThank you,\n[Your name]\n[Your title], Northbank Studio Architects\n[Phone]\n\nNorthbank Studio Architects, [Mailing address]. If you would rather not hear from us, reply \"unsubscribe\"."
+    },
+    {
+      "sourceUrl": "https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects",
+      "sourceLabel": "Ontario Builds, September 2026 listing",
+      "checked": "2026-12-04",
+      "route": "owner",
+      "whyStatus": "verified",
+      "fitStatus": "verified",
+      "title": "Offsite Renal Care Centre",
+      "kind": "Hospital",
+      "owner": "Trillium Health Partners",
+      "place": "Mississauga, Peel",
+      "budget": "",
+      "whyNow": "In planning for a May 2029 finish, so the design team is likely being chosen now (estimate). Ask whether one is hired.",
+      "fit": "Outpatient care in a relocated space, close to the Riverbend clinic work and about 25 km away.",
+      "contactOrg": "Trillium Health Partners",
+      "contactTeam": "Capital projects",
+      "contactStatus": "verified",
+      "emailSubject": "Design services for Offsite Renal Care Centre",
+      "emailBody": "Hello Capital projects team,\n\nMy name is [Your name] from Northbank Studio Architects.\n\nI noticed the Offsite Renal Care Centre project in Mississauga in Ontario's published capital plan. We would like to be considered when you select the design team for it.\n\nDo you pick through a prequalified roster or an open request for proposals, and is a design team already in place?\n\nI can send a one-page sheet of our most relevant work whenever it helps.\n\nThank you,\n[Your name]\n[Your title], Northbank Studio Architects\n[Phone]\n\nNorthbank Studio Architects, [Mailing address]. If you would rather not hear from us, reply \"unsubscribe\"."
+    },
+    {
+      "sourceUrl": "https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects",
+      "sourceLabel": "Ontario Builds, September 2026 listing",
+      "checked": "2026-12-04",
+      "route": "owner",
+      "whyStatus": "verified",
+      "fitStatus": "verified",
+      "title": "Emergency and Diagnostic Imaging Department Expansion Project",
+      "kind": "Hospital",
+      "owner": "Headwaters Health Care Centre",
+      "place": "Orangeville, Dufferin",
+      "budget": "",
+      "whyNow": "In planning for a March 2029 finish, so the design team is likely being chosen now (estimate). Ask whether one is hired.",
+      "fit": "An expansion inside an operating hospital, the same build-around-occupants problem as the Cedar Hollow addition.",
+      "contactOrg": "Headwaters Health Care Centre",
+      "contactTeam": "Capital projects",
+      "contactStatus": "verified",
+      "emailSubject": "Design services for Emergency and Diagnostic Imaging Department Expansion Project",
+      "emailBody": "Hello Capital projects team,\n\nMy name is [Your name] from Northbank Studio Architects.\n\nI noticed the Emergency and Diagnostic Imaging Department Expansion Project in Orangeville in Ontario's published capital plan. We would like to be considered when you select the design team for it.\n\nDo you pick through a prequalified roster or an open request for proposals, and is a design team already in place?\n\nI can send a one-page sheet of our most relevant work whenever it helps.\n\nThank you,\n[Your name]\n[Your title], Northbank Studio Architects\n[Phone]\n\nNorthbank Studio Architects, [Mailing address]. If you would rather not hear from us, reply \"unsubscribe\".",
+      "contactPage": "https://www.headwatershealth.ca/news/posts/expanding-emergency-and-diagnostic-imaging-departments-at-headwaters/",
+      "contactLabel": "Headwaters news release on the expansion",
+      "contactChecked": "2026-12-04"
+    }
+  ]
 }

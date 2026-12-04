@@ -77,7 +77,7 @@ details.proj .grid2 { margin-top: 10px; }
 
 <div class="wrap">
   <div class="intro">
-    <div><h1>Make a give-first sheet for one prospect</h1><p>Fill the few inputs, check every fact against its source, then export. The export holds only this prospect's approved content. Fit notes and source checks stay here.</p></div>
+    <div><h1>Make one Lead Magnet page for one prospect</h1><p>Three projects worth their time, each with who to contact and a first email, then their qualifications sheet or bid brief, then what to do this week. Check every line against its source, then export. Fit notes and source checks stay here.</p></div>
     <div class="seg" role="group" aria-label="Mode" id="modeSeg"></div>
   </div>
   <div class="cols">
@@ -96,6 +96,7 @@ details.proj .grid2 { margin-top: 10px; }
 (() => {
 /*RENDER*/
 const EXAMPLES = /*EXAMPLES*/null;
+const CANDIDATES = /*CANDIDATES*/null || { architect: [], gc: [] };
 const $ = (id) => document.getElementById(id);
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -115,7 +116,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const slugOf = (t) => String(t || "prospect").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "prospect";
 
 function blank(mode) {
-  const base = { mode, fictional: false, approved: false, quietLine: true, inputs: { firmUrl: "", firmName: "", sector: "", geography: "" }, internal: { fitNotes: "", sourceChecks: [] } };
+  const base = { mode, fictional: false, approved: false, quietLine: true, leadIntro: "", leads: [], inputs: { firmUrl: "", firmName: "", sector: "", geography: "" }, internal: { fitNotes: "", sourceChecks: [] } };
   if (mode === "architect") return { ...base, intro: "", focus: { text: "", url: "" }, projects: [0, 1, 2].map(() => ({ name: "", client: "", clientSource: "", location: "", year: "", role: "", scope: "", proof: "", status: { role: "unverified", scope: "unverified", proof: "unverified" }, citations: [], image: {} })), placeholders: true };
   return { ...base, opportunity: { title: "", owner: "", location: "", reference: "", closes: "", delivery: "", sourceUrl: "", checked: today(), summary: "", status: { owner: "unverified", location: "unverified", reference: "unverified", closes: "unverified", delivery: "unverified" } }, fit: { text: "", status: "unverified" }, addenda: [], addendaNote: "", gates: [], confirm: [], reference: { include: false, reason: "", text: "", status: "unverified", url: "" } };
 }
@@ -195,7 +196,7 @@ function architectCards() {
     h("section", { class: "card" }, h("h2", { text: "Selected work" }), h("p", { class: "hint", text: "Three completed projects from the firm's site or other public sources. Never invent credits, fees, outcomes or client names." }),
       h("div", { class: "grid2" },
         text("intro", "Opening line", { area: true, wide: true }),
-        text("focus.text", "Focus", { wide: true, hint: "optional: one target market, or one pursuit" }),
+        text("focus.text", "Pursuit", { wide: true, hint: "optional: one verified pursuit, shown only with its official link" }),
         text("focus.url", "Pursuit link", { type: "url", ph: "https://", hint: "add the official link only for a verified pursuit", wide: true }),
         h("div", { class: "f wide" }, check("placeholders", "Show image placeholders (untick to fit one page)"))),
       h("div", { style: "margin-top:12px" }, projects))
@@ -229,6 +230,48 @@ function gcCards() {
         text("reference.checked", "Reference checked on", { type: "date" })))
   ];
 }
+
+function teamFor(c) {
+  const arch = doc.mode === "architect";
+  if (c.route === "io-active" || (c.route === "io-pre" && arch)) return "Preconstruction lead";
+  if (/school/i.test(c.kind)) return arch ? "Capital projects" : "Purchasing";
+  return "Capital projects";
+}
+function leadFrom(c) {
+  const builders = c.route === "io-active" || (c.route === "io-pre" && doc.mode === "architect");
+  const org = builders ? "The builder teams going after it" : c.route === "io-plan" ? c.title.split(/\s+-\s+/)[0] : c.owner || "The owner";
+  const l = { title: c.title, kind: c.kind, route: c.route, owner: c.owner, place: c.place, budget: c.budget, whyNow: `${c.stage}. ${c.why}`, whyStatus: "unverified", fit: "", fitStatus: "unverified", contactOrg: org, contactTeam: teamFor(c), contactNote: "", contactPage: "", contactLabel: "", contactStatus: "unverified", sourceUrl: c.sourceUrl, sourceLabel: c.sourceLabel, checked: today() };
+  const m = draftEmail(doc, l);
+  return { ...l, emailSubject: m.subject, emailBody: m.body };
+}
+function leadsCard() {
+  const leads = doc.leads || (doc.leads = []);
+  const pool = (CANDIDATES[doc.mode] || []).filter((c) => !leads.some((l) => l.title === c.title));
+  const picker = h("select", { "aria-label": "Add a project from Ontario's plans", disabled: leads.length >= LEAD_LIMIT ? true : null, onchange: (e) => { const c = pool.find((x) => x.id === e.target.value); if (c) { leads.push(leadFrom(c)); dirty = true; buildForm(); } } },
+    h("option", { value: "", text: leads.length >= LEAD_LIMIT ? "Three projects picked" : `Add a project from Ontario's plans (${pool.length})` }), pool.map((c) => h("option", { value: c.id, text: `${c.title} · ${c.place}${c.budget ? " · " + c.budget : ""}` })));
+  const items = leads.map((l, n) => h("details", { class: "proj", open: n === 0 ? true : null },
+    h("summary", { text: `Project ${n + 1}: ${l.title || "untitled"}` }),
+    h("div", { class: "grid2" },
+      text(`leads.${n}.title`, "Title", { wide: true }),
+      text(`leads.${n}.owner`, "Owner"), text(`leads.${n}.place`, "Where"),
+      text(`leads.${n}.budget`, "Budget", { hint: "only if published" }), text(`leads.${n}.checked`, "Source checked on", { type: "date" }),
+      text(`leads.${n}.sourceUrl`, "Public source", { type: "url", ph: "https://" }), text(`leads.${n}.sourceLabel`, "Source name"),
+      withStatus(`leads.${n}.whyNow`, `leads.${n}.whyStatus`, "Why now", { wide: true, area: true }),
+      withStatus(`leads.${n}.fit`, `leads.${n}.fitStatus`, "Why it fits this firm", { wide: true, area: true, hint: "use their own projects" }),
+      withStatus(`leads.${n}.contactOrg`, `leads.${n}.contactStatus`, "Who to contact", { wide: true }),
+      text(`leads.${n}.contactTeam`, "Ask for"), text(`leads.${n}.contactPage`, "Their public contact or bid page", { type: "url", ph: "https://" }), text(`leads.${n}.contactLabel`, "What that page is", { ph: "e.g. Contractor prequalification on MERX" }),
+      text(`leads.${n}.contactNote`, "Contact note", { wide: true, ph: "Optional, for example a prequalification that is open" }),
+      text(`leads.${n}.emailSubject`, "Email subject", { wide: true }),
+      text(`leads.${n}.emailBody`, "First email", { wide: true, area: true }),
+      h("div", { class: "acts f wide" },
+        h("button", { class: "btn", type: "button", onclick: () => { const m = draftEmail(doc, l); l.emailSubject = m.subject; l.emailBody = m.body; dirty = true; buildForm(); toast("Email redrafted"); } }, "Redraft email"),
+        h("button", { class: "btn", type: "button", onclick: () => { leads.splice(n, 1); dirty = true; buildForm(); } }, "Remove")))));
+  return h("section", { class: "card" }, h("h2", { text: "Projects worth their time" }),
+    h("p", { class: "hint", text: "Pick up to three from Ontario's published plans. The email drafts itself. Write why it fits from their own work, and check each line against its source." }),
+    h("div", { class: "grid2" }, h("div", { class: "f wide" }, picker), text("leadIntro", "Opening line", { wide: true, ph: "Optional. The default says what the page is" })),
+    h("div", { style: "margin-top:12px" }, items,
+      leads.length < LEAD_LIMIT ? h("button", { class: "btn", type: "button", style: "margin-top:10px", onclick: () => { leads.push({ title: "", kind: "", route: "owner", whyStatus: "unverified", fitStatus: "unverified", contactStatus: "unverified", checked: today(), emailSubject: "", emailBody: "" }); dirty = true; buildForm(); } }, "Add a project by hand") : null));
+}
 function internalCard() {
   return h("section", { class: "card internal" }, h("h2", { text: "Internal" }), h("p", { class: "hint", text: "Why this prospect fits, and what you checked where. None of this goes in the export." }),
     h("div", { class: "grid2" },
@@ -243,7 +286,7 @@ function exportCard() {
 }
 function buildForm() {
   $("modeSeg").replaceChildren(...Object.entries(MODES).map(([id, m]) => h("button", { type: "button", "aria-pressed": String(doc.mode === id), onclick: () => { if (doc.mode !== id) guarded("mode-" + id, () => { doc = blank(id); draftId = ""; buildForm(); })(); }, text: m.label })));
-  $("form").replaceChildren(inputsCard(), ...(doc.mode === "architect" ? architectCards() : gcCards()), internalCard(), exportCard());
+  $("form").replaceChildren(inputsCard(), leadsCard(), ...(doc.mode === "architect" ? architectCards() : gcCards()), internalCard(), exportCard());
   changed(true);
 }
 

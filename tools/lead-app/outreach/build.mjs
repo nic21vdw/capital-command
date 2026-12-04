@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { exportHtml, renderExport } from "./render.mjs";
+import { loadSources, ontarioPipeline } from "../ontario.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
@@ -11,11 +12,18 @@ export async function loadExamples() {
   return { architect, gc };
 }
 
+const routeOf = (item) => (!item.id.startsWith("io-") ? "owner" : /^Active/.test(item.stage) ? "io-active" : /^Pre-procurement/.test(item.stage) ? "io-pre" : "io-plan");
+export async function loadCandidates(sources) {
+  const src = sources || (await loadSources());
+  const pick = (role) => ontarioPipeline(role, src).map((item) => ({ id: item.id, kind: item.kind, title: item.title, owner: item.owner, place: item.place, budget: item.budget, stage: item.stage, why: item.why, route: routeOf(item), sourceUrl: item.sourceUrl, sourceLabel: item.id.startsWith("io-") ? "Infrastructure Ontario Market Update" : "Ontario Builds" }));
+  return { architect: pick("architect"), gc: pick("gc") };
+}
+
 export async function buildEditor() {
-  const [template, render, examples] = await Promise.all([readFile(join(HERE, "editor.html"), "utf8"), readFile(join(HERE, "render.mjs"), "utf8"), loadExamples()]);
+  const [template, render, examples, candidates] = await Promise.all([readFile(join(HERE, "editor.html"), "utf8"), readFile(join(HERE, "render.mjs"), "utf8"), loadExamples(), loadCandidates()]);
   const code = render.replace(/^export\s+/gm, "");
-  if (template.split("/*RENDER*/").length !== 2 || template.split("/*EXAMPLES*/null").length !== 2) throw new Error("editor.html is missing a slot");
-  return template.replace("/*RENDER*/", () => code).replace("/*EXAMPLES*/null", () => json(examples));
+  if (["/*RENDER*/", "/*EXAMPLES*/null", "/*CANDIDATES*/null"].some((slot) => template.split(slot).length !== 2)) throw new Error("editor.html is missing a slot");
+  return template.replace("/*RENDER*/", () => code).replace("/*EXAMPLES*/null", () => json(examples)).replace("/*CANDIDATES*/null", () => json(candidates));
 }
 
 export function buildExport(doc) {
