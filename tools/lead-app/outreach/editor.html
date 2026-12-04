@@ -1,0 +1,310 @@
+<title>Outreach Template</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700&display=swap">
+<style>
+:root { color-scheme: dark; --bg: #0a1628; --bg2: #0e1d33; --ink: #f4f8ff; --ink2: #c9d6e8; --muted: #8fa3bd; --line: rgba(255,255,255,.12); --line2: rgba(255,255,255,.2); --glass: rgba(255,255,255,.06); --blue: #4da6ff; --blue-soft: rgba(77,166,255,.16); --blue-edge: rgba(77,166,255,.45); --gold: #f2c25b; --gold-ink: #2a1d00; --gold-soft: rgba(242,194,91,.12); --gold-line: rgba(242,194,91,.45); --ok: #7ff0a8; --hot: #ff9a8a; --r: 16px; }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(900px 500px at 85% -10%, rgba(56,140,255,.18), transparent 70%) no-repeat, var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 44px 44px; z-index: 0; }
+.wrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: rgba(12,24,44,.72); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-bottom: 1px solid var(--line); }
+.topline { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-block: 12px; }
+.mark { font-weight: 800; font-size: 19px; letter-spacing: -.01em; } .mark span { color: var(--blue); }
+.byline { color: var(--muted); font-size: 13.5px; }
+.tag { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); background: var(--gold-soft); border: 1px solid var(--gold-line); border-radius: 999px; padding: 3px 9px; }
+.spacer { flex: 1; }
+h1, h2, h3 { font-family: Outfit, Inter, system-ui, sans-serif; margin: 0; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(26px, 3.4vw, 36px); }
+.intro { padding-block: 22px 8px; display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; }
+.intro p { margin: 6px 0 0; color: var(--ink2); max-width: 64ch; }
+.seg { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line2); border-radius: 999px; background: var(--glass); }
+.seg button { border: 0; background: transparent; color: var(--ink2); font: 600 14px Inter, sans-serif; border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--blue-soft); color: #fff; box-shadow: inset 0 0 0 1px var(--blue-edge); }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(159,208,255,.6); background: transparent; color: var(--ink); font: 600 14px Inter, sans-serif; border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; text-decoration: none; }
+.btn:hover { background: rgba(159,208,255,.1); }
+.btn.gold { background: linear-gradient(180deg, #ffe39a, var(--gold)); color: var(--gold-ink); border-color: transparent; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 22px; padding-block: 16px 60px; align-items: start; }
+@media (max-width: 1060px) { .cols { grid-template-columns: 1fr; } }
+.form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--glass); border: 1px solid var(--line); border-radius: var(--r); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); padding: 16px; min-width: 0; }
+.card h2 { font-size: 18px; margin-bottom: 4px; }
+.card > p.hint { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+.card.internal { border-color: var(--gold-line); background: linear-gradient(180deg, var(--gold-soft), transparent 60%), var(--glass); }
+.card.internal h2::after { content: "Never exported"; margin-left: 10px; font: 700 11px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); vertical-align: middle; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+.f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.f.wide { grid-column: 1 / -1; }
+.f > span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.f > span em { font-style: normal; font-weight: 400; }
+input[type=text], input[type=url], input[type=date], textarea, select { width: 100%; background: rgba(6,14,28,.6); color: var(--ink); border: 1px solid var(--line2); border-radius: 10px; padding: 9px 11px; font: 14px/1.45 Inter, system-ui, sans-serif; min-height: 40px; }
+textarea { min-height: 76px; resize: vertical; }
+textarea.rows { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; min-height: 96px; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--blue-edge); outline-offset: 1px; }
+.row { display: flex; gap: 8px; align-items: end; }
+.row > .f { flex: 1; }
+.row.wide { grid-column: 1 / -1; }
+.row select { width: 130px; flex: none; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--ink2); }
+.check input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--blue); flex: none; }
+details.proj { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: rgba(6,14,28,.35); }
+details.proj + details.proj { margin-top: 10px; }
+details.proj summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 8px; }
+details.proj summary::after { content: "+"; color: var(--muted); } details.proj[open] summary::after { content: "\2013"; }
+details.proj .grid2 { margin-top: 10px; }
+.problems { margin: 0; padding: 10px 12px 10px 30px; border-radius: 12px; border: 1px solid rgba(255,154,138,.35); background: rgba(255,154,138,.08); color: var(--ink2); font-size: 13.5px; }
+.problems li { margin-top: 2px; }
+.ready { color: var(--ok); font-weight: 600; font-size: 14px; }
+.side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 1060px) { .side { position: static; } }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.preview { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); max-height: calc(100vh - 230px); overflow-y: auto; background: #eef2f6; }
+@media (max-width: 1060px) { .preview { max-height: none; } }
+.note { color: var(--muted); font-size: 12.5px; margin: 0; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; transition: .25s; background: #10233f; border: 1px solid var(--line2); color: var(--ink); padding: 10px 16px; border-radius: 999px; z-index: 9; font-size: 14px; pointer-events: none; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.drafts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.drafts select { width: auto; min-width: 200px; }
+</style>
+
+<div class="top"><div class="wrap topline">
+  <div class="mark">Co<span>Lateral</span></div><div class="byline">Outreach Template</div><span class="tag">Private workspace</span>
+  <div class="spacer"></div>
+  <div class="drafts" id="drafts"></div>
+</div></div>
+
+<div class="wrap">
+  <div class="intro">
+    <div><h1>Make a give-first sheet for one prospect</h1><p>Fill the few inputs, check every fact against its source, then export. The export holds only this prospect's approved content. Fit notes and source checks stay here.</p></div>
+    <div class="seg" role="group" aria-label="Mode" id="modeSeg"></div>
+  </div>
+  <div class="cols">
+    <div class="form" id="form"></div>
+    <div class="side">
+      <div class="acts" id="acts"></div>
+      <div id="status"></div>
+      <div class="preview" id="preview" aria-label="Export preview"></div>
+      <p class="note">This is exactly what the export contains. Nothing is sent or published from here.</p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+/*RENDER*/
+const EXAMPLES = /*EXAMPLES*/null;
+const $ = (id) => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "checked" || k === "value") el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2000); };
+const today = () => new Date().toISOString().slice(0, 10);
+const slugOf = (t) => String(t || "prospect").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "prospect";
+
+function blank(mode) {
+  const base = { mode, fictional: false, approved: false, quietLine: true, inputs: { firmUrl: "", firmName: "", sector: "", geography: "" }, internal: { fitNotes: "", sourceChecks: [] } };
+  if (mode === "architect") return { ...base, intro: "", focus: { text: "", url: "" }, projects: [0, 1, 2].map(() => ({ name: "", client: "", clientSource: "", location: "", year: "", role: "", scope: "", proof: "", status: { role: "unverified", scope: "unverified", proof: "unverified" }, citations: [], image: {} })), placeholders: true };
+  return { ...base, opportunity: { title: "", owner: "", location: "", reference: "", closes: "", delivery: "", sourceUrl: "", checked: today(), summary: "", status: { owner: "unverified", location: "unverified", reference: "unverified", closes: "unverified", delivery: "unverified" } }, fit: { text: "", status: "unverified" }, addenda: [], addendaNote: "", gates: [], confirm: [], reference: { include: false, reason: "", text: "", status: "unverified", url: "" } };
+}
+let doc = blank("architect");
+let dirty = false;
+let armed = "";
+function guarded(key, run) {
+  return () => {
+    if (!dirty || armed === key) { armed = ""; dirty = false; run(); return; }
+    armed = key; toast("Unsaved edits. Press again to discard them."); setTimeout(() => { if (armed === key) armed = ""; }, 4000);
+  };
+}
+let draftId = "";
+
+function getPath(path) { return path.split(".").reduce((o, k) => (o == null ? o : o[k]), doc); }
+function setPath(path, value) {
+  const keys = path.split(".");
+  let o = doc;
+  for (const k of keys.slice(0, -1)) { if (o[k] == null || typeof o[k] !== "object") o[k] = /^\d+$/.test(k) ? [] : {}; o = o[k]; }
+  o[keys[keys.length - 1]] = value;
+}
+const ROWS = {
+  citations: ["label", "url", "checked"],
+  addenda: ["doc", "date", "change", "trades", "url", "status"],
+  gates: ["gate", "state", "detail", "url"],
+  confirm: ["text", "url"],
+  sourceChecks: ["source", "url", "checked", "note"]
+};
+const rowsText = (arr, keys) => (Array.isArray(arr) ? arr : []).map((r) => keys.map((k) => r[k] ?? "").join(" | ").replace(/(\s\|\s)+$/, "")).join("\n");
+
+function text(path, label, opts = {}) {
+  const el = h(opts.area ? "textarea" : "input", { type: opts.area ? null : opts.type || "text", placeholder: opts.ph || "", value: getPath(path) ?? "", oninput: (e) => { setPath(path, e.target.value); changed(); } });
+  if (opts.area) el.value = getPath(path) ?? "";
+  return h("label", { class: "f" + (opts.wide ? " wide" : "") }, h("span", {}, label, opts.hint ? h("em", { text: " " + opts.hint }) : null), el);
+}
+function statusSel(path) {
+  return h("select", { "aria-label": "Status", onchange: (e) => { setPath(path, e.target.value); changed(); } },
+    h("option", { value: "unverified", text: "To confirm", selected: getPath(path) !== "verified" ? true : null }),
+    h("option", { value: "verified", text: "Checked", selected: getPath(path) === "verified" ? true : null }));
+}
+function withStatus(path, statusPath, label, opts) { return h("div", { class: "row" + (opts && opts.wide ? " wide" : "") }, text(path, label, { ...opts, wide: false }), statusSel(statusPath)); }
+function rows(path, kind, label, hint) {
+  const keys = ROWS[kind];
+  const el = h("textarea", { class: "rows", placeholder: keys.join(" | "), oninput: (e) => { setPath(path, parseRows(e.target.value, keys)); changed(); } });
+  el.value = rowsText(getPath(path), keys);
+  return h("label", { class: "f wide" }, h("span", {}, label, h("em", { text: " " + hint })), el);
+}
+function check(path, label) { return h("label", { class: "check" }, h("input", { type: "checkbox", checked: getPath(path) === true, onchange: (e) => { setPath(path, e.target.checked); changed(); } }), h("span", { text: label })); }
+
+function inputsCard() {
+  const arch = doc.mode === "architect";
+  return h("section", { class: "card" }, h("h2", { text: "Inputs" }), h("p", { class: "hint", text: "Keep it small. Everything else comes from the firm's own site or the official posting." }),
+    h("div", { class: "grid2" },
+      text("inputs.firmUrl", "Firm URL", { type: "url", ph: "https://" }),
+      text("inputs.firmName", "Firm name"),
+      text("inputs.sector", arch ? "Sector" : "Trade or sector", { ph: arch ? "K-12 Education" : "General contractor, institutional" }),
+      text("inputs.geography", "Geography", { ph: "Eastern Ontario" }),
+      arch ? null : text("opportunity.sourceUrl", "Opportunity or package link", { type: "url", ph: "https://", hint: "the official posting, one you or the firm picked", wide: true })));
+}
+function architectCards() {
+  const projects = doc.projects.map((p, n) => h("details", { class: "proj", open: n === 0 ? true : null },
+    h("summary", { text: `Project ${n + 1}${p.name ? ": " + p.name : ""}` }),
+    h("div", { class: "grid2" },
+      text(`projects.${n}.name`, "Project name", { wide: true }),
+      text(`projects.${n}.location`, "Location"),
+      text(`projects.${n}.year`, "Completed", { ph: "Completed 2025" }),
+      text(`projects.${n}.client`, "Client", { hint: "only if a public page names it" }),
+      text(`projects.${n}.clientSource`, "Page that names the client", { type: "url", ph: "https://" }),
+      withStatus(`projects.${n}.role`, `projects.${n}.status.role`, "Firm role", { wide: true }),
+      withStatus(`projects.${n}.scope`, `projects.${n}.status.scope`, "Scope", { wide: true }),
+      withStatus(`projects.${n}.proof`, `projects.${n}.status.proof`, "One concrete proof point", { wide: true }),
+      rows(`projects.${n}.citations`, "citations", "Citations", "one per line: label | https link | checked date"),
+      text(`projects.${n}.image.url`, "Permission-cleared image link", { type: "url", ph: "https://", hint: "blank keeps the placeholder" }),
+      text(`projects.${n}.image.credit`, "Image credit"),
+      h("div", { class: "f wide" }, check(`projects.${n}.image.permission`, "The firm or photographer cleared this image for use")))));
+  return [
+    h("section", { class: "card" }, h("h2", { text: "Selected work" }), h("p", { class: "hint", text: "Three completed projects from the firm's site or other public sources. Never invent credits, fees, outcomes or client names." }),
+      h("div", { class: "grid2" },
+        text("intro", "Opening line", { area: true, wide: true }),
+        text("focus.text", "Focus", { wide: true, hint: "optional: one target market, or one pursuit" }),
+        text("focus.url", "Pursuit link", { type: "url", ph: "https://", hint: "add the official link only for a verified pursuit", wide: true }),
+        h("div", { class: "f wide" }, check("placeholders", "Show image placeholders (untick to fit one page)"))),
+      h("div", { style: "margin-top:12px" }, projects))
+  ];
+}
+function gcCards() {
+  return [
+    h("section", { class: "card" }, h("h2", { text: "The opportunity" }), h("p", { class: "hint", text: "One opportunity the firm gave you or one official posting you reviewed. Not a feed." }),
+      h("div", { class: "grid2" },
+        text("opportunity.title", "Title", { wide: true }),
+        withStatus("opportunity.owner", "opportunity.status.owner", "Owner", { wide: true }),
+        withStatus("opportunity.location", "opportunity.status.location", "Location", { wide: true }),
+        withStatus("opportunity.reference", "opportunity.status.reference", "Reference no.", { wide: true }),
+        withStatus("opportunity.closes", "opportunity.status.closes", "Closes", { wide: true }),
+        withStatus("opportunity.delivery", "opportunity.status.delivery", "Delivery", { wide: true, ph: "Stipulated price, CCDC 2" }),
+        text("opportunity.checked", "Checked on", { type: "date" }),
+        text("opportunity.summary", "Summary", { area: true, wide: true }),
+        withStatus("fit.text", "fit.status", "Scope fit", { wide: true, area: true }))),
+    h("section", { class: "card" }, h("h2", { text: "Three bid checks" }), h("p", { class: "hint", text: "Cite the posting, the sheets and the addenda. Leave a field blank and the export says it is not stated." }),
+      h("div", { class: "grid2" },
+        rows("addenda", "addenda", "1. Drawings and addenda", "document | issued | what changed | trades affected | https link | to confirm (optional)"),
+        text("addendaNote", "Note on addenda", { wide: true, ph: "Say if none were issued, or what may still come" }),
+        rows("gates", "gates", "2. Gates", "gate | Required, Not required or Unconfirmed | detail | https link"),
+        rows("confirm", "confirm", "3. Confirm before deciding to bid", "item | https link (optional)"))),
+    h("section", { class: "card" }, h("h2", { text: "Reference" }), h("p", { class: "hint", text: "Only when the package asks for it or it clearly helps." }),
+      h("div", { class: "grid2" },
+        h("div", { class: "f wide" }, check("reference.include", "Add a reference project or qualification paragraph")),
+        text("reference.reason", "Why it is needed", { wide: true, ph: "Instructions to bidders, item 4.2, ask for two similar projects" }),
+        withStatus("reference.text", "reference.status", "Reference", { wide: true, area: true }),
+        text("reference.url", "Reference source", { type: "url", ph: "https://", wide: true })))
+  ];
+}
+function internalCard() {
+  return h("section", { class: "card internal" }, h("h2", { text: "Internal" }), h("p", { class: "hint", text: "Why this prospect fits, and what you checked where. None of this goes in the export." }),
+    h("div", { class: "grid2" },
+      text("internal.fitNotes", "Fit notes", { area: true, wide: true }),
+      rows("internal.sourceChecks", "sourceChecks", "Source checks", "source | https link | checked date | what you checked")));
+}
+function exportCard() {
+  return h("section", { class: "card" }, h("h2", { text: "Before export" }),
+    h("div", { style: "display:flex;flex-direction:column;gap:8px" },
+      check("quietLine", "Add the quiet CoLateral line offering a free walkthrough"),
+      check("approved", "Approved: every fact is checked against its source and this prospect may receive it")));
+}
+function buildForm() {
+  $("modeSeg").replaceChildren(...Object.entries(MODES).map(([id, m]) => h("button", { type: "button", "aria-pressed": String(doc.mode === id), onclick: () => { if (doc.mode !== id) guarded("mode-" + id, () => { doc = blank(id); draftId = ""; buildForm(); })(); }, text: m.label })));
+  $("form").replaceChildren(inputsCard(), ...(doc.mode === "architect" ? architectCards() : gcCards()), internalCard(), exportCard());
+  changed(true);
+}
+
+let pending = 0;
+function changed(fromBuild) { if (fromBuild !== true) dirty = true; cancelAnimationFrame(pending); pending = requestAnimationFrame(renderSide); }
+function currentExport() { return exportHtml(doc); }
+function renderSide() {
+  const { title, css, body } = renderExport(doc);
+  const host = $("preview");
+  const root = host.shadowRoot || host.attachShadow({ mode: "open" });
+  root.innerHTML = `<style>${css.replace(/:root/g, ":host").replace(/\bbody\{/, ".body{")}</style><div class="body">${body}</div>`;
+  const { problems } = currentExport();
+  $("status").replaceChildren(problems.length ? h("ul", { class: "problems" }, problems.map((p) => h("li", { text: p }))) : h("div", { class: "ready", text: "Ready to export." }));
+  const ok = !problems.length;
+  $("acts").replaceChildren(
+    h("button", { class: "btn gold", type: "button", disabled: ok ? null : true, onclick: () => download() }, "Download export"),
+    h("button", { class: "btn", type: "button", onclick: guarded("example", () => { doc = clone(EXAMPLES[doc.mode]); draftId = ""; buildForm(); toast("Fictional example loaded"); }) }, "Load fictional example"),
+    h("button", { class: "btn", type: "button", onclick: guarded("blank", () => { doc = blank(doc.mode); draftId = ""; buildForm(); }) }, "Start blank"));
+  document.title = "Outreach Template";
+  void title;
+}
+const fileName = () => `${slugOf(doc.inputs?.firmName)}-${doc.mode === "architect" ? "selected-work" : "bid-readiness"}.html`;
+async function download() {
+  const { html, problems } = currentExport();
+  if (problems.length) return toast("Fix the list first");
+  const dl = await DL;
+  if (!dl) return copyHtml("Download is not available here, so the export HTML was copied instead");
+  try { await dl.save({ filename: fileName(), data: new Blob([html], { type: "text/html" }) }); toast("Export saved"); }
+  catch (e) { if (e && e.code === "declined") toast("Download cancelled"); else copyHtml("Could not save, so the export HTML was copied instead"); }
+}
+function copyHtml(msg) {
+  const { html, problems } = currentExport();
+  if (problems.length) return toast("Fix the list first");
+  try { navigator.clipboard.writeText(html).then(() => toast(msg || "Export HTML copied"), () => toast("Copy was blocked by the browser")); } catch { toast("Copy was blocked by the browser"); }
+}
+
+const DL = (window.claude && window.claude.use) ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+const DB = (window.claude && window.claude.use) ? window.claude.use("db").catch(() => null) : Promise.resolve(null);
+let drafts = [];
+async function loadDrafts() {
+  const db = await DB;
+  if (!db) { $("drafts").replaceChildren(h("span", { class: "byline", text: "Drafts save when you are signed in." })); return; }
+  try { const snap = await db.collection("drafts").get(); drafts = snap.docs.map((d) => ({ id: d.id, ...d.data() })); }
+  catch { drafts = []; }
+  renderDrafts();
+}
+function renderDrafts() {
+  const sel = h("select", { "aria-label": "Saved drafts", onchange: (e) => { const d = drafts.find((x) => x.id === e.target.value); if (d) guarded("open-" + d.id, () => { doc = clone(d.doc); draftId = d.id; buildForm(); toast("Draft opened"); })(); } },
+    h("option", { value: "", text: drafts.length ? "Open a saved draft" : "No saved drafts" }), drafts.map((d) => h("option", { value: d.id, text: d.label, selected: d.id === draftId ? true : null })));
+  $("drafts").replaceChildren(sel, h("button", { class: "btn", type: "button", onclick: saveDraft }, "Save draft"));
+}
+async function saveDraft() {
+  const db = await DB;
+  if (!db) return toast("Sign in to save drafts");
+  const label = `${doc.inputs?.firmName || "Untitled"} · ${MODES[doc.mode].label}`;
+  draftId = draftId || `${doc.mode}-${slugOf(doc.inputs?.firmName)}-${Date.now().toString(36)}`;
+  try { await db.collection("drafts").doc(draftId).set({ label, mode: doc.mode, savedAt: new Date().toISOString(), doc: clone(doc) }); dirty = false; toast("Draft saved"); await loadDrafts(); }
+  catch { toast("Could not save the draft"); }
+}
+
+doc = clone(EXAMPLES.architect);
+buildForm();
+loadDrafts();
+})();
+</script>

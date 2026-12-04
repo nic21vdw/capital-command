@@ -1,0 +1,105 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { buildEditor, buildExport, buildExportFragment } from "../../../tools/lead-app/outreach/build.mjs";
+import { exportHtml, parseRows, validateDoc } from "../../../tools/lead-app/outreach/render.mjs";
+
+const dir = path.join(process.cwd(), "tools", "lead-app", "outreach", "examples");
+const load = (mode: string) => JSON.parse(readFileSync(path.join(dir, `${mode}-fictional.json`), "utf8"));
+
+describe("outreach exports", () => {
+  for (const mode of ["architect", "gc"]) {
+    it(`${mode}: the fictional example exports with no internal notes and no owner controls`, () => {
+      const doc = load(mode);
+      const html = buildExport(doc);
+      expect(html).toContain("Fictional sample");
+      expect(html).not.toContain(doc.internal.fitNotes);
+      for (const c of doc.internal.sourceChecks) expect(html).not.toContain(c.note);
+      expect(html).not.toMatch(/<(input|textarea|button|select|script)\b/i);
+      expect(html).not.toMatch(/drafts|Private workspace|Never exported/);
+      expect(html).not.toMatch(/—/);
+    });
+  }
+
+  it("marks unverified and missing details instead of hiding them", () => {
+    const doc = load("architect");
+    doc.projects[0].scope = "";
+    const { html } = exportHtml(doc);
+    expect(html).toContain("Not stated in the public record");
+    expect(html).toContain("to confirm");
+  });
+
+  it("refuses an invented client, an uncleared photo and a project with no citation", () => {
+    const doc = load("architect");
+    doc.projects[1].client = "Some Board";
+    doc.projects[2].image = { url: "https://example.com/p.jpg", permission: false };
+    doc.projects[0].citations = [];
+    const problems = validateDoc(doc);
+    expect(problems.join(" ")).toMatch(/client name needs the public page/);
+    expect(problems.join(" ")).toMatch(/placeholder unless the image is permission-cleared/);
+    expect(problems.join(" ")).toMatch(/at least one https citation/);
+    expect(() => buildExport(doc)).toThrow(/Export refused/);
+  });
+
+  it("needs an official source and a checked date for the GC brief, and no bid pricing", () => {
+    const doc = load("gc");
+    doc.opportunity.sourceUrl = "http://example.com/x";
+    doc.opportunity.checked = "";
+    doc.confirm.push({ text: "Our bid price of $1.2M is competitive", url: "" });
+    const problems = validateDoc(doc).join(" ");
+    expect(problems).toMatch(/official source link/);
+    expect(problems).toMatch(/checked/);
+    expect(problems).toMatch(/bid pricing/);
+  });
+
+  it("only adds a reference with a reason, and only exports once approved", () => {
+    const doc = load("gc");
+    doc.reference.reason = "";
+    doc.approved = false;
+    const problems = validateDoc(doc).join(" ");
+    expect(problems).toMatch(/say why/);
+    expect(problems).toMatch(/approved/);
+  });
+
+  it("refuses owner-only wording in the export", () => {
+    const doc = load("architect");
+    doc.intro = "Prepared by Nic at VB&S.";
+    expect(exportHtml(doc).problems.join(" ")).toMatch(/Owner-only wording/);
+  });
+
+  it("drops the quiet CoLateral line when it is switched off", () => {
+    const doc = load("gc");
+    doc.quietLine = false;
+    expect(buildExport(doc)).not.toContain("colateralai.com");
+  });
+
+  it("escapes values and keeps only https links", () => {
+    const doc = load("architect");
+    doc.projects[0].proof = '<img src=x onerror="alert(1)">';
+    doc.projects[0].citations.push({ label: "bad", url: "javascript:alert(1)" });
+    const { html } = exportHtml(doc);
+    expect(html).not.toContain("<img src=x");
+    expect(html).not.toContain("javascript:");
+  });
+
+  it("reads pipe rows", () => {
+    expect(parseRows("Addendum 1 | Jan 12 | Footings | Concrete | https://a.b\n\n", ["doc", "date", "change", "trades", "url"])).toEqual([{ doc: "Addendum 1", date: "Jan 12", change: "Footings", trades: "Concrete", url: "https://a.b" }]);
+  });
+});
+
+describe("outreach editor", () => {
+  it("builds with the renderer and both examples inlined", async () => {
+    const html = await buildEditor();
+    expect(html).not.toContain("/*RENDER*/");
+    expect(html).not.toContain("/*EXAMPLES*/");
+    expect(html).not.toMatch(/^export\s/m);
+    expect(html).toContain("Harbourline Builders (fictional)");
+    expect(html).toContain("Northbank Studio Architects (fictional)");
+  });
+
+  it("makes an artifact fragment with a title and no document skeleton", () => {
+    const frag = buildExportFragment(load("gc"));
+    expect(frag.startsWith("<title>")).toBe(true);
+    expect(frag).not.toMatch(/<!doctype|<html|<body/i);
+  });
+});

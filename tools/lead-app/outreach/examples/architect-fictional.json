@@ -1,0 +1,111 @@
+{
+  "mode": "architect",
+  "fictional": true,
+  "approved": true,
+  "quietLine": true,
+  "inputs": {
+    "firmUrl": "https://example.com/northbank-studio",
+    "firmName": "Northbank Studio Architects (fictional)",
+    "sector": "K-12 Education",
+    "geography": "Eastern Ontario"
+  },
+  "intro": "Three completed school projects where we were the architect inside an occupied building.",
+  "focus": {
+    "text": "Ontario school boards adding classrooms and child care to schools that stay open during construction.",
+    "url": ""
+  },
+  "projects": [
+    {
+      "name": "Cedar Hollow Public School Addition (fictional)",
+      "client": "Riverbend District School Board (fictional)",
+      "clientSource": "https://example.com/northbank-studio/projects/cedar-hollow",
+      "location": "Kemptville",
+      "year": "Completed 2025",
+      "role": "Prime consultant and architect of record",
+      "scope": "Eight-classroom addition, a new child care wing and a barrier-free main entrance.",
+      "proof": "Built in two summer phases while 420 students stayed in the school.",
+      "status": {
+        "role": "verified",
+        "scope": "verified",
+        "proof": "verified"
+      },
+      "citations": [
+        {
+          "label": "Firm project page: Cedar Hollow",
+          "url": "https://example.com/northbank-studio/projects/cedar-hollow",
+          "checked": "2026-12-04"
+        }
+      ],
+      "image": {}
+    },
+    {
+      "name": "St. Brigid Catholic Elementary Renewal (fictional)",
+      "client": "",
+      "clientSource": "",
+      "location": "Perth",
+      "year": "Completed 2024",
+      "role": "Architect, in association with a mechanical engineer",
+      "scope": "Interior renewal of 14 classrooms, new washrooms and a library refit.",
+      "proof": "Classroom renewal finished in one summer window, ready for the September start.",
+      "status": {
+        "role": "verified",
+        "scope": "verified",
+        "proof": "unverified"
+      },
+      "citations": [
+        {
+          "label": "Firm project page: St. Brigid",
+          "url": "https://example.com/northbank-studio/projects/st-brigid",
+          "checked": "2026-12-04"
+        }
+      ],
+      "image": {}
+    },
+    {
+      "name": "Glen Arbor Secondary Science Wing (fictional)",
+      "client": "Riverbend District School Board (fictional)",
+      "clientSource": "https://example.com/riverbend-dsb/news/glen-arbor-science-wing",
+      "location": "Brockville",
+      "year": "Completed 2023",
+      "role": "Architect of record",
+      "scope": "Six new science labs and a prep room in a 1960s secondary school.",
+      "proof": "Six labs opened for the September 2023 term, as the board's release states.",
+      "status": {
+        "role": "verified",
+        "scope": "verified",
+        "proof": "verified"
+      },
+      "citations": [
+        {
+          "label": "Board news release: Glen Arbor science wing",
+          "url": "https://example.com/riverbend-dsb/news/glen-arbor-science-wing",
+          "checked": "2026-12-04"
+        },
+        {
+          "label": "Firm project page: Glen Arbor",
+          "url": "https://example.com/northbank-studio/projects/glen-arbor",
+          "checked": "2026-12-04"
+        }
+      ],
+      "image": {}
+    }
+  ],
+  "internal": {
+    "fitNotes": "Strong school portfolio on their site, but nothing on health care yet. Lead with schools, not the hospital work they want.",
+    "sourceChecks": [
+      {
+        "source": "Firm project page: Cedar Hollow",
+        "url": "https://example.com/northbank-studio/projects/cedar-hollow",
+        "checked": "2026-12-04",
+        "note": "Student count of 420 is on the project page, second paragraph."
+      },
+      {
+        "source": "Firm project page: St. Brigid",
+        "url": "https://example.com/northbank-studio/projects/st-brigid",
+        "checked": "2026-12-04",
+        "note": "One summer window is implied by the photos, not stated. Marked to confirm."
+      }
+    ]
+  },
+  "placeholders": true
+}
