@@ -136,3 +136,13 @@ describe("exported client copy with two overlapping clients", () => {
     expect(() => buildClientCopy(template + "/*OPERATOR_START*/", first)).toThrow(/Unbalanced/);
   });
 });
+
+describe("three versions", () => {
+  const base: ClientProfile = { clientId: "t1", business: "Test Firm", niche: "Schools", region: "Ontario", keywords: "school" };
+  it("names the architect, contractor and internal builds", () => {
+    expect(buildClientCopy(template, { ...base, role: "architect" })).toContain("<title>Lead Magnet for Architects</title>");
+    expect(buildClientCopy(template, { ...base, role: "gc" })).toContain("<title>Lead Magnet for Contractors</title>");
+    expect(buildClientCopy(template, { ...base, role: "gc" }, { operator: true })).toContain("<title>Lead Magnet Internal</title>");
+    expect(buildClientCopy(template, { ...base, role: "architect" })).not.toContain("Internal");
+  });
+});

@@ -60,6 +60,8 @@ export function operatorData(profile) {
 }
 
 const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
+export const VERSION_TITLES = { architect: "Lead Magnet for Architects", gc: "Lead Magnet for Contractors", owner: "Lead Magnet for Owners", internal: "Lead Magnet Internal" };
+const TITLE_TAG = "<title>Lead Magnet</title>";
 
 export function buildClientCopy(template, profile, options = {}) {
   const problems = validateProfile(profile);
@@ -81,6 +83,7 @@ export function buildClientCopy(template, profile, options = {}) {
   if (leaked) throw new Error(`Owner-only text would ship to the client: ${leaked[0]}`);
   if (out.split(PROFILE_SLOT).length !== 2) throw new Error("Profile slot not found exactly once");
   out = out.replace(PROFILE_SLOT, () => json(recipientProfile(profile, shared)));
+  if (out.split(TITLE_TAG).length === 2) out = out.replace(TITLE_TAG, () => `<title>${options.operator ? VERSION_TITLES.internal : VERSION_TITLES[profile.role] || VERSION_TITLES.gc}</title>`);
   if (options.operator) {
     out = out.replace(OPERATOR_SLOT, () => json(operatorData(profile)));
     out = out.replace(OPERATOR_VALIDATE_SLOT, () => `const validateMatches = ${validateMatches.toString()};`);

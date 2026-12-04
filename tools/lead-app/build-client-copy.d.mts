@@ -13,3 +13,4 @@ export const REQUIRED_AUDIT: string[];
 export function validateAudit(audit: DiscoveryAudit): string[];
 export function buildDiscoveryAudit(source: string, audit: DiscoveryAudit): string;
 export const DISCOVERY_VALUE_LINE: string;
+export const VERSION_TITLES: Record<string, string>;
