@@ -1,0 +1,14 @@
+export const MODES: Record<"architect" | "gc", { label: string; title: (doc: Record<string, unknown>) => string }>;
+export const EXPORT_BLOCK: RegExp;
+export const QUIET_LINE: Record<"architect" | "gc", string>;
+export const EXPORT_CSS: string;
+export function httpsUrl(url: unknown): string;
+export function parseRows(text: string, keys: string[]): Record<string, string>[];
+export function validateDoc(doc: any): string[];
+export function renderExport(doc: any): { title: string; css: string; body: string };
+export function exportProblems(doc: any, html: string): string[];
+export function exportHtml(doc: any): { html: string; problems: string[] };
+export const LEAD_LIMIT: number;
+export const FONT_LINK: string;
+export function draftEmail(doc: any, lead: any): { subject: string; body: string };
+export function validateLeads(doc: any): string[];

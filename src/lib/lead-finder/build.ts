@@ -4,6 +4,7 @@ import type { Firm } from "@/lib/lead-finder/awards";
 import { buildSample, MIN_ITEMS, permitItems, tenderItems, type Permit, type SampleItem } from "@/lib/lead-finder/sample";
 import { principalHints, teaserPoints, type PrincipalHint, type TeaserPoint } from "@/lib/lead-finder/site";
 import { fitScore, sizeOf } from "@/lib/lead-finder/score";
+import { blendScore, buyability, isNumberedCompany, type Buyability } from "@/lib/lead-finder/buyability";
 
 export type CkanResource = { name?: string; url?: string; format?: string; last_modified?: string | null; created?: string | null; size?: number | null; datastore_active?: boolean; id?: string };
 
@@ -40,6 +41,7 @@ export type Lead = {
   websiteSource: "override" | "guessed" | "";
   teaser: TeaserPoint[] | null;
   principals: PrincipalHint[];
+  buyability: Buyability;
 };
 
 export type SiteFind = { site: SiteText; source: "override" | "guessed" };
@@ -49,6 +51,10 @@ export function bigFirms(firms: readonly Firm[]): { kept: Firm[]; dropped: Recor
   const kept: Firm[] = [];
   const dropped: Record<string, number> = {};
   for (const firm of firms) {
+    if (isNumberedCompany(firm.name)) {
+      dropped["numbered company, find the operating name"] = (dropped["numbered company, find the operating name"] ?? 0) + 1;
+      continue;
+    }
     const size = sizeOf(firm);
     if (size.keep) kept.push(firm);
     else {
@@ -62,6 +68,7 @@ export function bigFirms(firms: readonly Firm[]): { kept: Firm[]; dropped: Recor
 export function buildLead(firm: Firm, tenders: readonly Tender[], permits: readonly Permit[], today: string, found: SiteFind | null): Lead {
   const sample = buildSample([...tenderItems(tenders, firm, today), ...permitItems(permits, firm)]);
   const size = sizeOf(firm);
+  const buy = buyability(firm, found?.site ?? null);
   return {
     id: firm.id,
     name: firm.name,
@@ -69,7 +76,7 @@ export function buildLead(firm: Firm, tenders: readonly Tender[], permits: reado
     city: firm.place?.name ?? firm.city,
     lat: firm.place?.lat ?? null,
     lon: firm.place?.lon ?? null,
-    score: fitScore(firm, sample.items.length),
+    score: blendScore(fitScore(firm, sample.items.length), buy.score),
     size: { known: size.known, reason: size.reason, totalValue: firm.totalValue, largestValue: firm.largestValue, awardCount: firm.awardCount },
     awards: firm.awards,
     lastWon: firm.lastWon,
@@ -77,7 +84,8 @@ export function buildLead(firm: Firm, tenders: readonly Tender[], permits: reado
     website: found?.site.url ?? "",
     websiteSource: found?.source ?? "",
     teaser: found ? teaserPoints(found.site, firm) : null,
-    principals: found ? principalHints(found.site) : []
+    principals: found ? principalHints(found.site, firm.name) : [],
+    buyability: buy
   };
 }
 

@@ -1,3 +1,5 @@
+import { buyability } from "@/lib/lead-finder/buyability";
+import { planningSignals } from "@/lib/lead-finder/planning";
 import { describe, expect, it } from "vitest";
 import type { Tender } from "@/lib/prospecting/sample";
 import { distanceKm, placeForCity, placeInText } from "@/lib/lead-finder/places";
@@ -215,5 +217,95 @@ describe("who counts as an architect or GC (from the first real run)", () => {
   });
   it("does not read a heading as part of a principal's name", () => {
     expect(principalHints({ url: "", title: "", description: "", text: "LEADERSHIP Matt Swann, President. Control System Engineering President" })).toEqual([{ name: "Matt Swann", title: "President" }]);
+  });
+});
+
+describe("review of 2026-12-03: buyability, numbered companies, planning, quoted names", () => {
+  const firm = (over: Partial<Firm> = {}): Firm => ({ id: "x", name: "Acme Construction", role: "gc", city: "Ottawa", place: null, awards: [], lastWon: "2026-01-01", awardCount: 2, totalValue: 3_000_000, largestValue: 2_000_000, ...over });
+  const site = (text: string) => ({ url: "https://acme.ca", title: "Acme", description: "", text });
+
+  it("treats a numbered company as a holding entity, not a lead", async () => {
+    const { isNumberedCompany } = await import("@/lib/lead-finder/buyability");
+    expect(isNumberedCompany("1872087 Ontario Inc")).toBe(true);
+    expect(isNumberedCompany("2449214  ONTARIO INC O/A PREMIUM CON")).toBe(true);
+    expect(isNumberedCompany("Brawn Construction Ltd")).toBe(false);
+    const { kept, dropped } = bigFirms([firm({ name: "1872087 Ontario Inc", totalValue: 21_000_000, largestValue: 21_000_000 }), firm()]);
+    expect(kept.map((f) => f.name)).toEqual(["Acme Construction"]);
+    expect(Object.keys(dropped)).toContain("numbered company, find the operating name");
+  });
+
+  it("stays neutral and says so when the site was not read", async () => {
+    const { buyability } = await import("@/lib/lead-finder/buyability");
+    const result = buyability(firm(), null);
+    expect(result).toMatchObject({ score: 40, known: false, staffHint: null });
+    expect(result.reasons[0]).toMatch(/not read/);
+  });
+
+  it("rewards a 10 to 60 person firm that is hiring and penalises a large one", async () => {
+    const { buyability } = await import("@/lib/lead-finder/buyability");
+    const small = buyability(firm(), site("We are a team of 25 staff. Careers: we're hiring a project coordinator. Family owned since 1985."));
+    const large = buyability(firm(), site("We have 900 employees across Canada."));
+    expect(small.score).toBe(100);
+    expect(small.staffHint).toBe(25);
+    expect(large.score).toBe(15);
+  });
+
+  it("blends fit and buyability so size alone cannot reach the top", async () => {
+    const { blendScore } = await import("@/lib/lead-finder/buyability");
+    expect(blendScore(100, 40)).toBe(79);
+    expect(blendScore(80, 90)).toBe(84);
+  });
+
+  it("drops quoted names, other-company titles and any title three names share", () => {
+    const quoted = principalHints({ url: "", title: "", description: "", text: "“Great builder,” said Darren Entwistle, President of Telus. Meet Jane Doe, Principal." }, "Chmiel Architects");
+    expect(quoted).toEqual([{ name: "Jane Doe", title: "Principal" }]);
+    const three = principalHints({ url: "", title: "", description: "", text: "Courtney Turk, President. Dan Lanthier, President. Matt Swann, President." }, "Brawn Construction");
+    expect(three).toEqual([]);
+    const own = principalHints({ url: "", title: "", description: "", text: "Ann Lee, President of Brawn Construction." }, "Brawn Construction Ltd");
+    expect(own).toEqual([{ name: "Ann Lee", title: "President" }]);
+  });
+
+  it("keeps software architects and other provinces out of a sample", () => {
+    const base = { reference: "r", buyer: "PSPC", publishedAt: "2026-11-01", closesAt: "2099-01-01", status: "Open", url: "", categories: "SRV", topic: "" } as unknown as Tender;
+    expect(tenderFitsRole({ ...base, title: "GIS System Architect for MCE", regions: "Ottawa" }, "architect")).toBe(false);
+    expect(tenderFitsRole({ ...base, title: "Architectural design services for a library", regions: "Ontario" }, "architect")).toBe(true);
+    const itemsFor = tenderItems([{ ...base, title: "Timber Bastion Rehabilitation", categories: "CNST", regions: "*Canada | *British Columbia" }], firm(), "2026-12-03");
+    expect(itemsFor).toEqual([]);
+  });
+
+  it("reads planning applications by field pattern and probes what a real file contains", async () => {
+    const { planningSignals, probePlanning } = await import("@/lib/lead-finder/planning");
+    const rows = [{ "APPLICATION#": "25 1", APPLICATION_TYPE: "Site Plan", DATE_SUBMITTED: "2026-10-01", STREET_NUM: "10", STREET_NAME: "Main", STREET_TYPE: "St", DESCRIPTION: "New 6 storey building", APPLICANT: "Maple Homes", AGENT: "Doe Architects" }, { DESCRIPTION: "Old", DATE_SUBMITTED: "2020-01-01" }];
+    const signals = planningSignals(rows, "City open data", "https://example.test", "2026-01-01");
+    expect(signals).toHaveLength(1);
+    expect(signals[0]).toMatchObject({ applicant: "Maple Homes", agent: "Doe Architects", address: "10 Main St", reference: "25 1" });
+    expect(probePlanning(rows)).toMatchObject({ namesApplicant: true, namesAgent: true, rows: 2 });
+    expect(probePlanning([{ DESCRIPTION: "x" }])).toMatchObject({ namesApplicant: false, namesAgent: false });
+  });
+
+  it("reads a firm with three principals but still drops three presidents", () => {
+    const hints = principalHints({ url: "", title: "", description: "", text: "Jane Doe, Principal. Ravi Shah, Principal. Lee Chan, Principal." }, "Doe Architects");
+    expect(hints).toHaveLength(3);
+  });
+
+  it("does not read 10,000 people as a team of 0", () => {
+    const big = buyability({} as never, { url: "", title: "", description: "", text: "Over 10,000 people across Canada." });
+    expect(big.staffHint).toBeNull();
+    const small = buyability({} as never, { url: "", title: "", description: "", text: "A team of 25 people." });
+    expect(small.staffHint).toBe(25);
+  });
+
+  it("needs a hiring phrase near a coordination role, not a careers link and a job title", () => {
+    const nav = buyability({} as never, { url: "", title: "", description: "", text: "Careers. Our Project Manager is Sam." });
+    const hiring = buyability({} as never, { url: "", title: "", description: "", text: "We're hiring a project coordinator for our Ottawa office." });
+    expect(hiring.score).toBeGreaterThan(nav.score);
+  });
+
+  it("planning: takes the applicant name, not the applicant type, and reads slash dates", () => {
+    const rows = [{ APPLICANT_TYPE: "Individual", APPLICANT: "Rivera Holdings", AGENT_TYPE: "Arch", AGENT: "Rivera Architects", DATE_SUBMITTED: "10/01/2026", DESCRIPTION: "New school", STREET_NAME: "Main" }];
+    const out = planningSignals(rows, "t", "", "2026-01-01");
+    expect(out).toHaveLength(1);
+    expect(out[0].applicant).toBe("Rivera Holdings");
+    expect(out[0].agent).toBe("Rivera Architects");
   });
 });

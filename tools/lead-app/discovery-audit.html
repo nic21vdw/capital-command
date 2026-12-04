@@ -1,0 +1,274 @@
+<title>Discovery Audit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap">
+<style>
+:root {
+  --bg-a: #ffffff; --bg: #f1f7ff; --paper: #ffffff; --panel2: #eaf3fc; --ink: #152942; --ink2: #2f4a65; --muted: #46607a;
+  --line: #c9dcee; --line2: #a9c4de; --blue: #255c89; --blue-soft: #dcebfa;
+  --gold: #ffb45e; --gold-hi: #ffd28f; --gold-lo: #f6a448; --gold-edge: #f0a040; --gold-ink: #152942; --gold-soft: #fff1d9; --gold-text: #8a4f00;
+  --hot: #b4361f; --hot-soft: #fde7e1; --warn: #8a5a00; --warn-soft: #fff4dc; --ok: #1b6544; --ok-soft: #e3f1e9;
+  --hero-a: #233e54; --hero-b: #0b1b2c; --hero-ink: #f1f7ff; --hero-ink2: #d3e3f2; --hero-muted: #b2c8dc; --hero-blue: #9fd0ff;
+  --shadow: 0 1px 2px rgba(21,41,66,.06), 0 8px 24px rgba(21,41,66,.08);
+  --serif: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mark: "URW Bookman", "Bookman Old Style", Bookman, "Iowan Old Style", Georgia, serif;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg-a: #1a3247; --bg: #0b1b2c; --paper: #172b46; --panel2: #1f384d; --ink: #f1f7ff; --ink2: #d3e3f2; --muted: #b2c8dc;
+  --line: rgba(159,208,255,.22); --line2: rgba(159,208,255,.4); --blue: #9fd0ff; --blue-soft: rgba(159,208,255,.14);
+  --gold-soft: rgba(255,180,94,.16); --gold-text: #ffd9a6; --hot: #ff9a8a; --hot-soft: rgba(255,120,100,.16); --warn: #ffd9a6; --warn-soft: rgba(255,180,94,.14); --ok: #6fe3a8; --ok-soft: rgba(111,227,168,.14);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.28); color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg-a: #1a3247; --bg: #0b1b2c; --paper: #172b46; --panel2: #1f384d; --ink: #f1f7ff; --ink2: #d3e3f2; --muted: #b2c8dc;
+  --line: rgba(159,208,255,.22); --line2: rgba(159,208,255,.4); --blue: #9fd0ff; --blue-soft: rgba(159,208,255,.14);
+  --gold-soft: rgba(255,180,94,.16); --gold-text: #ffd9a6; --hot: #ff9a8a; --hot-soft: rgba(255,120,100,.16); --warn: #ffd9a6; --warn-soft: rgba(255,180,94,.14); --ok: #6fe3a8; --ok-soft: rgba(111,227,168,.14);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.28); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { scroll-padding-top: 24px; }
+body { background: linear-gradient(180deg, var(--bg-a), var(--bg) 900px) var(--bg); color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: var(--blue); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.wrap { max-width: 880px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.hero { position: relative; overflow: clip; isolation: isolate; color: var(--hero-ink); background: radial-gradient(120% 90% at 85% 0%, #2c5578 0%, transparent 55%), linear-gradient(170deg, var(--hero-a), var(--hero-b)); border-bottom: 1px solid rgba(159,208,255,.25); }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(159,208,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(159,208,255,.07) 1px, transparent 1px); background-size: 48px 48px; animation: grid 40s linear infinite; mask-image: linear-gradient(180deg, #000 30%, transparent); }
+.beam { position: absolute; z-index: -1; top: -30%; left: 64%; width: 260px; height: 170%; background: linear-gradient(180deg, rgba(255,214,150,.3), rgba(255,214,150,0) 72%); filter: blur(22px); transform-origin: 50% 0; animation: sway 12s ease-in-out infinite alternate; clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
+.pool { position: absolute; z-index: -1; width: 440px; height: 440px; border-radius: 50%; filter: blur(60px); opacity: .5; }
+.pool.a { background: #2f78b8; top: -160px; left: -140px; animation: driftA 18s ease-in-out infinite alternate; }
+.pool.b { background: #b9792a; bottom: -260px; right: -80px; opacity: .3; animation: driftB 22s ease-in-out infinite alternate; }
+.spark { position: absolute; z-index: -1; width: 11px; height: 11px; background: #ffe3b0; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); opacity: 0; animation: twinkle 5s ease-in-out infinite; }
+.spark.s1 { top: 20%; left: 60%; } .spark.s2 { top: 66%; left: 84%; animation-delay: 1.6s; } .spark.s3 { top: 34%; left: 93%; animation-delay: 2.8s; width: 8px; height: 8px; }
+.hero-in { padding-block: 24px 36px; display: flex; flex-direction: column; gap: 22px; }
+.topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mark { font-family: var(--mark); font-weight: 700; font-size: 20px; color: #fff; }
+.mark span { color: var(--hero-blue); }
+.mark em { font-family: var(--serif); font-style: normal; font-weight: 500; color: var(--gold-hi); margin-left: 8px; }
+.when { font-size: 14px; color: var(--hero-muted); }
+.eyebrow { font-weight: 700; font-size: 15px; color: var(--hero-blue); margin: 0 0 8px; }
+.hero h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.07; max-width: 20ch; }
+.sheen { background: linear-gradient(100deg, #ffd28f 15%, #fff6e2 35%, #ffb45e 55%, #ffd28f 80%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 7s ease-in-out infinite; }
+.lede { font-size: clamp(17px, 2vw, 19px); color: var(--hero-ink2); max-width: 54ch; margin: 12px 0 0; }
+.value { display: inline-flex; align-items: center; gap: 8px; margin: 16px 0 0; padding: 6px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: var(--gold-hi); background: rgba(255,180,94,.12); border: 1px solid rgba(255,180,94,.45); }
+.value::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile { position: relative; overflow: hidden; border-radius: var(--r); padding: 14px 16px; background: rgba(23,43,70,.72); border: 1px solid rgba(159,208,255,.28); color: var(--hero-ink); text-decoration: none; display: flex; flex-direction: column; gap: 2px; transition: transform .2s, border-color .2s; }
+.tile:hover { transform: translateY(-2px); border-color: rgba(159,208,255,.6); }
+.tile b { font-family: var(--serif); font-size: clamp(26px, 3.4vw, 36px); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 13.5px; color: var(--hero-ink2); line-height: 1.35; }
+.tile.gold { background: linear-gradient(135deg, var(--gold-hi), var(--gold-lo)); border-color: var(--gold-edge); color: var(--gold-ink); }
+.tile.gold span { color: #3a2a12; }
+.tile.gold::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); animation: glint 5.5s ease-in-out 1s infinite; }
+
+main { padding-block: 28px 64px; display: flex; flex-direction: column; gap: 34px; }
+.sample { background: var(--warn-soft); color: var(--ink); border: 1px dashed var(--gold-edge); border-radius: var(--r); padding: 12px 16px; font-size: 15px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { text-decoration: none; color: var(--ink2); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; font-size: 14px; font-weight: 600; }
+.toc a:hover { border-color: var(--line2); color: var(--ink); }
+.toc a span { color: var(--gold-text); margin-right: 6px; font-variant-numeric: tabular-nums; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.sh { display: flex; flex-direction: column; gap: 4px; }
+.sh .no { font-family: var(--serif); font-weight: 600; font-size: 14px; color: var(--gold-text); letter-spacing: .06em; text-transform: uppercase; }
+.sh h2 { font-size: clamp(25px, 3.4vw, 32px); line-height: 1.15; }
+.sh p { margin: 0; color: var(--muted); max-width: 64ch; }
+.short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: s; }
+.short li { counter-increment: s; position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px 14px 60px; box-shadow: var(--shadow); font-size: 17px; }
+.short li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--serif); font-weight: 700; color: var(--gold-ink); background: linear-gradient(135deg, var(--gold-hi), var(--gold-lo)); }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; box-shadow: var(--shadow); min-width: 0; }
+.card h3 { font-size: 18px; margin-bottom: 8px; }
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.brow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 15px; }
+.brow b { font-weight: 600; overflow-wrap: anywhere; }
+.brow .v { font-variant-numeric: tabular-nums; color: var(--ink2); white-space: nowrap; font-size: 14px; }
+.bar { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold-hi), var(--gold-lo)); transform-origin: left; animation: growx 1s .2s cubic-bezier(.2,.8,.2,1) both; }
+.jobs { margin: 0; padding-left: 20px; color: var(--ink2); }
+.jobs li + li { margin-top: 4px; }
+.cta { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; text-decoration: none; font-weight: 700; color: var(--gold-ink); background: linear-gradient(135deg, var(--gold-hi), var(--gold-lo)); border: 1px solid var(--gold-edge); border-radius: 999px; padding: 10px 18px; position: relative; overflow: hidden; }
+.cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); animation: glint 5.5s ease-in-out 2s infinite; }
+.finds { display: flex; flex-direction: column; gap: 14px; }
+.find { background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--line2); border-radius: var(--r); padding: 16px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.find.high { border-left-color: var(--gold); }
+.find.medium { border-left-color: var(--blue); }
+.ftop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.find h3 { font-size: 19px; line-height: 1.25; }
+.chip { flex: none; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: var(--panel2); color: var(--ink2); white-space: nowrap; }
+.chip.high { background: var(--gold-soft); color: var(--gold-text); }
+.chip.medium { background: var(--blue-soft); color: var(--blue); }
+.part { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 14px; }
+.part > span { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding-top: 3px; }
+.part > div { color: var(--ink2); min-width: 0; overflow-wrap: anywhere; }
+.part ol { margin: 0; padding-left: 20px; }
+.part ol li + li { margin-top: 3px; }
+.basis { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; overflow-wrap: anywhere; }
+.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; counter-reset: f; }
+.flow li { counter-increment: f; position: relative; background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: var(--r); padding: 14px 14px 12px; box-shadow: var(--shadow); min-width: 0; }
+.flow li::before { content: counter(f); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; margin-bottom: 8px; font-family: var(--serif); font-weight: 700; font-size: 14px; color: var(--gold-ink); background: linear-gradient(135deg, var(--gold-hi), var(--gold-lo)); }
+.flow b { display: block; font-size: 16px; line-height: 1.3; }
+.flow p { margin: 4px 0 0; font-size: 14.5px; color: var(--ink2); line-height: 1.45; }
+.mapnote { background: var(--blue-soft); color: var(--ink2); border-radius: var(--r); padding: 12px 16px; font-size: 15px; }
+.plan { list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; gap: 12px; }
+.plan::before { content: ""; position: absolute; left: 15px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(180deg, var(--gold), var(--line)); }
+.plan li { position: relative; padding-left: 46px; }
+.plan li::before { content: ""; position: absolute; left: 8px; top: 18px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 3px solid var(--gold); }
+.plan .card { padding: 12px 16px; }
+.plan .w { font-size: 13px; font-weight: 700; color: var(--gold-text); text-transform: uppercase; letter-spacing: .05em; }
+.plan b { display: block; font-size: 17px; }
+.plan p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.not { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.not ul { margin: 0; padding-left: 20px; color: var(--ink2); }
+.not p { margin: 0; color: var(--ink2); }
+.foot { border-top: 1px solid var(--line); padding-top: 16px; font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.foot ul { margin: 0; padding-left: 18px; }
+.empty { border: 1px dashed var(--line2); border-radius: var(--r); padding: 28px 20px; text-align: center; color: var(--muted); background: var(--paper); }
+.empty b { display: block; color: var(--ink); font-family: var(--serif); font-size: 20px; margin-bottom: 4px; }
+.enter > * { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n, 0) * 70ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes growx { from { transform: scaleX(0); } }
+@keyframes sway { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@keyframes driftA { to { transform: translate3d(12vw, 6vh, 0) scale(1.1); } }
+@keyframes driftB { to { transform: translate3d(-10vw, -8vh, 0) scale(.92); } }
+@keyframes twinkle { 0%, 50%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 68% { opacity: 1; transform: scale(1.15) rotate(45deg); } 86% { opacity: 0; transform: scale(.4) rotate(90deg); } }
+@keyframes sheen { 0%, 18% { background-position: 100% 50%; } 58%, 100% { background-position: 0% 50%; } }
+@keyframes glint { 0% { transform: translateX(-130%); } 38%, 100% { transform: translateX(130%); } }
+@keyframes grid { to { background-position: 48px 48px, 48px 48px; } }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cols { grid-template-columns: minmax(0, 1fr); } .part { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<header class="hero">
+  <i class="beam" aria-hidden="true"></i><i class="pool a" aria-hidden="true"></i><i class="pool b" aria-hidden="true"></i>
+  <i class="spark s1" aria-hidden="true"></i><i class="spark s2" aria-hidden="true"></i><i class="spark s3" aria-hidden="true"></i>
+  <div class="wrap hero-in" id="hero">
+    <div class="topline"><div class="mark">Co<span>Lateral</span><em>Discovery Audit</em></div><div class="when" id="when"></div></div>
+    <div><p class="eyebrow" id="forWho">Prepared for your firm</p><h1 id="headline">How to win more work.</h1><p class="lede" id="lede">Built from public information only: tenders, awards, permits and your own website.</p><p class="value" id="value" hidden></p></div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</header>
+<main class="wrap" id="view"></main>
+<script>window.__AUDIT__=/*AUDIT*/null;</script>
+<script>
+(() => {
+  const A = window.__AUDIT__ || null;
+  const $ = (id) => document.getElementById(id);
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === "text") el.textContent = String(v);
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : String(v));
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+    return el;
+  }
+  const safeUrl = (u) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
+  const list = (v) => (Array.isArray(v) ? v : []);
+  const shortMoney = (n) => { if (typeof n !== "number" || !isFinite(n) || n <= 0) return ""; if (n >= 1e9) return "$" + (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B"; if (n >= 1e6) return "$" + (n / 1e6).toFixed(n >= 1e8 ? 0 : 1).replace(/\.0$/, "") + "M"; if (n >= 1e3) return "$" + Math.round(n / 1e3) + "K"; return "$" + Math.round(n); };
+  const pretty = (iso) => { const t = Date.parse(iso); return t ? new Date(t).toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : ""; };
+  const IMPACT = { high: "High impact", medium: "Medium impact", low: "Quick win" };
+
+  if (!A) {
+    $("view").append(h("div", { class: "empty" }, h("b", { text: "This audit has not been filled in yet" }), "It is written for one firm at a time."));
+    return;
+  }
+
+  const sections = list(A.sections);
+  const plan = list(A.plan);
+  const market = A.market || null;
+  const fixes = sections.reduce((n, s) => n + list(s.findings).length, 0);
+
+  document.title = `Discovery Audit: ${A.business || "your firm"}`;
+  $("forWho").textContent = `Prepared for ${A.business || "your firm"}`;
+  $("when").textContent = [pretty(A.preparedAt), "Public information only"].filter(Boolean).join(" · ");
+  $("headline").replaceChildren(h("span", { class: "sheen", text: A.headlineLead || "More clients" }), " " + (A.headlineRest || "from what is already public."));
+  if (A.lede) $("lede").textContent = A.lede;
+  if (A.valueLine) { $("value").textContent = `Free Discovery Audit, ${A.valueLine.charAt(0).toLowerCase()}${A.valueLine.slice(1)}`; $("value").hidden = false; }
+
+  const tiles = [];
+  if (market) {
+    tiles.push(["#market", market.openJobs, "Open jobs in your niche right now", "gold"]);
+    tiles.push(["#market", market.buyers, "Public buyers awarding your kind of work", ""]);
+  }
+  tiles.push([sections[0] ? "#" + sections[0].id : "#short", fixes, fixes === 1 ? "Gap we found, with the fix" : "Gaps we found, each with the fix", market ? "" : "gold"]);
+  tiles.push(["#plan", plan.length, plan.length === 1 ? "Step in your 90 day plan" : "Steps in your 90 day plan", ""]);
+  $("tiles").replaceChildren(...tiles.filter((t) => typeof t[1] === "number").map(([href, n, label, cls]) => h("a", { class: "tile " + cls, href }, h("b", { text: n }), h("span", { text: label }))));
+
+  const view = $("view");
+  const parts = [];
+  if (A.sample) parts.push(h("div", { class: "sample", text: A.sample }));
+
+  const toc = [["short", "The short version"]];
+  if (market) toc.push(["market", market.title || "Where your next clients are"]);
+  sections.forEach((s) => toc.push([s.id, s.title]));
+  const map = A.map && list(A.map.steps).length ? A.map : null;
+  if (map) toc.splice(sections.length + (market ? 2 : 1), 0, ["map", map.title || "Your dashboard map"]);
+  if (plan.length) toc.push(["plan", "Your first 90 days"]);
+  toc.push(["beyond", "What this did not cover"]);
+  parts.push(h("nav", { class: "toc", "aria-label": "Contents" }, toc.map(([id, t], i) => h("a", { href: "#" + id }, h("span", { text: String(i + 1).padStart(2, "0") }), t))));
+
+  let no = 0;
+  const head = (id, title, intro) => { no += 1; return h("div", { class: "sh" }, h("span", { class: "no", text: `Part ${no}` }), h("h2", { text: title }), intro ? h("p", { text: intro }) : null); };
+
+  parts.push(h("section", { id: "short" }, head("short", "The short version", A.summaryIntro || "Three things that would bring in more work, in the order we would do them."), h("ol", { class: "short" }, list(A.summary).map((s) => h("li", { text: s })))));
+
+  if (market) {
+    const barList = (rows, label) => {
+      const max = Math.max(1, ...rows.map((r) => r.total || 0));
+      return h("div", { class: "bars" }, rows.map((r) => h("div", { class: "brow" }, h("b", { text: r.name }), h("span", { class: "v", text: [r.wins ? `${r.wins} ${r.wins === 1 ? "award" : "awards"}` : "", shortMoney(r.total)].filter(Boolean).join(" · ") }), h("div", { class: "bar", role: "img", "aria-label": `${r.name}: ${shortMoney(r.total) || "value not published"} ${label}` }, h("i", { style: `width:${Math.max(4, Math.round(((r.total || 0) / max) * 100))}%` })))));
+    };
+    const lm = safeUrl(market.leadMagnetUrl);
+    parts.push(h("section", { id: "market" }, head("market", market.title || "Where your next clients are", market.intro),
+      h("div", { class: "cols" },
+        h("div", { class: "card" }, h("h3", { text: "Buyers who keep hiring" }), barList(list(market.topBuyers), "awarded")),
+        h("div", { class: "card" }, h("h3", { text: "Who is winning it now" }), barList(list(market.topCompetitors), "won"))),
+      list(market.examples).length ? h("div", { class: "card" }, h("h3", { text: "Open right now, matching your niche" }), h("ul", { class: "jobs" }, list(market.examples).map((t) => h("li", { text: t })))) : null,
+      lm ? h("a", { class: "cta", href: lm, target: "_blank", rel: "noopener" }, "Open your Lead Magnet for every job, with links") : null,
+      market.asOf ? h("p", { class: "basis", text: `Counts as of ${pretty(market.asOf)}, from ${market.source || "public award and tender records"}.` }) : null));
+  }
+
+  for (const s of sections) {
+    parts.push(h("section", { id: s.id }, head(s.id, s.title, s.intro), h("div", { class: "finds" }, list(s.findings).map((f) => {
+      const imp = IMPACT[f.impact] ? f.impact : "low";
+      const link = safeUrl(f.basisUrl);
+      return h("article", { class: "find " + imp },
+        h("div", { class: "ftop" }, h("h3", { text: f.title }), h("span", { class: "chip " + imp, text: IMPACT[imp] })),
+        f.saw ? h("div", { class: "part" }, h("span", { text: "What we saw" }), h("div", { text: f.saw })) : null,
+        f.why ? h("div", { class: "part" }, h("span", { text: "Why it matters" }), h("div", { text: f.why })) : null,
+        list(f.fix).length ? h("div", { class: "part" }, h("span", { text: "What to do" }), h("div", {}, h("ol", {}, list(f.fix).map((x) => h("li", { text: x }))))) : null,
+        f.basis ? h("div", { class: "basis" }, "Basis: " + f.basis + (link ? " " : ""), link ? h("a", { href: link, target: "_blank", rel: "noopener", text: "Source" }) : null) : null);
+    }))));
+  }
+
+  if (map) parts.push(h("section", { id: "map" }, head("map", map.title || "Your dashboard map", map.intro),
+    h("ol", { class: "flow" }, list(map.steps).map((st) => h("li", {}, h("b", { text: st.label }), st.detail ? h("p", { text: st.detail }) : null))),
+    map.note ? h("div", { class: "mapnote", text: map.note }) : null,
+    map.basis ? h("p", { class: "basis", text: "Basis: " + map.basis }) : null));
+
+  if (plan.length) parts.push(h("section", { id: "plan" }, head("plan", "Your first 90 days", A.planIntro || "One thing at a time. Each step pays for the next."), h("ol", { class: "plan" }, plan.map((p) => h("li", {}, h("div", { class: "card" }, h("span", { class: "w", text: p.when }), h("b", { text: p.action }), p.why ? h("p", { text: p.why }) : null))))));
+
+  const beyond = A.beyond || {};
+  parts.push(h("section", { id: "beyond" }, head("beyond", "What this audit did not cover", beyond.intro || "Everything above comes from outside your firm. We have not seen inside it."),
+    h("div", { class: "not" },
+      h("ul", {}, list(beyond.items).map((x) => h("li", { text: x }))),
+      beyond.offer ? h("p", { text: beyond.offer }) : null,
+      beyond.next ? h("p", {}, h("b", { text: beyond.next })) : null)));
+
+  parts.push(h("footer", { class: "foot" },
+    list(A.sources).length ? h("div", {}, h("b", { text: "Sources" }), h("ul", {}, list(A.sources).map((s) => h("li", {}, safeUrl(s.url) ? h("a", { href: safeUrl(s.url), target: "_blank", rel: "noopener", text: s.label }) : s.label)))) : null,
+    h("div", { text: A.disclaimer || "Prepared from public information only. It is a set of recommendations, not a guarantee of work. Check every notice on its own site before you bid." }),
+    h("div", { text: `Prepared by CoLateral${A.preparedAt ? " on " + pretty(A.preparedAt) : ""}.` })));
+
+  view.replaceChildren(...parts);
+  view.classList.add("enter");
+  [...view.children].forEach((n, i) => n.style.setProperty("--n", String(Math.min(i, 8))));
+  setTimeout(() => view.classList.remove("enter"), 1800);
+})();
+</script>
