@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildEditor, buildExport, buildExportFragment } from "../../../tools/lead-app/outreach/build.mjs";
-import { draftEmail, exportHtml, parseRows, validateDoc } from "../../../tools/lead-app/outreach/render.mjs";
+import { draftEmail, exportHtml, exportProblems, parseRows, validateDoc } from "../../../tools/lead-app/outreach/render.mjs";
 
 const dir = path.join(process.cwd(), "tools", "lead-app", "outreach", "examples");
 const load = (mode: string) => JSON.parse(readFileSync(path.join(dir, `${mode}-fictional.json`), "utf8"));
@@ -15,7 +15,9 @@ describe("outreach exports", () => {
       expect(html).toMatch(/fictional firm/i);
       expect(html).not.toContain(doc.internal.fitNotes);
       for (const c of doc.internal.sourceChecks) expect(html).not.toContain(c.note);
-      expect(html).not.toMatch(/<(input|textarea|button|select|script)\b/i);
+      expect(html).not.toMatch(/<(textarea|select|form)\b/i);
+      expect(html.match(/<script\b/gi)?.length).toBe(1);
+      expect(html).toContain("https://cal.com/colateral/free-discovery-audit");
       expect(html).not.toMatch(/drafts|Private workspace|Never exported/);
       expect(html).not.toMatch(/—/);
     });
@@ -65,6 +67,16 @@ describe("outreach exports", () => {
     const doc = load("architect");
     doc.intro = "Prepared by Nic at VB&S.";
     expect(exportHtml(doc).problems.join(" ")).toMatch(/Owner-only wording/);
+  });
+
+  it("refuses any script other than the prospect script", () => {
+    const doc = load("gc");
+    const { html } = exportHtml(doc);
+    expect(exportProblems(doc, html.replace("</body>", "<script>alert(1)</script></body>")).join(" ")).toMatch(/unknown script/);
+  });
+
+  it("drops the audit button when it is switched off", () => {
+    expect(buildExport({ ...load("gc"), cta: false })).not.toContain("cal.com");
   });
 
   it("drops the quiet CoLateral line when it is switched off", () => {

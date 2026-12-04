@@ -124,7 +124,9 @@
       "contactNote": "The listing does not name the board. A public secondary school in Brampton is usually Peel District School Board, so confirm on its website first",
       "contactStatus": "unverified",
       "emailSubject": "Design services for Mount Pleasant Secondary School",
-      "emailBody": "Hello Capital projects team,\n\nMy name is [Your name] from Northbank Studio Architects.\n\nI noticed the Mount Pleasant Secondary School project in Brampton in Ontario's published capital plan, with a budget of about $84M. We would like to be considered when the board selects the design team for it.\n\nDo you pick through a prequalified roster or an open request for proposals, and is a design team already in place?\n\nI can send a one-page sheet of our most relevant work whenever it helps.\n\nThank you,\n[Your name]\n[Your title], Northbank Studio Architects\n[Phone]\n\nNorthbank Studio Architects, [Mailing address]. If you would rather not hear from us, reply \"unsubscribe\"."
+      "emailBody": "Hello Capital projects team,\n\nMy name is [Your name] from Northbank Studio Architects.\n\nI noticed the Mount Pleasant Secondary School project in Brampton in Ontario's published capital plan, with a budget of about $84M. We would like to be considered when the board selects the design team for it.\n\nDo you pick through a prequalified roster or an open request for proposals, and is a design team already in place?\n\nI can send a one-page sheet of our most relevant work whenever it helps.\n\nThank you,\n[Your name]\n[Your title], Northbank Studio Architects\n[Phone]\n\nNorthbank Studio Architects, [Mailing address]. If you would rather not hear from us, reply \"unsubscribe\".",
+      "hook": "Design team may be chosen around now (estimate).",
+      "like": "Like Glen Arbor"
     },
     {
       "sourceUrl": "https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects",
@@ -144,7 +146,9 @@
       "contactTeam": "Capital projects",
       "contactStatus": "verified",
       "emailSubject": "Design services for Offsite Renal Care Centre",
-      "emailBody": "Hello Capital projects team,\n\nMy name is [Your name] from Northbank Studio Architects.\n\nI noticed the Offsite Renal Care Centre project in Mississauga in Ontario's published capital plan. We would like to be considered when you select the design team for it.\n\nDo you pick through a prequalified roster or an open request for proposals, and is a design team already in place?\n\nI can send a one-page sheet of our most relevant work whenever it helps.\n\nThank you,\n[Your name]\n[Your title], Northbank Studio Architects\n[Phone]\n\nNorthbank Studio Architects, [Mailing address]. If you would rather not hear from us, reply \"unsubscribe\"."
+      "emailBody": "Hello Capital projects team,\n\nMy name is [Your name] from Northbank Studio Architects.\n\nI noticed the Offsite Renal Care Centre project in Mississauga in Ontario's published capital plan. We would like to be considered when you select the design team for it.\n\nDo you pick through a prequalified roster or an open request for proposals, and is a design team already in place?\n\nI can send a one-page sheet of our most relevant work whenever it helps.\n\nThank you,\n[Your name]\n[Your title], Northbank Studio Architects\n[Phone]\n\nNorthbank Studio Architects, [Mailing address]. If you would rather not hear from us, reply \"unsubscribe\".",
+      "hook": "Design team likely being chosen now (estimate).",
+      "like": "Like Riverbend clinic"
     },
     {
       "sourceUrl": "https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects",
@@ -167,7 +171,10 @@
       "emailBody": "Hello Capital projects team,\n\nMy name is [Your name] from Northbank Studio Architects.\n\nI noticed the Emergency and Diagnostic Imaging Department Expansion Project in Orangeville in Ontario's published capital plan. We would like to be considered when you select the design team for it.\n\nDo you pick through a prequalified roster or an open request for proposals, and is a design team already in place?\n\nI can send a one-page sheet of our most relevant work whenever it helps.\n\nThank you,\n[Your name]\n[Your title], Northbank Studio Architects\n[Phone]\n\nNorthbank Studio Architects, [Mailing address]. If you would rather not hear from us, reply \"unsubscribe\".",
       "contactPage": "https://www.headwatershealth.ca/news/posts/expanding-emergency-and-diagnostic-imaging-departments-at-headwaters/",
       "contactLabel": "Headwaters news release on the expansion",
-      "contactChecked": "2026-12-04"
+      "contactChecked": "2026-12-04",
+      "hook": "Design team likely being chosen now (estimate).",
+      "like": "Like Cedar Hollow"
     }
-  ]
+  ],
+  "cta": true
 }

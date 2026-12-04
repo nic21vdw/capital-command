@@ -23,6 +23,12 @@ export function parseRows(text, keys) {
   });
 }
 
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+function isoFrom(text) {
+  const m = str(text).match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})/i);
+  return m ? `${m[3]}-${String(MONTHS.indexOf(m[1].toLowerCase()) + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}` : "";
+}
+
 function prettyDate(iso) {
   const m = str(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return str(iso);
@@ -127,14 +133,19 @@ function gcBody(doc, c) {
   const addenda = list(doc.addenda).length
     ? `<table><thead><tr><th>Document</th><th>Issued</th><th>What changed</th><th>Trades affected</th></tr></thead><tbody>${list(doc.addenda).map((r) => `<tr><td>${mark(r.doc)} ${add(r.doc, r.url, o.checked)}</td><td data-h="Issued">${mark(r.date)}</td><td data-h="What changed">${mark(r.change, /confirm/i.test(str(r.status)) ? "unverified" : "")}</td><td data-h="Trades">${mark(r.trades)}</td></tr>`).join("")}</tbody></table>`
     : "";
-  const gates = `<ul class="gates">${list(doc.gates).map((g) => `<li><b>${esc(g.gate)}</b><span class="g ${/^required$/i.test(str(g.state)) ? "req" : /^not required$/i.test(str(g.state)) ? "no" : "unk"}">${esc(str(g.state) || "Unconfirmed")}</span><div>${mark(g.detail)} ${add(str(g.source) || label(g.url, g.gate), g.url, o.checked)}</div></li>`).join("")}</ul>`;
+  const gateList = list(doc.gates);
+  const gates = `<ul class="gates">${gateList.map((g, k) => `<li><label class="gcheck"><input type="checkbox" data-gate="${k}"><span><b>${esc(g.gate)}</b><span class="g ${/^required$/i.test(str(g.state)) ? "req" : /^not required$/i.test(str(g.state)) ? "no" : "unk"}">${esc(str(g.state) || "Unconfirmed")}</span></span></label><div>${mark(g.detail)} ${add(str(g.source) || label(g.url, g.gate), g.url, o.checked)}</div></li>`).join("")}</ul>`;
   const confirm = `<ol class="confirm">${list(doc.confirm).map((c) => `<li>${esc(c.text)} ${add(label(c.url, "confirm item"), c.url, o.checked)}</li>`).join("")}</ol>`;
-  const ref = doc.reference?.include ? `<section class="check"><h2>Reference for the package</h2><p class="why">${esc(doc.reference.reason)}</p><p>${mark(doc.reference.text, doc.reference.status)} ${add(doc.reference.label || "Reference source", doc.reference.url, doc.reference.checked)}</p></section>` : "";
-  return { kicker: `Prepared for ${esc(i.firmName)}${str(i.sector) ? ` · ${esc(i.sector)}` : ""}${str(i.geography) ? ` · ${esc(i.geography)}` : ""}`, lede: "", main: `<section class="opp"><h2>${esc(o.title)} ${main}</h2><dl class="ofacts">${fact("Owner", o.owner, s.owner)}${fact("Location", o.location, s.location)}${fact("Reference no.", o.reference, s.reference)}${fact("Closes", o.closes, s.closes)}${fact("Delivery", o.delivery, s.delivery)}${fact("Checked", prettyDate(o.checked))}</dl>${str(o.summary) ? `<p>${esc(o.summary)}</p>` : ""}<p class="fit"><b>Scope fit:</b> ${mark(doc.fit?.text, doc.fit?.status)}</p></section>
-<section class="check"><h2><span>1</span>Drawings and addenda issued</h2>${addenda}${str(doc.addendaNote) ? `<p class="why">${esc(doc.addendaNote)}</p>` : ""}</section>
-<section class="check"><h2><span>2</span>Gates before you can bid</h2>${gates}</section>
-<section class="check"><h2><span>3</span>Confirm before you decide to bid</h2>${confirm}</section>
-${ref}<p class="limits">This brief does not include bid pricing, quantity takeoff, compliance certification or submission. Read the official posting and every addendum before deciding.</p>`.replace(/<table>/g, '<div class="tablewrap"><table>').replace(/<\/table>/g, "</table></div>") };
+  const ref = doc.reference?.include ? `<p class="refline"><b>Reference the package asks for:</b> ${esc(doc.reference.reason)} ${mark(doc.reference.text, doc.reference.status)} ${add(doc.reference.label || "Reference source", doc.reference.url, doc.reference.checked)}</p>` : "";
+  const closeIso = isoFrom(o.closes);
+  const nDocs = list(doc.addenda).length;
+  const nConfirm = list(doc.confirm).length;
+  const sec = (n, title, sum, inner, open) => `<details class="check"${open ? " open" : ""}><summary><span class="cnum">${n}</span><span class="ctext"><b>${title}</b><small>${sum}</small></span></summary><div class="cin">${inner}</div></details>`;
+  return { kicker: `Prepared for ${esc(i.firmName)}${str(i.sector) ? ` · ${esc(i.sector)}` : ""}${str(i.geography) ? ` · ${esc(i.geography)}` : ""}`, lede: "", main: `<section class="opp"><h2>${esc(o.title)} ${main}</h2>${closeIso ? `<p class="countdown"><span class="pill first" data-close="${closeIso}">Closes ${esc(prettyDate(closeIso))}</span></p>` : ""}<dl class="ofacts">${fact("Owner", o.owner, s.owner)}${fact("Location", o.location, s.location)}${fact("Reference no.", o.reference, s.reference)}${fact("Closes", o.closes, s.closes)}${fact("Delivery", o.delivery, s.delivery)}${fact("Checked", prettyDate(o.checked))}</dl>${str(o.summary) ? `<p>${esc(o.summary)}</p>` : ""}<p class="fit"><b>Scope fit:</b> ${mark(doc.fit?.text, doc.fit?.status)}</p></section>
+${sec(1, "Gates before you can bid", `<span data-gates>0 of ${gateList.length}</span> cleared. Tick each one as you clear it.`, gates, true)}
+${sec(2, "Drawings and addenda issued", `${nDocs} ${nDocs === 1 ? "document" : "documents"} with the trades they affect`, `${addenda}${str(doc.addendaNote) ? `<p class="why">${esc(doc.addendaNote)}</p>` : ""}`, false)}
+${sec(3, "Confirm before you decide to bid", `${nConfirm} ${nConfirm === 1 ? "question" : "questions"}${ref ? ", plus the reference the package asks for" : ""}`, `${confirm}${ref}`, false)}
+<p class="limits">This brief does not include bid pricing, quantity takeoff, compliance certification or submission. Read the official posting and every addendum before deciding.</p>`.replace(/<table>/g, '<div class="tablewrap"><table>').replace(/<\/table>/g, "</table></div>") };
 }
 
 export const EXPORT_CSS = `
@@ -161,8 +172,7 @@ h1{font-size:clamp(32px,5vw,52px)}
 .nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
 .nav a{font-size:13px;font-weight:600;color:var(--ink2);text-decoration:none;border:1px solid var(--gl);background:var(--glass2);border-radius:999px;padding:6px 13px}
 .nav a:first-child{background:var(--blue-soft);border-color:var(--blue-edge);color:var(--blue)}
-.leads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:stretch}
-.lead .mail{margin-top:auto}
+.leads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
 .lead{display:flex;flex-direction:column;gap:10px;background:var(--glass);border:1px solid var(--gl);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);min-width:0}
 .lead.best{border-color:var(--gold-line)}
 .lhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -224,11 +234,73 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left
 .sources{margin-top:26px;font-size:12px;color:var(--muted)}.sources h3{font-size:14px;color:var(--ink2);margin-bottom:6px}.sources ol{padding-left:18px;margin:0}.sources li{margin-top:3px;overflow-wrap:anywhere}
 .foot{margin-top:16px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.part{padding:16px}.next{padding:16px}}
+.lm [hidden]{display:none!important}
+.todo li{display:block;color:inherit;font-weight:400}.todo li::before{content:none!important;display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:700 13.5px/1 var(--sans);border-radius:12px;padding:10px 14px;border:1px solid var(--gl);background:var(--glass2);color:var(--ink2);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.blue{border-color:var(--blue-edge);background:var(--blue-soft);color:var(--blue)}
+.btn.gold{background:linear-gradient(180deg,#ffd28f,#ffb45e 55%,#f6a448);color:var(--gold-ink);border-color:#f0a040;box-shadow:0 8px 24px -10px rgba(255,170,80,.6)}
+.btn[aria-pressed="true"][data-act="pursue"]{border-color:rgba(127,240,168,.45);background:var(--ok-soft);color:var(--ok)}
+.btn:focus-visible,.tabs button:focus-visible,.tile.go:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts .btn{flex:1 1 auto}
+.hook{margin:0;color:#fff;font-weight:600;font-size:15.5px}
+.pill.soft{border-color:var(--gl);background:var(--glass2);color:var(--ink2)}
+.pill.warn{border-color:var(--gold-line);background:transparent;color:var(--gold-text)}
+.lead[data-pick="y"]{border-color:rgba(127,240,168,.45)}
+.lead[data-pick="n"]{opacity:.55}
+.lead[data-pick="n"] .hook,.lead[data-pick="n"] .more,.lead[data-pick="n"] .mailpanel,.lead[data-pick="n"] [data-act="pursue"],.lead[data-pick="n"] [data-act="mail"],.lead[data-pick="n"] .pill:not(.first){display:none}
+.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.more[open] summary{margin-bottom:8px}
+.mailpanel{border:1px solid var(--blue-edge);border-radius:14px;background:rgba(5,12,24,.55);padding:14px;display:flex;flex-direction:column;gap:10px}
+.mlabel{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.mailpanel .subj{margin:0}
+[data-ph]{background:var(--blue-soft);border-radius:4px;padding:0 3px;color:#fff}
+[data-ph].empty{background:var(--gold-soft);color:var(--gold-text)}
+.me{background:var(--glass);border:1px solid var(--gl);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.me p{margin:0 0 10px;color:var(--ink2);font-size:14px}.me b{color:#fff}
+.mefields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.mefields label{display:flex;flex-direction:column;gap:5px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;min-width:0}
+.mefields input{font:500 15px/1.3 var(--sans);color:#fff;background:rgba(5,12,24,.55);border:1px solid var(--gl);border-radius:10px;padding:9px 11px;min-width:0;text-transform:none;letter-spacing:0}
+.mefields input:focus{outline:2px solid var(--blue-edge);outline-offset:1px}
+.picked{margin:4px 0 12px;color:var(--muted);font-size:14px}.picked b{color:#fff;font-family:var(--head);font-size:18px}
+.tabs{display:flex;gap:6px;margin:4px 0 18px;padding:5px;background:var(--glass2);border:1px solid var(--gl);border-radius:14px;width:max-content;max-width:100%;overflow-x:auto;scroll-margin-top:12px}
+.tabs button{font:700 14px/1 var(--sans);color:var(--ink2);background:transparent;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--blue-soft);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue-edge)}
+.count{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:999px;background:var(--gold-soft);color:var(--gold-text);font-size:11px;margin-left:4px;padding:0 5px}
+.count:empty{display:none}
+.tile.go{text-align:left;cursor:pointer;font:inherit;color:inherit;border-color:var(--gold-line)}
+.tile.go span{color:var(--gold-text)}
+.aftercopy{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--glass);border:1px solid var(--gold-line);border-radius:18px;padding:16px 18px}
+.aftercopy b{display:block;color:#fff;font-family:var(--head);font-size:18px}.aftercopy span{color:var(--ink2);font-size:14px}
+.ctabar{display:none}
+.progress{height:8px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);overflow:hidden;margin:14px 0 6px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue-hi),var(--ok));transition:width .3s}
+.prog{margin:0;font-size:13px;font-weight:600;color:var(--ink2)}
+.hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.todo{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.todo label{display:flex;gap:12px;align-items:flex-start;background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;cursor:pointer;color:var(--ink2)}
+.todo input,.gcheck input{width:18px;height:18px;margin:1px 0 0;accent-color:#4da6ff;flex:none}
+.todo input:checked+span{text-decoration:line-through;color:var(--muted)}
+details.check{padding:0}
+details.check>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px 16px}
+details.check>summary::-webkit-details-marker{display:none}
+.cnum{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--blue-soft);border:1px solid var(--blue-edge);color:var(--blue);font:700 13px/1 var(--head);flex:none}
+.ctext{display:flex;flex-direction:column;min-width:0}.ctext b{font-family:var(--head);font-size:17px;color:#fff}.ctext small{color:var(--muted);font-size:13px}
+.cin{padding:0 16px 16px}
+.gcheck{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.countdown{margin:10px 0 0}
+.refline{margin:12px 0 0;color:var(--ink2);font-size:14px}.refline b{color:#fff}
+.attach{margin:16px 0 0;color:var(--muted);font-size:14px}
+details.sources summary{cursor:pointer;list-style:none}details.sources summary h3{display:inline}
+details.sources[open] summary{margin-bottom:6px}
+@media (max-width:760px){.lm{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}.ctabar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(10,22,40,.94);border-top:1px solid var(--line)}.ctabar span{color:var(--ink2);font-size:13px;font-weight:600}.bar-in .btn.gold{display:none}.tabs{width:100%}.tabs button{flex:1 1 auto;padding:10px 8px}}
 @media print{body{background:#0a1628;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mailbox{display:block}}
 `;
 
 const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSI5IiBmaWxsPSIjZWFmNGZkIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjAgMjApIHNjYWxlKDEuNjUpIHRyYW5zbGF0ZSgtMTYgLTE3KSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjNWViMmYyIiBkPSJNOCAxOGgydjFoLTJ6Ii8+PHBhdGggZmlsbD0iIzAwNzhkNCIgZD0iTTYgMTloM3YyaC0zeiIvPjxwYXRoIGZpbGw9IiM1ZWIyZjIiIGQ9Ik02IDE5aDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjMDA3OGQ0IiBkPSJNMjIgMThoMnYxaC0yek0yMyAxOWgzdjJoLTN6Ii8+PHBhdGggZmlsbD0iIzAwNWE5ZSIgZD0iTTIzIDIwaDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjMDA3OGQ0IiBkPSJNNiAxMmgyMHYzaC0yMHpNMTAgMTVoMTJ2OWgtMTJ6TTYgMjRoMjB2MmgtMjB6Ii8+PHBhdGggZmlsbD0iIzVlYjJmMiIgZD0iTTYgMTJoMjB2MWgtMjB6TTEwIDE1aDF2OWgtMXpNNiAyNGgyMHYxaC0yMHoiLz48cGF0aCBmaWxsPSIjMDA1YTllIiBkPSJNMjEgMTVoMXY5aC0xek0yNSAxMmgxdjNoLTF6TTYgMjVoMjB2MWgtMjB6TTExIDI2aDN2MWgtM3pNMTAgMjdoM3YxaC0zek0xOCAyNmgzdjFoLTN6TTE5IDI3aDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMTMgNmg2djFoLTZ6TTEyIDdoOHYxaC04ek0xMSA4aDEwdjFoLTEwek0xMSA5aDEwdjFoLTEwek0xMSAxMGgxMHYxaC0xMHoiLz48cGF0aCBmaWxsPSIjYThjNGRlIiBkPSJNMTggNmgxdjFoLTF6TTE5IDdoMXYxaC0xek0yMCA4aDF2M2gtMXoiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNOSAxMWgxNHYxaC0xNHoiLz48cGF0aCBmaWxsPSIjYThjNGRlIiBkPSJNOSAxMmgxNHYxaC0xNHoiLz48cGF0aCBmaWxsPSIjMTAyYTQzIiBkPSJNMTMgMTdoMnYyaC0yek0xNyAxN2gydjJoLTJ6TTEzIDIwaDF2MWgtMXpNMTggMjBoMXYxaC0xek0xNCAyMWg0djFoLTR6Ii8+PC9nPjwvc3ZnPg==";
 export const FONT_LINK = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700&display=swap">';
+export const CTA_URL = "https://cal.com/colateral/free-discovery-audit";
+export const PROSPECT_JS = '(() => {\n  const root = document.querySelector(".lm");\n  if (!root) return;\n  const all = (q) => Array.from(root.querySelectorAll(q));\n  const key = "lead-magnet:" + (root.dataset.key || "");\n  let st = {};\n  try { st = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { st = {}; }\n  ["me", "pick", "done", "gate"].forEach((k) => { if (!st[k] || typeof st[k] !== "object") st[k] = {}; });\n  const save = () => { try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {} };\n  const show = (id) => {\n    all("[role=tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === id)));\n    all("[role=tabpanel]").forEach((p) => { p.hidden = p.id !== "tab-" + id; });\n  };\n  all("[data-tab]").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));\n  all("[data-go]").forEach((b) => b.addEventListener("click", () => { show(b.dataset.go); const t = root.querySelector(".tabs"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }));\n  const fill = () => all("[data-ph]").forEach((s) => { const v = String(st.me[s.dataset.ph] || "").trim(); s.textContent = v || s.dataset.def; s.classList.toggle("empty", !v); });\n  all("input[data-me]").forEach((i) => { i.value = st.me[i.dataset.me] || ""; i.addEventListener("input", () => { st.me[i.dataset.me] = i.value; save(); fill(); }); });\n  const prog = () => {\n    const items = all(".todo li").filter((li) => !li.hidden);\n    const done = items.filter((li) => li.querySelector("input").checked).length;\n    const o = root.querySelector("[data-prog]");\n    if (o) o.textContent = done + " of " + items.length + " done";\n    const bar = root.querySelector(".progress i");\n    if (bar) bar.style.width = (items.length ? (done / items.length) * 100 : 0) + "%";\n    const left = root.querySelector("[data-left]");\n    if (left) left.textContent = items.length - done > 0 ? String(items.length - done) : "";\n  };\n  const picks = () => {\n    all(".lead").forEach((c) => {\n      const v = st.pick[c.dataset.i] || "";\n      c.dataset.pick = v;\n      c.querySelector("[data-act=pursue]").setAttribute("aria-pressed", String(v === "y"));\n      c.querySelector("[data-act=skip]").setAttribute("aria-pressed", String(v === "n"));\n      c.querySelector("[data-act=pursue]").textContent = v === "y" ? "Pursuing" : "Pursue";\n      c.querySelector("[data-act=skip]").textContent = v === "n" ? "Skipped, undo" : "Skip";\n    });\n    const n = Object.keys(st.pick).filter((k) => st.pick[k] === "y").length;\n    const out = root.querySelector("[data-picked]");\n    if (out) out.textContent = String(n);\n    all(".todo li[data-for]").forEach((li) => { li.hidden = n > 0 ? st.pick[li.dataset.for] !== "y" : st.pick[li.dataset.for] === "n"; });\n    const hint = root.querySelector("[data-hint]");\n    if (hint) hint.hidden = n > 0;\n    prog();\n  };\n  all(".lead").forEach((c) => {\n    const i = c.dataset.i;\n    c.querySelector("[data-act=pursue]").addEventListener("click", () => { st.pick[i] = st.pick[i] === "y" ? "" : "y"; save(); picks(); });\n    c.querySelector("[data-act=skip]").addEventListener("click", () => { st.pick[i] = st.pick[i] === "n" ? "" : "n"; save(); picks(); });\n    const mb = c.querySelector("[data-act=mail]");\n    const panel = c.querySelector(".mailpanel");\n    mb.addEventListener("click", () => { panel.hidden = !panel.hidden; mb.setAttribute("aria-expanded", String(!panel.hidden)); mb.textContent = panel.hidden ? "Get the email" : "Hide the email"; });\n  });\n  all("[data-copy]").forEach((b) => b.addEventListener("click", () => {\n    const node = b.closest(".mailpanel").querySelector(b.dataset.copy === "subj" ? ".subjtext" : ".mbody");\n    const text = node.textContent;\n    const label = b.textContent;\n    const done = (ok) => {\n      if (!ok) { const r = document.createRange(); r.selectNodeContents(node); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); }\n      b.textContent = ok ? "Copied" : "Selected, press Ctrl+C";\n      setTimeout(() => { b.textContent = label; }, 2200);\n      if (ok) { const a = root.querySelector(".aftercopy"); if (a) a.hidden = false; }\n    };\n    try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (e) { done(false); }\n  }));\n  all(".todo input").forEach((i) => { i.checked = !!st.done[i.dataset.k]; i.addEventListener("change", () => { st.done[i.dataset.k] = i.checked; save(); prog(); }); });\n  const gates = () => { const g = all("input[data-gate]"); const n = g.filter((i) => i.checked).length; all("[data-gates]").forEach((o) => { o.textContent = n + " of " + g.length; }); };\n  all("input[data-gate]").forEach((i) => { i.checked = !!st.gate[i.dataset.gate]; i.addEventListener("change", () => { st.gate[i.dataset.gate] = i.checked; save(); gates(); }); });\n  const cd = root.querySelector("[data-close]");\n  if (cd) { const d = Math.ceil((new Date(cd.dataset.close + "T12:00:00") - new Date()) / 864e5); cd.textContent = d > 1 ? d + " days to close" : d === 1 ? "Closes tomorrow" : "Closed"; }\n  show("projects"); fill(); gates(); picks();\n})();';
 export const LEAD_LIMIT = 3;
 const leadsOf = (doc) => list(doc?.leads).slice(0, LEAD_LIMIT);
 const NEXT_STEPS = {
@@ -312,18 +384,55 @@ function moneyM(v) {
   return n * ({ k: 0.001, m: 1, b: 1000 }[(m[2] || "m").toLowerCase()]);
 }
 
+function personal(text) {
+  return esc(text).replace(/\[(Your name|Your title|Phone|Mailing address)\]/g, (all, k) => `<span class="ph-${{ "Your name": "name", "Your title": "title", Phone: "phone", "Mailing address": "addr" }[k]}" data-ph="${{ "Your name": "name", "Your title": "title", Phone: "phone", "Mailing address": "addr" }[k]}" data-def="${all}">${all}</span>`);
+}
+
+function hookLine(l) {
+  if (str(l.hook)) return str(l.hook);
+  const parts = str(l.whyNow).split(/(?<=\.)\s+/);
+  return parts[parts.length - 1] || "";
+}
+
 function leadsBlock(doc, add) {
   const leads = leadsOf(doc);
-  return `<section class="leads" id="projects">${leads.map((l, n) => {
+  return `<section class="leads">${leads.map((l, n) => {
     const src = add(str(l.sourceLabel) || "Public listing", l.sourceUrl, l.checked);
     const page = httpsUrl(l.contactPage) ? ` ${add(str(l.contactLabel) || `${str(l.contactOrg)} contact page`, l.contactPage, l.contactChecked || l.checked)}` : l.contactStatus === "verified" ? ` ${src}` : "";
-    return `<article class="lead${n === 0 ? " best" : ""}"><div class="lhead"><div class="lnum">${n + 1}</div>${n === 0 ? '<span class="pill first">Best first move</span>' : ""}${timingLabel(l) ? `<span class="pill">${esc(timingLabel(l))}</span>` : ""}${(str(l.route) && str(l.route) !== "owner") || !timingLabel(l) ? `<span class="pill">${esc(routeLabel(str(l.route)))}</span>` : ""}${str(l.budget) ? `<span class="pill money">${esc(l.budget)}</span>` : ""}</div>
+    const city = str(l.place).split(",")[0].trim();
+    const pills = [
+      n === 0 ? '<span class="pill first">Best first move</span>' : "",
+      timingLabel(l) ? `<span class="pill">${esc(timingLabel(l))}</span>` : "",
+      (str(l.route) && str(l.route) !== "owner") || !timingLabel(l) ? `<span class="pill">${esc(routeLabel(str(l.route)))}</span>` : "",
+      str(l.budget) ? `<span class="pill money">${esc(l.budget)}</span>` : "",
+      str(l.like) ? `<span class="pill soft">${esc(l.like)}</span>` : "",
+      l.contactStatus === "unverified" ? '<span class="pill warn">Owner to confirm</span>' : ""
+    ].join("");
+    return `<article class="lead${n === 0 ? " best" : ""}" data-i="${n}"><div class="lhead"><div class="lnum">${n + 1}</div>${pills}</div>
 <h3>${esc(l.title)} ${src}</h3>
-<p class="pmeta">${[esc(l.owner), esc(l.place)].filter(Boolean).join(" · ")}</p>
-<dl><div><dt>Why now</dt><dd>${mark(l.whyNow, l.whyStatus)}</dd></div><div><dt>Why it fits you</dt><dd>${mark(l.fit, l.fitStatus)}</dd></div>
-<div><dt>Who to contact</dt><dd><b>${esc(l.contactOrg)}</b>${str(l.contactTeam) ? `. Ask for the ${esc(str(l.contactTeam).toLowerCase())} team` : ""}${str(l.contactNote) ? `. ${esc(l.contactNote)}` : ""}${l.contactStatus === "unverified" ? ' <span class="tbc">to confirm</span>' : ""}${page}</dd></div></dl>
-<details class="mail"><summary>First email, ready to adapt</summary><div class="mailbox"><div class="subj">Subject: ${esc(l.emailSubject)}</div><div class="mbody">${esc(l.emailBody)}</div></div></details></article>`;
+<p class="pmeta">${[esc(str(l.owner).replace(/\s*\(.*\)\s*$/, "")), esc(city)].filter(Boolean).join(" · ")}</p>
+<p class="hook">${esc(hookLine(l))}</p>
+<div class="acts"><button type="button" class="btn ghost" data-act="pursue" aria-pressed="false">Pursue</button><button type="button" class="btn ghost" data-act="skip" aria-pressed="false">Skip</button><button type="button" class="btn blue" data-act="mail" aria-expanded="false">Get the email</button></div>
+<details class="more"><summary>Details and sources</summary><dl><div><dt>Why now</dt><dd>${mark(l.whyNow, l.whyStatus)}</dd></div><div><dt>Why it fits you</dt><dd>${mark(l.fit, l.fitStatus)}</dd></div>
+<div><dt>Who to contact</dt><dd><b>${esc(l.contactOrg)}</b>${str(l.contactTeam) ? `. Ask for the ${esc(str(l.contactTeam).toLowerCase())} team` : ""}${str(l.contactNote) ? `. ${esc(l.contactNote)}` : ""}${l.contactStatus === "unverified" ? ' <span class="tbc">to confirm</span>' : ""}${page}</dd></div></dl></details>
+<div class="mailpanel" hidden><p class="mlabel">First email, ready to adapt</p><div class="subj">Subject: <span class="subjtext">${esc(l.emailSubject)}</span></div><div class="mbody">${personal(l.emailBody)}</div><div class="acts"><button type="button" class="btn ghost" data-copy="subj">Copy subject</button><button type="button" class="btn blue" data-copy="body">Copy email</button></div></div></article>`;
   }).join("")}</section>`;
+}
+
+function weekList(doc, leads) {
+  const items = [];
+  leads.forEach((l, n) => {
+    const short = str(l.title).length > 46 ? `${str(l.title).slice(0, 44).replace(/\s+\S*$/, "")}...` : str(l.title);
+    if (l.contactStatus === "unverified") items.push({ k: `c${n}`, f: n, t: `Confirm who owns ${short}` });
+    items.push({ k: `e${n}`, f: n, t: `Copy and send the first email for ${short}` });
+    if (timingLabel(l)) items.push({ k: `r${n}`, f: n, t: `Set a reminder to check ${short} again: ${timingLabel(l)}` });
+  });
+  if (doc.mode === "gc") {
+    list(doc.gates).filter((g) => /^required$/i.test(str(g.state))).forEach((g, k) => items.push({ k: `g${k}`, t: `Bid brief: clear "${str(g.gate)}"` }));
+    if (list(doc.confirm).length) items.push({ k: "q", t: "Bid brief: answer the questions before deciding to bid" });
+  } else items.push({ k: "s", t: "When an owner replies, attach your Selected Work sheet" });
+  list(doc.nextSteps).forEach((t, k) => items.push({ k: `x${k}`, t: str(t) }));
+  return `<ul class="todo">${items.map((it) => `<li${it.f === undefined ? "" : ` data-for="${it.f}"`}><label><input type="checkbox" data-k="${it.k}"><span>${esc(it.t)}</span></label></li>`).join("")}</ul>`;
 }
 
 function tilesBlock(doc, leads) {
@@ -335,7 +444,8 @@ function tilesBlock(doc, leads) {
   const toConfirm = leads.filter((l) => str(l.contactOrg) && l.contactStatus === "unverified").length;
   const drafted = leads.filter((l) => str(l.emailBody)).length;
   const fourth = doc.mode === "gc" && str(doc.opportunity?.closes) ? [esc(str(doc.opportunity.closes).replace(/,?\s*\d{4}.*$/, "")), "your open bid closes"] : [String(drafted), "emails drafted"];
-  return `<div class="tiles">${[[String(leads.length), "projects picked for you"], [esc(value), valueLabel], [String(named), toConfirm ? `contacts named, ${toConfirm} to confirm` : "contacts named"], fourth].map(([b, t]) => `<div class="tile"><b>${b}</b><span>${t}</span></div>`).join("")}</div>`;
+  const cells = [[String(leads.length), "projects picked for you"], [esc(value), valueLabel], [String(named), toConfirm ? `contacts named, ${toConfirm} to confirm` : "contacts named"], fourth];
+  return `<div class="tiles">${cells.map(([b, t], k) => k === 3 && doc.mode === "gc" && str(doc.opportunity?.closes) ? `<button type="button" class="tile go" data-go="sheet"><b>${b}</b><span>${t}. Open the brief</span></button>` : `<div class="tile"><b>${b}</b><span>${t}</span></div>`).join("")}</div>`;
 }
 
 export function renderExport(doc) {
@@ -351,26 +461,34 @@ export function renderExport(doc) {
   const title = merged ? `Lead Magnet for ${firm}` : `${partTitle}, ${firm}`;
   const geo = str(doc?.inputs?.geography);
   let body;
+  const cta = doc?.cta !== false;
   if (merged) {
     const headline = `${leads.length} ${leads.length === 1 ? "project" : "projects"} worth your time`;
-    const lede = str(doc.leadIntro) || "Picked from Ontario's published plans for a firm like yours. Each one says why now, who to contact, and gives you a first email to send.";
-    const steps = (list(doc.nextSteps).length ? list(doc.nextSteps) : NEXT_STEPS[mode]).map((t) => `<li>${esc(t)}</li>`).join("");
-    const nav = `<nav class="nav"><a href="#projects">Projects</a><a href="#sheet">${mode === "architect" ? "Your qualifications" : "Bid brief"}</a><a href="#week">This week</a><a href="#sources">Sources</a></nav>`;
+    const lede = str(doc.leadIntro) || "Pick the ones worth chasing, copy the email, and send it this week.";
+    const arch = mode === "architect";
     body = `<header class="top"><p class="kicker">${[esc(doc?.inputs?.sector || doc?.inputs?.trade), esc(geo)].filter(Boolean).join(" · ") || "Ontario"}</p><h1>${esc(headline)}</h1><p class="lede">${esc(lede)}</p></header>
-${tilesBlock(doc, leads)}${nav}${leadHtml}
-<section class="part" id="sheet">${mode === "architect" ? `<p class="kicker">Your qualifications sheet</p><h2 class="ptitle">${esc(partTitle)}</h2>` : `<p class="kicker">Bid Readiness Brief</p>`}${part.lede}${part.main}</section>
-<section class="next" id="week"><h2>What to do this week</h2><ol>${steps}</ol></section>`;
+${tilesBlock(doc, leads)}
+<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="projects" aria-selected="true">Projects</button><button type="button" role="tab" data-tab="sheet" aria-selected="false">${arch ? "Your sheet" : "Bid brief"}</button><button type="button" role="tab" data-tab="week" aria-selected="false">This week <span class="count" data-left></span></button></div>
+<section role="tabpanel" id="tab-projects"><div class="me"><p><b>Make the emails yours.</b> Fill this once and all ${leads.length} emails update.</p><div class="mefields"><label>Your name<input data-me="name" autocomplete="name"></label><label>Your title<input data-me="title" autocomplete="organization-title"></label><label>Phone<input data-me="phone" type="tel" autocomplete="tel"></label><label>Mailing address<input data-me="addr" autocomplete="street-address"></label></div></div>
+<p class="picked"><b data-picked>0</b> of ${leads.length} picked. Tap Pursue on the ones worth chasing.</p>
+${leadHtml}
+${cta ? `<div class="aftercopy" hidden><div><b>Want picks like these every month?</b><span>A free 15-minute call to see what else we can take off your plate.</span></div><a class="btn gold" href="${CTA_URL}" target="_blank" rel="noopener">Book a free audit</a></div>` : ""}</section>
+<section role="tabpanel" id="tab-sheet" class="part">${arch ? `<p class="kicker">Your qualifications sheet</p><h2 class="ptitle">${esc(partTitle)}</h2>` : `<p class="kicker">Bid Readiness Brief</p>`}${part.lede}${part.main}${arch ? '<p class="attach">Attach this sheet when an owner replies to your email.</p>' : ""}</section>
+<section role="tabpanel" id="tab-week" class="next"><h2>What to do this week</h2><div class="progress"><i></i></div><p class="prog" data-prog></p><p class="hint" data-hint>Showing every project. Pick the ones worth chasing on the Projects tab to focus this list.</p>${weekList(doc, leads)}</section>`;
   } else {
     body = `<header class="top"><div><p class="kicker">${part.kicker}</p><h1>${esc(partTitle)}</h1>${part.lede}</div></header>${part.main}`;
   }
-  body += sourcesBlock(c.sources);
+  body += merged ? sourcesBlock(c.sources).replace('<section class="sources" id="sources"><h3>Sources</h3>', '<details class="sources" id="sources"><summary><h3>Sources</h3></summary>').replace(/<\/section>$/, "</details>") : sourcesBlock(c.sources);
   const foot = [
     merged ? `Projects come from public plans and are not a guarantee of work, so check each source before acting.${mode === "architect" ? " The qualifications sheet is a draft for your review, not signed off for submission." : ""}` : mode === "architect" ? "The qualifications sheet is a draft for the firm to review before use in a proposal. Not signed off for submission." : "",
     doc?.quietLine === false ? "" : QUIET_LINE[mode]
   ].filter(Boolean).map((t) => `<div>${esc(t)}</div>`).join("");
   const sample = doc?.fictional ? `<div class="sample">${merged ? "Sample for a fictional firm. The firm, its past projects and its bid package are made up. The Ontario projects are real public listings." : "Fictional sample. Names, projects and sources are made up."}</div>` : "";
-  const bar = `<div class="bar"><div class="bar-in"><div class="brand"><img src="${LOGO}" alt="" width="34" height="34"><div><div class="wm">Co<span>Lateral</span></div><div class="by">${merged ? "Lead Magnet" : "Prepared from public sources"}</div></div></div><span class="for">For ${esc(firm)}</span></div></div>`;
-  return { title, css: EXPORT_CSS, body: `${bar}<main class="sheet">${sample}${body}<footer class="foot">${foot}</footer></main>` };
+  const ctaBtn = cta && merged ? `<a class="btn gold" href="${CTA_URL}" target="_blank" rel="noopener">Book a free audit</a>` : "";
+  const bar = `<div class="bar"><div class="bar-in"><div class="brand"><img src="${LOGO}" alt="" width="34" height="34"><div><div class="wm">Co<span>Lateral</span></div><div class="by">${merged ? `Lead Magnet for ${esc(firm)}` : "Prepared from public sources"}</div></div></div>${ctaBtn || `<span class="for">For ${esc(firm)}</span>`}</div></div>`;
+  const ctabar = ctaBtn ? `<div class="ctabar"><span>Free 15-minute call</span>${ctaBtn}</div>` : "";
+  const script = merged ? `<script>${PROSPECT_JS}<\/script>` : "";
+  return { title, css: EXPORT_CSS, body: `<div class="lm" data-key="${esc(firm)}">${bar}<main class="sheet">${sample}${body}<footer class="foot">${foot}</footer></main>${ctabar}</div>${script}` };
 }
 
 export function exportProblems(doc, html) {
@@ -379,7 +497,9 @@ export function exportProblems(doc, html) {
   if (hit) problems.push(`Owner-only wording would ship: ${hit[0]}`);
   const internal = [str(doc?.internal?.fitNotes), ...list(doc?.internal?.sourceChecks).map((c) => str(c.note))].filter((t) => t.length >= 12);
   for (const t of internal) if (html.includes(esc(t))) problems.push("Internal notes would ship in the export.");
-  if (/<(?:input|textarea|button|select|script)\b/i.test(html)) problems.push("Owner controls would ship in the export.");
+  if (/<(?:textarea|select|form)\b/i.test(html)) problems.push("Owner controls would ship in the export.");
+  const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
+  if (scripts.some((t) => t !== `<script>${PROSPECT_JS}<\/script>`)) problems.push("An unknown script would ship in the export.");
   return problems;
 }
 

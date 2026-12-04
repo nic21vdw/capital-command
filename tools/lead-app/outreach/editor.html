@@ -116,7 +116,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const slugOf = (t) => String(t || "prospect").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "prospect";
 
 function blank(mode) {
-  const base = { mode, fictional: false, approved: false, quietLine: true, leadIntro: "", leads: [], inputs: { firmUrl: "", firmName: "", sector: "", geography: "" }, internal: { fitNotes: "", sourceChecks: [] } };
+  const base = { mode, fictional: false, approved: false, quietLine: true, cta: true, leadIntro: "", leads: [], inputs: { firmUrl: "", firmName: "", sector: "", geography: "" }, internal: { fitNotes: "", sourceChecks: [] } };
   if (mode === "architect") return { ...base, intro: "", focus: { text: "", url: "" }, projects: [0, 1, 2].map(() => ({ name: "", client: "", clientSource: "", location: "", year: "", role: "", scope: "", proof: "", status: { role: "unverified", scope: "unverified", proof: "unverified" }, citations: [], image: {} })), placeholders: true };
   return { ...base, opportunity: { title: "", owner: "", location: "", reference: "", closes: "", delivery: "", sourceUrl: "", checked: today(), summary: "", status: { owner: "unverified", location: "unverified", reference: "unverified", closes: "unverified", delivery: "unverified" } }, fit: { text: "", status: "unverified" }, addenda: [], addendaNote: "", gates: [], confirm: [], reference: { include: false, reason: "", text: "", status: "unverified", url: "" } };
 }
@@ -259,7 +259,7 @@ function leadsCard() {
       withStatus(`leads.${n}.whyNow`, `leads.${n}.whyStatus`, "Why now", { wide: true, area: true }),
       withStatus(`leads.${n}.fit`, `leads.${n}.fitStatus`, "Why it fits this firm", { wide: true, area: true, hint: "use their own projects" }),
       withStatus(`leads.${n}.contactOrg`, `leads.${n}.contactStatus`, "Who to contact", { wide: true }),
-      text(`leads.${n}.contactTeam`, "Ask for"), text(`leads.${n}.contactPage`, "Their public contact or bid page", { type: "url", ph: "https://" }), text(`leads.${n}.contactLabel`, "What that page is", { ph: "e.g. Contractor prequalification on MERX" }),
+      text(`leads.${n}.contactTeam`, "Ask for"), text(`leads.${n}.contactPage`, "Their public contact or bid page", { type: "url", ph: "https://" }), text(`leads.${n}.contactLabel`, "What that page is", { ph: "e.g. Contractor prequalification on MERX" }), text(`leads.${n}.hook`, "One line on the card", { ph: "e.g. Design team likely chosen now (estimate)" }), text(`leads.${n}.like`, "Closest past job (chip)", { ph: "e.g. Like Cedar Hollow" }),
       text(`leads.${n}.contactNote`, "Contact note", { wide: true, ph: "Optional, for example a prequalification that is open" }),
       text(`leads.${n}.emailSubject`, "Email subject", { wide: true }),
       text(`leads.${n}.emailBody`, "First email", { wide: true, area: true }),
@@ -282,6 +282,7 @@ function exportCard() {
   return h("section", { class: "card" }, h("h2", { text: "Before export" }),
     h("div", { style: "display:flex;flex-direction:column;gap:8px" },
       check("quietLine", "Add the quiet CoLateral line offering a free walkthrough"),
+      check("cta", "Show the gold Book a free audit button"),
       check("approved", "Approved: every fact is checked against its source and this prospect may receive it")));
 }
 function buildForm() {
@@ -297,7 +298,7 @@ function renderSide() {
   const { title, css, body } = renderExport(doc);
   const host = $("preview");
   const root = host.shadowRoot || host.attachShadow({ mode: "open" });
-  root.innerHTML = `<style>${css.replace(/:root/g, ":host").replace(/\bbody\{/, ".body{")}</style><div class="body">${body}</div>`;
+  root.innerHTML = `<style>${css.replace(/:root/g, ":host").replace(/\bbody\{/, ".body{")}.ctabar{display:none!important}</style><div class="body">${body}</div>`;
   const { problems } = currentExport();
   $("status").replaceChildren(problems.length ? h("ul", { class: "problems" }, problems.map((p) => h("li", { text: p }))) : h("div", { class: "ready", text: "Ready to export." }));
   const ok = !problems.length;
