@@ -14,6 +14,8 @@ export { promisesSample, samplePromptLine, sampleProblem, sampleText } from "@/l
  */
 
 export const CANADABUYS_OPEN_TENDERS_URL = "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv";
+/** CanadaBuys answers 403 to Node's default User-Agent ("node"), measured 2026-12-03; any other agent gets the file. */
+export const OPEN_DATA_USER_AGENT = "Mozilla/5.0 (compatible; CoLateral-LeadFinder/1.0)";
 const CACHE_FILE = ["prospecting", "canadabuys-open-tenders.csv"];
 const CACHE_HOURS = 12;
 const MAX_BYTES = 80 * 1024 * 1024;
@@ -213,7 +215,7 @@ export async function loadCanadaBuysTenders(fetchImpl: typeof fetch = fetch): Pr
   const fresh = info && Date.now() - info.mtimeMs < CACHE_HOURS * 3_600_000;
   if (!fresh) {
     try {
-      const response = await fetchImpl(CANADABUYS_OPEN_TENDERS_URL, { signal: AbortSignal.timeout(90_000) });
+      const response = await fetchImpl(CANADABUYS_OPEN_TENDERS_URL, { headers: { "user-agent": OPEN_DATA_USER_AGENT }, signal: AbortSignal.timeout(90_000) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const length = Number(response.headers.get("content-length") ?? 0);
       if (length > MAX_BYTES) throw new Error("file larger than expected");
