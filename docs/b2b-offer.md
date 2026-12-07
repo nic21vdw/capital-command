@@ -45,7 +45,7 @@ Rules:
 - Under 100 words, no em dashes, no hype.
 - Don't put $1,500 or $2,000/month in a first DM unless Nic asks.
 - No second offer, no licence pitch.
-- Nic is an Engineer-in-Training (EIT), not a P.Eng: never call him an engineer, never mention stamping or sealing, never present CoLateral as engineering work.
+- Leave Nic's credentials out (Nic, 2026-12-07): never say EIT or engineer-in-training, never call him an engineer or a P.Eng, never mention stamping or sealing, never present CoLateral as engineering work.
 - No X at all (Nic's rule 2026-11-27). Public profile info only.
 - DMs are drafts. Nic sends every DM himself.
 
