@@ -3,7 +3,8 @@ import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { readAppData, writeAppData } from "@/lib/storage/store";
 import { voiceoverSchema } from "@/lib/storage/schemas";
-import { synthesizeVoiceover, voiceoverConfigured, voiceoverDir } from "@/lib/voiceover/client";
+import { readCreditsRemaining, synthesizeVoiceover, voiceoverConfigured, voiceoverDir, type CreditsRemaining } from "@/lib/voiceover/client";
+import { parseVoiceoverModel } from "@/lib/voiceover/models";
 import type { Voiceover } from "@/types/domain";
 
 export const runtime = "nodejs";
@@ -15,6 +16,9 @@ export async function POST(request: NextRequest) {
   const script = typeof body.script === "string" ? body.script.trim() : "";
   const title = typeof body.title === "string" && body.title.trim() ? body.title.trim() : "Voiceover";
   if (!script) return NextResponse.json({ error: "Type the dialogue you want spoken." }, { status: 400 });
+
+  const model = parseVoiceoverModel(body.model);
+  let credits: CreditsRemaining | null = null;
 
   const id = `voiceover-${crypto.randomUUID()}`;
   const now = new Date().toISOString();
@@ -32,9 +36,10 @@ export async function POST(request: NextRequest) {
     }) as Voiceover;
   } else {
     try {
-      const audio = await synthesizeVoiceover(script);
+      const audio = await synthesizeVoiceover(script, model);
       await mkdir(voiceoverDir(), { recursive: true });
       await writeFile(path.join(voiceoverDir(), `${id}.mp3`), audio);
+      credits = await readCreditsRemaining();
       record = voiceoverSchema.parse({
         id,
         title,
@@ -60,5 +65,5 @@ export async function POST(request: NextRequest) {
 
   const data = await readAppData();
   await writeAppData({ ...data, voiceovers: [record, ...(data.voiceovers ?? [])] });
-  return NextResponse.json({ voiceover: record, configured: voiceoverConfigured() });
+  return NextResponse.json({ voiceover: record, configured: voiceoverConfigured(), credits });
 }
