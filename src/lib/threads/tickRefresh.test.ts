@@ -4,15 +4,16 @@ import { dataPath } from "@/lib/paths";
 import { threadsConfig } from "@/lib/threads/config";
 import { threadsTick } from "@/lib/threads/daily";
 
-const mocks = vi.hoisted(() => ({ runDue: vi.fn() }));
+const mocks = vi.hoisted(() => ({ runDue: vi.fn(), paused: vi.fn(async () => false) }));
 vi.mock("@/lib/threads/runner", () => ({ runDue: mocks.runDue }));
+vi.mock("@/lib/x-drafts/service", () => ({ ensureXDraftsInBackground: vi.fn() }));
 vi.mock("@/lib/x-posts/daily", () => ({ ensureDailyPack: vi.fn(async ({ date }: { date: string }) => ({ pack: { source: "test", date, posts: [] }, cached: true })) }));
 vi.mock("@/lib/automations/store", () => ({
   recordAutomationOutcome: vi.fn(async () => undefined),
-  isAutomationPaused: vi.fn(async () => false)
+  isAutomationPaused: mocks.paused
 }));
 
-const now = new Date("2026-10-13T15:00:00Z");
+const now = new Date();
 
 function stubRefresh(token: string) {
   const fetchMock = vi.fn(
@@ -31,6 +32,7 @@ beforeEach(async () => {
   mocks.runDue.mockReset().mockResolvedValue({
     ran: now.toISOString(), published: 0, failed: 0, skipped: 0, outcomes: [], dryRun: false
   });
+  mocks.paused.mockReset().mockResolvedValue(false);
   vi.stubEnv("THREADS_ACCESS_TOKEN", "env-token");
 });
 
@@ -74,5 +76,16 @@ describe("the scheduled Threads tick refreshes tokens", () => {
     await tick({ refreshTokens: true, dryRun: true });
 
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps renewing while the autopilot is paused, so a long pause never kills the token", async () => {
+    mocks.paused.mockResolvedValue(true);
+    const fetchMock = stubRefresh("refreshed-1");
+
+    const result = await tick({ refreshTokens: true });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(result.tokens).toEqual([expect.objectContaining({ accountId: "primary", outcome: "refreshed" })]);
+    expect(mocks.runDue).not.toHaveBeenCalled();
   });
 });

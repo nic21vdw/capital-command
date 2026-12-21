@@ -356,21 +356,23 @@ async function threadsTickInternal(
 ): Promise<ThreadsTickResult> {
   let config = options.config ?? threadsConfig();
   const now = options.now ?? new Date();
+  // Keep the tokens alive before anything posts with them, and while the
+  // autopilot is paused too: a long-lived token expires 60 days after it was
+  // minted, so a pause longer than that used to kill it and the feed came back
+  // dead. Rate-limited inside, so most ticks make no call at all.
+  let tokens: TokenRefreshOutcome[] = [];
+  if (options.refreshTokens && !options.dryRun) {
+    tokens = (await refreshThreadsTokens(config, envAccessTokens(), now)).filter((entry) => entry.outcome !== "fresh");
+    if (tokens.some((entry) => entry.outcome === "refreshed")) config = threadsConfig();
+  }
   if (await isAutomationPaused("threads")) {
     if (!options.dryRun) ensureXDraftsInBackground({ threads: config, now, log: options.log });
     const note = "Threads automation is paused in Automations. X Drafts still writes the day's drafts.";
     return {
       plan: { date: localCalendarParts(now, config.timezone).dateKey, created: 0, droppedPastSlots: 0, skipped: note },
-      run: { ran: now.toISOString(), published: 0, failed: 0, skipped: 0, outcomes: [], dryRun: options.dryRun ?? false, note }
+      run: { ran: now.toISOString(), published: 0, failed: 0, skipped: 0, outcomes: [], dryRun: options.dryRun ?? false, note },
+      ...(tokens.length ? { tokens } : {})
     };
-  }
-  // Keep the tokens alive before anything posts with them. A long-lived token
-  // expires 60 days after it was minted, and an expired one silently stops the
-  // whole feed. Rate-limited inside, so most ticks make no call at all.
-  let tokens: TokenRefreshOutcome[] = [];
-  if (options.refreshTokens && !options.dryRun) {
-    tokens = (await refreshThreadsTokens(config, envAccessTokens(), now)).filter((entry) => entry.outcome !== "fresh");
-    if (tokens.some((entry) => entry.outcome === "refreshed")) config = threadsConfig();
   }
   // Drain the existing due queue before any potentially slow generation.
   // Mutation and send passes remain sequential. Newly laid future slots are
