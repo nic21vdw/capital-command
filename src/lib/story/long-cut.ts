@@ -15,6 +15,7 @@ export type LongClip = {
   out: number;
   chapter?: string;
   label?: string;
+  tag?: string;
   clean?: CleanLevel;
   zoom?: { x: number; y: number; scale: number };
   blur?: Region[];
@@ -34,6 +35,7 @@ export type LongCut = {
   width: number;
   height: number;
   fps: number;
+  minutes?: [number, number];
   sources: LongSource[];
   items: LongItem[];
 };
@@ -105,7 +107,8 @@ export function planLongCut(cut: LongCut, words: Word[]): LongPlan {
 export function planProblems(cut: LongCut, plan: LongPlan): string[] {
   const problems: string[] = [];
   const minutes = plan.runtimeSec / 60;
-  if (minutes < 30 || minutes > 60) problems.push(`runtime is ${minutes.toFixed(1)} minutes, outside 30 to 60`);
+  const [least, most] = cut.minutes ?? [30, 60];
+  if (minutes < least || minutes > most) problems.push(`runtime is ${minutes.toFixed(1)} minutes, outside ${least} to ${most}`);
   if (plan.chapters.length > 0) {
     if (plan.chapters[0].seconds !== 0) problems.push("the first chapter is not at 0:00");
     if (plan.chapters.length < 3) problems.push("YouTube needs at least 3 chapters");
@@ -212,6 +215,7 @@ export function itemAss(planned: PlannedItem, width: number, height: number): st
   }
   const events: string[] = [];
   if (item.label) events.push(event(0.3, Math.min(total, 4.8), "Label", `{\\fad(160,120)}${plain(item.label)}`));
+  if (item.tag) events.push(event(0, total, "Label", `{\\an9}${plain(item.tag)}`));
   for (const caption of item.captions ?? []) {
     const at = itemTime(parts, caption.at);
     if (at === null || at >= total) continue;
