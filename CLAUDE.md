@@ -1228,7 +1228,7 @@ long-form projects, the pipeline run or the publish queue.
 
 One long video per STORY, and a story collects moments across many streams. `npm run stream:video -- tick` is
 run every 10 minutes by a scheduled task (`register-stream-video-task.ps1`). It follows the OBS recordings
-folder and writes everything to `Videos\\stream videos` (`--home`), never to `data/`.
+folder and writes everything to `Videos\stream videos` (`--home`), never to `data/`.
 
 - Files are grouped by the start time in the OBS file name. Under 20 minutes is not a stream, so face-cam takes
   in the same folder are ignored. The newest file is only read once its size has held still for one tick.
