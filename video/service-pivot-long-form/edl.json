@@ -1,0 +1,680 @@
+[
+ {
+  "id": "01",
+  "bite": "C1",
+  "src_in": 4328.7,
+  "src_out": 4331.2,
+  "dur": 2.5,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "stmt",
+     "k": "",
+     "l1": "CoLateral is a service,",
+     "l2": "not just a software.",
+     "swap": 1.15,
+     "size": 104
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {
+   "out_bite": 3.07
+  },
+  "out_start": 0
+ },
+ {
+  "id": "02",
+  "bite": "A1",
+  "src_in": 2431.4,
+  "src_out": 2436.8,
+  "dur": 5.4,
+  "pics": [
+   [
+    0,
+    null,
+    "cam",
+    {}
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 2.5
+ },
+ {
+  "id": "03",
+  "bite": "A2",
+  "src_in": 2444.1,
+  "src_out": 2457.0,
+  "dur": 12.9,
+  "pics": [
+   [
+    0,
+    3.8,
+    "cam",
+    {}
+   ],
+   [
+    3.8,
+    null,
+    "gfx",
+    {
+     "clip": "home"
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {
+   "in_bite": 0.02
+  },
+  "out_start": 7.9
+ },
+ {
+  "id": "04",
+  "bite": "A3a",
+  "src_in": 2481.0,
+  "src_out": 2483.0,
+  "dur": 2.0,
+  "pics": [
+   [
+    0,
+    null,
+    "cam",
+    {}
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 20.8
+ },
+ {
+  "id": "05",
+  "bite": "A3b",
+  "src_in": 2491.9,
+  "src_out": 2502.6,
+  "dur": 10.7,
+  "pics": [
+   [
+    0,
+    null,
+    "cam",
+    {}
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 22.8
+ },
+ {
+  "id": "06",
+  "bite": "A4a",
+  "src_in": 2536.1,
+  "src_out": 2548.2,
+  "dur": 12.1,
+  "pics": [
+   [
+    0,
+    null,
+    "cam",
+    {}
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 33.5
+ },
+ {
+  "id": "07",
+  "bite": "A4b",
+  "src_in": 2555.0,
+  "src_out": 2559.6,
+  "dur": 4.6,
+  "pics": [
+   [
+    0,
+    null,
+    "cam",
+    {}
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 45.6
+ },
+ {
+  "id": "08",
+  "bite": "E1",
+  "src_in": 3488.2,
+  "src_out": 3508.4,
+  "dur": 20.2,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "stmt",
+     "k": "Why software alone fails",
+     "l1": "Anyone can clone the app.",
+     "l2": "So build it as a service.",
+     "swap": 13.6,
+     "size": 96
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {
+   "in_bite": 0.45
+  },
+  "out_start": 50.2
+ },
+ {
+  "id": "09",
+  "bite": "A5",
+  "src_in": 2614.3,
+  "src_out": 2626.3,
+  "dur": 12.0,
+  "pics": [
+   [
+    0,
+    null,
+    "cam",
+    {}
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 70.4
+ },
+ {
+  "id": "10",
+  "bite": "B1",
+  "src_in": 2688.0,
+  "src_out": 2699.1,
+  "dur": 11.1,
+  "pics": [
+   [
+    0,
+    null,
+    "cam",
+    {}
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 82.4
+ },
+ {
+  "id": "11",
+  "bite": "B2",
+  "src_in": 2700.9,
+  "src_out": 2716.6,
+  "dur": 15.7,
+  "pics": [
+   [
+    0,
+    6.4,
+    "gfx",
+    {
+     "clip": "title"
+    }
+   ],
+   [
+    6.4,
+    null,
+    "cam",
+    {}
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 93.5
+ },
+ {
+  "id": "12",
+  "bite": "B3",
+  "src_in": 2831.9,
+  "src_out": 2860.6,
+  "dur": 28.7,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "custom",
+     "map": [
+      [
+       0,
+       14.45
+      ],
+      [
+       12.5,
+       22.0
+      ],
+      [
+       13.0,
+       22.35
+      ],
+      [
+       28.7,
+       27.4
+      ]
+     ]
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {
+   "out_bite": 29.15
+  },
+  "out_start": 109.2
+ },
+ {
+  "id": "13",
+  "bite": "B4",
+  "src_in": 3154.7,
+  "src_out": 3165.7,
+  "dur": 11.0,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "stmt",
+     "k": "The service",
+     "l1": "We go into your firm.",
+     "l2": "And automate the most repetitive work.",
+     "swap": 2.0,
+     "size": 92
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {
+   "in_bite": 0.5,
+   "gain_db": 2.0
+  },
+  "out_start": 137.9
+ },
+ {
+  "id": "14",
+  "bite": "PICKUP2",
+  "src_in": 0,
+  "src_out": 21.4,
+  "dur": 21.4,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "quote",
+     "temp": "TEMP scratch AI voice. Nic's pickup goes here"
+    }
+   ]
+  ],
+  "note": "TEMP: scratch VO from animatic v3 37.1-58.5. Replace with Nic pickup 2",
+  "audio": [
+   [
+    "temp_quote.wav",
+    0
+   ]
+  ],
+  "ov": {},
+  "out_start": 148.9
+ },
+ {
+  "id": "15",
+  "bite": "P1",
+  "src_in": 10539.5,
+  "src_out": 10548.4,
+  "dur": 8.9,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "stmt",
+     "k": "The rule",
+     "l1": "Find problems first.",
+     "l2": "Don't build first.",
+     "swap": 6.0,
+     "size": 104
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {
+   "out_extra": 0.05
+  },
+  "out_start": 170.3
+ },
+ {
+  "id": "16",
+  "bite": "D1",
+  "src_in": 3339.2,
+  "src_out": 3353.6,
+  "dur": 14.4,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "custom",
+     "map": [
+      [
+       0,
+       23.4
+      ],
+      [
+       14.4,
+       31.0
+      ]
+     ]
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 179.2
+ },
+ {
+  "id": "17",
+  "bite": "G1",
+  "src_in": 2957.3,
+  "src_out": 2963.7,
+  "dur": 6.4,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "custom",
+     "map": [
+      [
+       0,
+       31.05
+      ],
+      [
+       6.4,
+       33.6
+      ]
+     ]
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 193.6
+ },
+ {
+  "id": "18",
+  "bite": "PICKUP1",
+  "src_in": 0,
+  "src_out": 6.3,
+  "dur": 6.3,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "custom",
+     "map": [
+      [
+       0,
+       33.6
+      ],
+      [
+       6.3,
+       37.2
+      ]
+     ],
+     "temp": "TEMP scratch AI voice. Nic's pickup goes here"
+    }
+   ]
+  ],
+  "note": "TEMP: scratch VO l06. Replace with Nic pickup 1",
+  "audio": [
+   [
+    "l06.wav",
+    0.2
+   ]
+  ],
+  "ov": {},
+  "out_start": 200.0
+ },
+ {
+  "id": "19",
+  "bite": "W1",
+  "src_in": 3866.7,
+  "src_out": 3870.3,
+  "dur": 3.6,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "custom",
+     "map": [
+      [
+       0,
+       62.5
+      ],
+      [
+       3.6,
+       65.6
+      ]
+     ]
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {
+   "skip_words": 1
+  },
+  "out_start": 206.3
+ },
+ {
+  "id": "20",
+  "bite": "E2",
+  "src_in": 3577.8,
+  "src_out": 3591.5,
+  "dur": 13.7,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "stmt",
+     "k": "Why build in public",
+     "l1": "Who would you trust?",
+     "l2": "107 days of receipts.",
+     "swap": 2.9,
+     "size": 104
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 209.9
+ },
+ {
+  "id": "21",
+  "bite": "F1",
+  "src_in": 10578.2,
+  "src_out": 10584.2,
+  "dur": 6.0,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "stmt",
+     "k": "Day 107",
+     "l1": "Back to the roots.",
+     "l2": "Going all the way.",
+     "swap": 10.3,
+     "size": 104,
+     "off": 0
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {},
+  "out_start": 223.6
+ },
+ {
+  "id": "22",
+  "bite": "F2",
+  "src_in": 10601.5,
+  "src_out": 10604.7,
+  "dur": 3.2,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "stmt",
+     "k": "Day 107",
+     "l1": "Back to the roots.",
+     "l2": "Going all the way.",
+     "swap": 10.3,
+     "size": 104,
+     "off": 6.0
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {
+   "out_bite": 3.39
+  },
+  "out_start": 229.6
+ },
+ {
+  "id": "23",
+  "bite": "F3",
+  "src_in": 10607.0,
+  "src_out": 10608.1,
+  "dur": 1.1,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "stmt",
+     "k": "Day 107",
+     "l1": "Back to the roots.",
+     "l2": "Going all the way.",
+     "swap": 10.3,
+     "size": 104,
+     "off": 9.2
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {
+   "out_extra": 0.04
+  },
+  "out_start": 232.8
+ },
+ {
+  "id": "24",
+  "bite": "F4",
+  "src_in": 10631.1,
+  "src_out": 10632.5,
+  "dur": 1.4,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "stmt",
+     "k": "Day 107",
+     "l1": "Back to the roots.",
+     "l2": "Going all the way.",
+     "swap": 10.3,
+     "size": 104,
+     "off": 10.3
+    }
+   ]
+  ],
+  "note": "",
+  "audio": null,
+  "ov": {
+   "out_bite": 1.64
+  },
+  "out_start": 233.9
+ },
+ {
+  "id": "25",
+  "bite": "PICKUP4",
+  "src_in": 0,
+  "src_out": 8.2,
+  "dur": 8.2,
+  "pics": [
+   [
+    0,
+    null,
+    "gfx",
+    {
+     "clip": "stmt",
+     "k": "Your turn",
+     "l1": "What's one thing you or your team do every week,",
+     "l2": "that you'd gladly stop doing by hand?",
+     "swap": 2.2,
+     "size": 66,
+     "temp": "TEMP scratch AI voice. Nic's pickup goes here"
+    }
+   ]
+  ],
+  "note": "TEMP: scratch VO l14+l15. Replace with Nic pickup 4 (face full frame)",
+  "audio": [
+   [
+    "l14.wav",
+    0.2
+   ],
+   [
+    "l15.wav",
+    2.3
+   ]
+  ],
+  "ov": {},
+  "out_start": 235.3
+ }
+]
