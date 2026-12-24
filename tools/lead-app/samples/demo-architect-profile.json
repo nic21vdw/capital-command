@@ -1,0 +1,18 @@
+{
+  "clientId": "demo-ontario-architect",
+  "business": "Demo Architects (sample client)",
+  "role": "architect",
+  "niche": "Institutional and multi-unit residential design in Ontario",
+  "region": "Ontario",
+  "keywords": "school, library, community centre, renovation, retrofit, accessibility, residential, rental, housing, alteration",
+  "operator": {
+    "targetSectors": "Occupied school renewal; library and community centre accessibility retrofits; multi-unit residential",
+    "workLocation": "Toronto",
+    "travelRadiusKm": 200,
+    "jobBand": null,
+    "feeBand": null,
+    "capacity": null,
+    "restrictions": null,
+    "portfolio": null
+  }
+}
