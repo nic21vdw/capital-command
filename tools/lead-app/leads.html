@@ -823,7 +823,7 @@ CLIENT_ONLY*/
     return gates;
   }
 /*OWNER_ONLY_START*/
-  // Never say EIT (Nic, 2026-12-07): "Engineer-in-Training" and "EIT" are refused too, along with anything that claims more.
+  // Credentials are left out of every draft: any engineering title is refused.
   function eitProblems(text) {
     const out = [];
     const all = String(text || "").replace(/engineers?[-\s]*\(?\s*in[-\s]training\s*\)?/gi, "EIT").replace(/\bP\s*\.?\s*Eng\b\.?/g, "PEng").replace(/\bP\.E\.?(?!\w)/g, "PE");
