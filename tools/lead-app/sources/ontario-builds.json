@@ -1,0 +1,553 @@
+{
+ "source": "Ontario Builds: key infrastructure projects",
+ "licence": "Open Government Licence - Ontario",
+ "url": "https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects",
+ "files": {
+  "education": "https://data.ontario.ca/dataset/aefd72d3-f67c-44ed-b017-b74e7ecd9258/resource/51532597-349e-4805-8417-30537b5cf0ad/download/ontbuilds-education-20260914.csv",
+  "healthcare": "https://data.ontario.ca/dataset/aefd72d3-f67c-44ed-b017-b74e7ecd9258/resource/9312d8f7-9335-46dd-adde-c7665a0503b4/download/ontbuilds-healthcare-20260914.csv"
+ },
+ "snapshot": "2026-09-16",
+ "note": "Partial snapshot read through a web reader: project, status, target date, community, area and budget copied from the files; Summary is a short paraphrase of Description. A full refresh replaces it (node tools/lead-app/ontario.mjs --refresh on the PC).",
+ "rows": [
+  {
+   "Category": "Education",
+   "Project": "Mount Pleasant Secondary School",
+   "Status": "Planning",
+   "Target Completion Date": "September 2030",
+   "Community": "Brampton",
+   "Area": "Peel",
+   "Estimated Total Budget ($)": 84244705,
+   "Summary": "New 1,660-pupil secondary school"
+  },
+  {
+   "Category": "Education",
+   "Project": "Mayfield West #2 Public School",
+   "Status": "Planning",
+   "Target Completion Date": "September 2028",
+   "Community": "Caledon",
+   "Area": "Peel",
+   "Estimated Total Budget ($)": 43034796,
+   "Summary": "New 850-pupil elementary school"
+  },
+  {
+   "Category": "Education",
+   "Project": "Ecole secondaire Durham-Est",
+   "Status": "Planning",
+   "Target Completion Date": "September 2029",
+   "Community": "Clarington",
+   "Area": "Durham",
+   "Estimated Total Budget ($)": 31970837,
+   "Summary": "New 502-pupil secondary school"
+  },
+  {
+   "Category": "Education",
+   "Project": "Foster Northwest Neighbourhood K-12 School",
+   "Status": "Planning",
+   "Target Completion Date": "August 2028",
+   "Community": "Clarington",
+   "Area": "Durham",
+   "Estimated Total Budget ($)": 75978669,
+   "Summary": "New 1,445-pupil K-12 school"
+  },
+  {
+   "Category": "Education",
+   "Project": "New Mansfield Elementary School",
+   "Status": "Planning",
+   "Target Completion Date": "September 2028",
+   "Community": "Dufferin County",
+   "Area": "Dufferin",
+   "Estimated Total Budget ($)": 16447650,
+   "Summary": "New 328-pupil elementary school"
+  },
+  {
+   "Category": "Education",
+   "Project": "Unnamed North Oshawa Public School (Kedron)",
+   "Status": "Planning",
+   "Target Completion Date": "September 2028",
+   "Community": "Durham",
+   "Area": "Durham",
+   "Estimated Total Budget ($)": 30789230,
+   "Summary": "New 680-pupil elementary school"
+  },
+  {
+   "Category": "Education",
+   "Project": "École élémentaire Chantal-Benoit",
+   "Status": "Planning",
+   "Target Completion Date": "January 2028",
+   "Community": "East Gwillimbury",
+   "Area": "York",
+   "Estimated Total Budget ($)": 14512869,
+   "Summary": "New 262-pupil French elementary school"
+  },
+  {
+   "Category": "Education",
+   "Project": "Levack Public Elementary School",
+   "Status": "Planning",
+   "Target Completion Date": "July 2027",
+   "Community": "Greater Sudbury",
+   "Area": "Sudbury",
+   "Estimated Total Budget ($)": 1319879,
+   "Summary": "Retrofit to consolidate local schools"
+  },
+  {
+   "Category": "Education",
+   "Project": "Sacred Heart - Rockwood Addition",
+   "Status": "Planning",
+   "Target Completion Date": "September 2027",
+   "Community": "Guelph-Eramosa",
+   "Area": "Wellington",
+   "Estimated Total Budget ($)": 2450800,
+   "Summary": "Addition of 72 pupil places"
+  },
+  {
+   "Category": "Education",
+   "Project": "École élémentaire catholique J.-L.-Couroux Agrandissement",
+   "Status": "Planning",
+   "Target Completion Date": "September 2027",
+   "Community": "Carleton Place",
+   "Area": "Lanark",
+   "Estimated Total Budget ($)": 4191750,
+   "Summary": "Addition of 161 pupil places"
+  },
+  {
+   "Category": "Education",
+   "Project": "New Cornwall Public Secondary School",
+   "Status": "Under construction",
+   "Target Completion Date": "September 2029",
+   "Community": "Cornwall",
+   "Area": "Stormont, Dundas and Glengarry",
+   "Estimated Total Budget ($)": 82418116,
+   "Summary": "New 1,492-pupil secondary school"
+  },
+  {
+   "Category": "Education",
+   "Project": "Holland Landing #1 Elementary School",
+   "Status": "Under construction",
+   "Target Completion Date": "September 2028",
+   "Community": "East Gwillimbury",
+   "Area": "York",
+   "Estimated Total Budget ($)": 30097446,
+   "Summary": "New 638-pupil elementary school"
+  },
+  {
+   "Category": "Education",
+   "Project": "New Barrie Hewitt's Creek Elementary School",
+   "Status": "Under construction",
+   "Target Completion Date": "September 2028",
+   "Community": "Barrie",
+   "Area": "Simcoe",
+   "Estimated Total Budget ($)": 27063279,
+   "Summary": "New 616-pupil elementary school"
+  },
+  {
+   "Category": "Education",
+   "Project": "Belmont Public Elementary School",
+   "Status": "Under construction",
+   "Target Completion Date": "January 2027",
+   "Community": "Central Elgin",
+   "Area": "Elgin",
+   "Estimated Total Budget ($)": 24150792,
+   "Summary": "New 507-pupil elementary school"
+  },
+  {
+   "Category": "Education",
+   "Project": "Guelph Public Secondary School",
+   "Status": "Under construction",
+   "Target Completion Date": "2026",
+   "Community": "Guelph",
+   "Area": "Wellington",
+   "Estimated Total Budget ($)": 54555925,
+   "Summary": "New 900-pupil secondary school"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Royal Victoria Regional Health Centre - New Critical Care Unit",
+   "Status": "Planning",
+   "Target Completion Date": "October 2027",
+   "Community": "Barrie",
+   "Area": "Simcoe",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Convert 3rd-floor space to critical care"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Royal Victoria Regional Health Centre - 5th Linear Accelerator Project",
+   "Status": "Planning",
+   "Target Completion Date": "To Be Determined",
+   "Community": "Barrie",
+   "Area": "Simcoe",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Add a linear accelerator in existing bunker"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Royal Victoria Regional Health Centre - RVH Community Dialysis",
+   "Status": "Planning",
+   "Target Completion Date": "October 2027",
+   "Community": "Barrie",
+   "Area": "Simcoe",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Expand community dialysis unit"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Quinte Health - Trenton Expansion and Redevelopment of Emergency Department",
+   "Status": "Planning",
+   "Target Completion Date": "April 2030",
+   "Community": "Belleville",
+   "Area": "Hastings",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Expand Trenton emergency department"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Quinte Health - Emergency Power System Replacement Project",
+   "Status": "Planning",
+   "Target Completion Date": "April 2027",
+   "Community": "Belleville",
+   "Area": "Hastings",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Replace two generators"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Quinte Health - Boiler Plant Replacement Project",
+   "Status": "Planning",
+   "Target Completion Date": "December 2027",
+   "Community": "Belleville",
+   "Area": "Hastings",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Replace three boilers"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Quinte Health - Chiller #3 Replacement Project",
+   "Status": "Planning",
+   "Target Completion Date": "September 2026",
+   "Community": "Belleville",
+   "Area": "Hastings",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Replace chiller and transformer"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Brant Community Healthcare System - Infrastructure Renewal Plan Part 1 Project",
+   "Status": "Planning",
+   "Target Completion Date": "June 2028",
+   "Community": "Bradford-West Gwillimbury",
+   "Area": "Simcoe",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Urgent boiler, mechanical and electrical upgrades"
+  },
+  {
+   "Category": "Health care",
+   "Project": "William Osler Health System - Comprehensive Cancer Centre",
+   "Status": "Planning",
+   "Target Completion Date": "To Be Determined",
+   "Community": "Brampton",
+   "Area": "Peel",
+   "Estimated Total Budget ($)": 0,
+   "Summary": ""
+  },
+  {
+   "Category": "Health care",
+   "Project": "Kingston Health Sciences Centre - Brockville Satellite Dialysis Centre",
+   "Status": "Planning",
+   "Target Completion Date": "March 2028",
+   "Community": "Brockville",
+   "Area": "Leeds and Grenville",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Renovate and expand dialysis site"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Joseph Brant Hospital - MH&A Child & Youth Day Hospital and Adult Outpatient Program Redevelopment",
+   "Status": "Planning",
+   "Target Completion Date": "December 2028",
+   "Community": "Burlington",
+   "Area": "Halton",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Relocate and expand mental health programs"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Joseph Brant Hospital - MH&A Adult Inpatient Unit Redevelopment",
+   "Status": "Planning",
+   "Target Completion Date": "June 2027",
+   "Community": "Burlington",
+   "Area": "Halton",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Relocate inpatient unit, add psychiatric ICU"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Headwaters Health Care Centre - Emergency and Diagnostic Imaging Department Expansion Project",
+   "Status": "Planning",
+   "Target Completion Date": "March 2029",
+   "Community": "Caledon",
+   "Area": "Peel",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Expand ED and diagnostic imaging"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Chatham-Kent Health Alliance - Emergency Department, DI and Lab Project",
+   "Status": "Planning",
+   "Target Completion Date": "October 2029",
+   "Community": "Chatham-Kent",
+   "Area": "Chatham-Kent",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "New ED, imaging and lab at Wallaceburg"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Cornwall Community Hospital - Inpatient Capacity Renovations",
+   "Status": "Planning",
+   "Target Completion Date": "January 2029",
+   "Community": "Cornwall",
+   "Area": "Stormont, Dundas and Glengarry",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Renovate inpatient unit, add 20 patients"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Dryden Regional Health Centre - Satellite Renal (Hemodialysis) Unit",
+   "Status": "Planning",
+   "Target Completion Date": "December 2029",
+   "Community": "Dryden",
+   "Area": "Kenora",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "New hemodialysis unit"
+  },
+  {
+   "Category": "Health care",
+   "Project": "De dwa da dehs nyes Aboriginal Health Centre - Phase 1: Biindigen Indigenous Well-Being Centre",
+   "Status": "Planning",
+   "Target Completion Date": "September 2030",
+   "Community": "Hamilton",
+   "Area": "Hamilton",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Convert former school into health centre"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Hamilton Health Sciences - Hamilton Redevelopment",
+   "Status": "Planning",
+   "Target Completion Date": "August 2038",
+   "Community": "Hamilton",
+   "Area": "Hamilton",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Juravinski site redevelopment and new tower"
+  },
+  {
+   "Category": "Health care",
+   "Project": "St Joseph's Healthcare Hamilton - Special Care Nursery Expansion",
+   "Status": "Planning",
+   "Target Completion Date": "May 2029",
+   "Community": "Hamilton",
+   "Area": "Hamilton",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Redevelop NICU"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Hamilton Health Sciences Corp - PET-CT Juravinski",
+   "Status": "Planning",
+   "Target Completion Date": "November 2027",
+   "Community": "Hamilton",
+   "Area": "Hamilton",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Replace PET-CT scanner"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Kingston Health Sciences Centre - Emergency Power System Capacity and Infrastructure Remediation",
+   "Status": "Planning",
+   "Target Completion Date": "August 2028",
+   "Community": "Kingston",
+   "Area": "Frontenac",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Upgrade emergency power at KGH"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Kingston Health Sciences Centre - Kingston General Hospital Site Redevelopment Project",
+   "Status": "Planning",
+   "Target Completion Date": "To Be Determined",
+   "Community": "Kingston",
+   "Area": "Frontenac",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Demolish four buildings, add over 600,000 sq ft"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Kingston Health Sciences Centre - Belleville Satellite Dialysis Unit Renovation",
+   "Status": "Planning",
+   "Target Completion Date": "September 2031",
+   "Community": "Kingston",
+   "Area": "Frontenac",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Expand dialysis stations"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Kingston Health Sciences Centre - Kingston Offsite Dialysis Unit",
+   "Status": "Planning",
+   "Target Completion Date": "January 2029",
+   "Community": "Kingston",
+   "Area": "Frontenac",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "New 12-station dialysis site"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Blanche River Health - Sewer Replacement",
+   "Status": "Planning",
+   "Target Completion Date": "November 2029",
+   "Community": "Kirkland Lake",
+   "Area": "Timiskaming",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Replace sanitary and storm pipes"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Waterloo Regional Health Network - Cardiac Catheterization Lab Expansion Project",
+   "Status": "Planning",
+   "Target Completion Date": "July 2027",
+   "Community": "Kitchener",
+   "Area": "Waterloo",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Add third cath lab"
+  },
+  {
+   "Category": "Health care",
+   "Project": "London Health Sciences Centre - Ambulatory Surgical Centre Expansion Phase 2",
+   "Status": "Planning",
+   "Target Completion Date": "November 2028",
+   "Community": "London",
+   "Area": "Middlesex",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Fit out operating suite, expand reprocessing"
+  },
+  {
+   "Category": "Health care",
+   "Project": "London Health Sciences Centre - Stem Cell Transplant and Chemotherapy Treatment Unit Expansion Project",
+   "Status": "Planning",
+   "Target Completion Date": "February 2031",
+   "Community": "London",
+   "Area": "Middlesex",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Expand stem cell and chemotherapy units"
+  },
+  {
+   "Category": "Health care",
+   "Project": "London Health Sciences Centre - Ambulatory Surgical Centre Expansion Phase 3",
+   "Status": "Planning",
+   "Target Completion Date": "December 2028",
+   "Community": "London",
+   "Area": "Middlesex",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Fit out 3rd-floor operating suite"
+  },
+  {
+   "Category": "Health care",
+   "Project": "London Intercommunity Health Centre - Dundas Street Retro-Fit Leasehold Improvement Project",
+   "Status": "Planning",
+   "Target Completion Date": "July 2029",
+   "Community": "London",
+   "Area": "Middlesex",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Consolidate two sites into one"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Muskoka Algonquin Healthcare - Hospital Redevelopments",
+   "Status": "Planning",
+   "Target Completion Date": "October 2033",
+   "Community": "Muskoka",
+   "Area": "Muskoka",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Phased redevelopment of Bracebridge and Huntsville"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Hope Place Centres - Rebuilding Hope Place Phase 1 Project",
+   "Status": "Planning",
+   "Target Completion Date": "December 2028",
+   "Community": "Milton",
+   "Area": "Halton",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Consolidate programs, add residential beds"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Halton Healthcare Services Corp - Shell Space Fit Out - Milton Site",
+   "Status": "Planning",
+   "Target Completion Date": "April 2027",
+   "Community": "Milton",
+   "Area": "Halton",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Convert shelled-in space to inpatient rooms"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Trillium Health Partners - Offsite Renal Care Centre",
+   "Status": "Planning",
+   "Target Completion Date": "May 2029",
+   "Community": "Mississauga",
+   "Area": "Peel",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Relocate and expand dialysis stations"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Southlake Regional Health Centre - Redevelopment Project",
+   "Status": "Planning",
+   "Target Completion Date": "To Be Determined",
+   "Community": "Newmarket",
+   "Area": "York",
+   "Estimated Total Budget ($)": 0,
+   "Summary": ""
+  },
+  {
+   "Category": "Health care",
+   "Project": "Orillia Soldiers' Memorial Hospital - Hospital Redevelopment",
+   "Status": "Planning",
+   "Target Completion Date": "To Be Determined",
+   "Community": "Orillia",
+   "Area": "Simcoe",
+   "Estimated Total Budget ($)": 0,
+   "Summary": ""
+  },
+  {
+   "Category": "Health care",
+   "Project": "The Ottawa Hospital - Civic Campus Redevelopment",
+   "Status": "Planning",
+   "Target Completion Date": "September 2032",
+   "Community": "Ottawa",
+   "Area": "Ottawa",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Replace Civic campus with new site and buildings"
+  },
+  {
+   "Category": "Health care",
+   "Project": "The Ottawa Hospital - Ambulatory Care Building (subproject of the Civic Campus Redevelopment Project)",
+   "Status": "Planning",
+   "Target Completion Date": "To Be Determined",
+   "Community": "Ottawa",
+   "Area": "Ottawa",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "New ambulatory care building"
+  },
+  {
+   "Category": "Health care",
+   "Project": "Ross Memorial Hospital - ED Renovation and Expansion",
+   "Status": "Planning",
+   "Target Completion Date": "March 2028",
+   "Community": "Kawartha Lakes",
+   "Area": "Kawartha Lakes",
+   "Estimated Total Budget ($)": 0,
+   "Summary": "Add mental health emergency unit and trauma room"
+  }
+ ]
+}
