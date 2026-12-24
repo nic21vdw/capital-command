@@ -75,6 +75,16 @@ describe("/api/discovery", () => {
     expect((await patchAgent(request("PATCH", "/agents", { id: "nope", patch: {} }))).status).toBe(404);
   });
 
+  it("refuses an agent whose copy calls Nic an engineer, on save and on edit", async () => {
+    const refused = await saveAgent(request("POST", "/agents", { agent: { name: "Bad", oneLiner: "I'm a licensed structural engineer in Ontario." } }));
+    expect(refused.status).toBe(400);
+    expect((await refused.json()).error).toMatch(/EIT/);
+    const id = await agentId({});
+    const edit = await patchAgent(request("PATCH", "/agents", { id, patch: { pitch: { valueProp: "We can stamp your drawings.", proofPoints: [], callToAction: "" } } }));
+    expect(edit.status).toBe(400);
+    expect((await (await GET()).json()).agents[0].pitch.valueProp).not.toMatch(/stamp/);
+  });
+
   it("refuses to learn from a local address, without any network", async () => {
     const response = await learn(request("POST", "/agents/learn", { url: "http://localhost:3000" }));
     expect(response.status).toBe(400);

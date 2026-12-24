@@ -150,13 +150,14 @@ describe("building design preset", () => {
     expect(result.store.prospects[0].discardReason).toBeUndefined();
     expect(BUILDING_DESIGN_PRESET.icp.excludeServiceProviders).toBe(false);
   });
-  it("follows the outreach script: free lead sample and website teaser, then the free audit for a fee and invoice dashboard, no prices", () => {
+  it("follows the outreach script: free lead sample and website teaser, then the outside-in dashboard map, never a free audit, no prices", () => {
     const { offer, pitch, campaign } = BUILDING_DESIGN_PRESET;
     const copy = [offer, pitch.valueProp, pitch.callToAction, ...campaign.map((step) => step.prompt)].join(" ");
     expect(offer).toContain("free sample of new project leads");
     expect(offer).toContain("website and SEO");
     expect(pitch.valueProp).toMatch(/tenders, RFPs, permit filings and project announcements/);
-    expect(pitch.valueProp).toContain("free audit");
+    expect(pitch.valueProp).toContain("from the outside");
+    expect(`${offer} ${pitch.valueProp} ${pitch.callToAction}`).not.toMatch(/audit/i);
     expect(pitch.valueProp).toContain("fee and invoice tracking");
     expect(pitch.callToAction).toBe("Worth a 15 minute call this week to see the sample?");
     expect(campaign.map((step) => step.kind)).toEqual(["linkedin-invite", "linkedin-message", "email", "email"]);
