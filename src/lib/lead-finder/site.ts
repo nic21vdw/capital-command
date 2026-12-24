@@ -96,17 +96,34 @@ const NOT_A_NAME = /\b(Our|The|About|Contact|Meet|Team|Home|Services|Projects|Re
 const NAME_THEN_TITLE = new RegExp(`${PERSON}\\s*(?:,|\\||-|\u2013)?\\s*${LEAD_TITLE}\\b`, "g");
 const TITLE_THEN_NAME = new RegExp(`\\b${LEAD_TITLE}\\s*(?:,|:|\\||-|\u2013)?\\s*${PERSON}`, "g");
 
-/** Who to ask for (the principal, Nic 2026-12-03): names the firm's own pages put next to a principal-level title. A hint to check, never a fact. */
-export function principalHints(site: SiteText): PrincipalHint[] {
+const SINGLE_SEAT = /^(president|ceo|chief executive|founder|owner)\b/i;
+const QUOTE_CONTEXT = /["“”]|\b(testimonials?|said|says|reviews?|recommend\w*|thank(s| you)|client(s)? say|featured|keynote|speaker|award(ed)? to)\b/i;
+
+/**
+ * Who to ask for (the principal, Nic 2026-12-03): names the firm's own pages put next to a principal-level title.
+ * A hint to check, never a fact: the first real run read three different "President" names on one site and a
+ * quoted executive from another company, so hints inside quotes or testimonials, titles followed by another
+ * organization, and a President, CEO, Founder or Owner title that three or more names share are dropped.
+ */
+export function principalHints(site: SiteText, firmName = ""): PrincipalHint[] {
   const text = site.text.replace(/\s+/g, " ");
+  const core = firmName ? companyKey(firmName).replace(LEGAL_TAIL, " ").split(/\s+/).filter((word) => word.length >= 3) : [];
   const found = new Map<string, PrincipalHint>();
-  const add = (name: string, title: string) => {
+  const add = (name: string, title: string, start: number, end: number) => {
+    const from = Math.max(text.lastIndexOf(". ", start) + 1, start - 140, 0);
+    const stop = text.indexOf(". ", end);
+    const around = text.slice(from, stop === -1 ? end + 140 : Math.min(stop + 1, end + 140));
+    if (QUOTE_CONTEXT.test(around)) return;
+    const after = text.slice(end, end + 60);
+    if (/^\s*(of|at)\s+[A-Z]/.test(after) && !(core.length && core.some((word) => after.toLowerCase().includes(word)))) return;
     const words = name.trim().split(" ");
     while (words.length && NOT_A_NAME.test(words[0])) words.shift();
     const clean = words.join(" ");
     if (words.length >= 2 && !NOT_A_NAME.test(clean) && !found.has(clean)) found.set(clean, { name: clean, title });
   };
-  for (const match of text.matchAll(NAME_THEN_TITLE)) add(match[1], match[2]);
-  for (const match of text.matchAll(TITLE_THEN_NAME)) add(match[2], match[1]);
-  return [...found.values()].slice(0, 3);
+  for (const match of text.matchAll(NAME_THEN_TITLE)) add(match[1], match[2], match.index ?? 0, (match.index ?? 0) + match[0].length);
+  for (const match of text.matchAll(TITLE_THEN_NAME)) add(match[2], match[1], match.index ?? 0, (match.index ?? 0) + match[0].length);
+  const byTitle = new Map<string, number>();
+  for (const hint of found.values()) byTitle.set(hint.title, (byTitle.get(hint.title) ?? 0) + 1);
+  return [...found.values()].filter((hint) => !SINGLE_SEAT.test(hint.title) || (byTitle.get(hint.title) ?? 0) < 3).slice(0, 3);
 }

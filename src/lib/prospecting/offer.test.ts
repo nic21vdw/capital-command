@@ -30,3 +30,16 @@ describe("the building design preset follows docs/b2b-offer.md", () => {
     expect(noEmDashes("Leads — tenders and permits – in one place")).toBe("Leads, tenders and permits - in one place");
   });
 });
+
+describe("the call deck and the written offer follow the pitch rules", () => {
+  const pitch = ["b2b-pitch-deck.md", "b2b-offer-doc.md"].map((name) => [name, readFileSync(path.join(process.cwd(), "docs", name), "utf8")] as const);
+  it.each(pitch)("%s keeps the guards", (_name, text) => {
+    expect(text).not.toMatch(/[\u2014\u2013]/);
+    expect(text).not.toMatch(/\bstamp|\bseal|\bEIT\b|P\.?\s?Eng|licen[cs]ed|VB&S/i);
+    expect(text).not.toMatch(/only pay if/i);
+    expect(text).toMatch(/paid, and (?:done )?only with your written consent/i);
+    expect(text).toMatch(/one-time/i);
+    for (const price of text.match(/\$\s?[\d,]+/g) ?? []) expect(["$1,500", "$2,000"]).toContain(price);
+  });
+});
+

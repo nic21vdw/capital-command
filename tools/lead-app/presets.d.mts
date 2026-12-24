@@ -1,0 +1,14 @@
+export type PresetId = "architect" | "gc";
+export type Gate = { name: string; evidence: string; status: "met" | "pending" | "failed" | "unknown" };
+export type Match = Record<string, unknown> & { lane: "now" | "watch"; opportunity: string; owner: string; gate: Gate; sample?: boolean };
+export type Classified = { preset: PresetId; checkedAt: string; matches: Match[]; excluded: { opportunity: string; reason: string }[] };
+export const SHARED_RULES: string;
+export const MASTER_PROMPTS: Record<PresetId, { label: string; nowLabel: string; question: string; text: string }>;
+export const PRESET_IDS: PresetId[];
+export const INPUT_FIELDS: [string, string][];
+export function buildPrompt(preset: string, firm?: Record<string, unknown>, inputs?: Record<string, unknown>): string;
+export function validateMatches(result: unknown, now?: string): { problems: string[]; matches: Match[] };
+export const SYNTHETIC_CHECKED_AT: string;
+export const SYNTHETIC_FIRMS: Record<PresetId, Record<string, string>>;
+export const SYNTHETIC_SET: Record<string, unknown>[];
+export function classifySynthetic(preset: PresetId, records?: Record<string, unknown>[], checkedAt?: string): Classified;
