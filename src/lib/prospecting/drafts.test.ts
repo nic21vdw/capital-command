@@ -111,3 +111,15 @@ describe("LinkedIn message", () => {
     expect(draft.body).toBe("Thanks for connecting");
   });
 });
+
+describe("EIT rule", () => {
+  it("drops a model draft that calls Nic an engineer and uses the template", async () => {
+    const draft = await draftStep(makeProspect(), message, agent, sender, { runAi: ai("Hi Jane, I'm Nic, a structural engineer. Worth a call?") });
+    expect(draft.draftedBy).toBe("template");
+    expect(draft.body).not.toMatch(/engineer/i);
+  });
+  it("drops a model draft that offers to stamp drawings", async () => {
+    const draft = await draftStep(makeProspect(), invite, agent, sender, { runAi: ai("Hi Jane, we can stamp your permit set.") });
+    expect(draft.draftedBy).toBe("template");
+  });
+});

@@ -168,7 +168,7 @@ async function getPage(start: URL, fetchImpl: FetchLike, lookup: LookupLike): Pr
     const response = await fetchImpl(url.toString(), {
       redirect: "manual",
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "CoLateralDiscovery/1.0" }
+      headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "SiteReader/1.0" }
     });
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get("location");
