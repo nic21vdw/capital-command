@@ -4,7 +4,7 @@ import { dataPath } from "@/lib/paths";
 import { threadsConfig, type ThreadsConfig } from "@/lib/threads/config";
 import { effectiveToken, hashToken, readStoredTokens, refreshThreadsTokens } from "@/lib/threads/tokens";
 
-const NOW = new Date("2026-10-13T12:00:00.000Z");
+const NOW = new Date();
 const DAY = 86_400_000;
 
 function connect(token = "env-token") {
