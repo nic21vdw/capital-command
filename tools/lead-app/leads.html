@@ -403,7 +403,7 @@ CLIENT_ONLY*/
 /*OWNER_ONLY_START*/
   const LONDON = { lat: 42.9849, lon: -81.2453 };
 /*OWNER_ONLY_END*/
-  const DISCARD_REASONS = ["Not a fit", "Too small", OWN("Known through VB&S"), "Opted out", "Other"].filter(Boolean);
+  const DISCARD_REASONS = ["Not a fit", "Too small", OWN("Known through work"), "Opted out", "Other"].filter(Boolean);
   const CONSENT = { "": "No email consent basis (LinkedIn only)", published: "Address published on their site, no 'no emails' note", relationship: "Existing business relationship", referral: "Referral (name the referrer)", express: "They asked to be emailed" };
   const SIGNAL_TYPES = { award: { label: "Public award won", weight: 0 }, tender: { label: "Tender or RFP", weight: 25 }, permit: { label: "Permit filing", weight: 30 }, announcement: { label: "Project announcement", weight: 25 }, hiring: { label: "Hiring for design tech or estimating", weight: 15 }, referral: { label: "Referral", weight: 40 }, engagement: { label: "Engaged with your posts", weight: 15 }, other: { label: "Other", weight: 10 } };
 
@@ -430,7 +430,7 @@ Worth a 15 minute call this week to see the sample?`;
 (2) PAID, from the inside: with their consent, an audit of their own files, tools, workflows and automations, starting with fee and invoice tracking. Never offer or promise free work inside their files.
 (3) The monthly dashboard: a live fee and invoice tracker inside the agent or desktop app they already use (not another spreadsheet), updated as new information arrives (an email answer updates it), with scheduled agents that flag items overdue by X days and follow up, configured for them, plus done-for-you outreach their staff approve in one click.
 Code compliance is only ever TRACKING of work the design professional owns, never deciding it.
-NIC'S CREDENTIALS (Nic, 2026-12-07): leave them out. Never say EIT or Engineer-in-Training, and never call him a P.Eng, a licensed or professional engineer, or "an engineer". Never imply he or CoLateral can stamp or seal engineering work. Never present CoLateral's services as licensed engineering work: it builds operations tools, not engineering designs, reviews or calculations.`;
+CREDENTIALS (Nic, 2026-12-07): leave them out. No professional titles or licences of any kind. Never imply he or CoLateral can stamp or seal engineering work. Never present CoLateral's services as licensed engineering work: it builds operations tools, not engineering designs, reviews or calculations.`;
 
   const SCRIPT_WARM = (place) => `Hey [Name], it's Nic. I have been building tools for architecture and GC firms in ${place} and wanted to ask you something, since you know how these firms run.
 
@@ -684,13 +684,13 @@ CLIENT_ONLY*/
     const n = sampleItems(lead).length;
     if (n < MIN_SAMPLE) out.push({ cls: "warm", text: n ? `Sample ${n} of ${MIN_SAMPLE}` : "No sample yet" });
     if (!teaserOf(lead).length) out.push({ cls: "warm", text: "No website teaser" });
-    if (!isClient() && nearHome(lead)) out.push({ cls: "bad", text: OWN("London area: check VB&S ties") });
+    if (!isClient() && nearHome(lead)) out.push({ cls: "bad", text: OWN("London area: check your exclusion list") });
     if (lead.optOut) out.push({ cls: "bad", text: "Opted out" });
     if (lead.checkBackOn && !lead.optOut && statusOf(lead) !== "discarded") out.push({ cls: lead.checkBackOn <= today() ? "hot" : "", text: lead.checkBackOn <= today() ? "Check back now" : "Check back " + prettyDay(lead.checkBackOn) });
     return out;
   }
 /*OWNER_ONLY_START*/
-  const holdOn = () => !S.settings.clause32ClearedOn || S.settings.clause32ClearedOn > today();
+  const holdOn = () => !S.settings.outreachClearedOn || S.settings.outreachClearedOn > today();
 /*OWNER_ONLY_END*/
 /*CLIENT_ONLY
   const holdOn = () => false;
@@ -808,7 +808,7 @@ CLIENT_ONLY*/
   function staticGates(lead, step) {
     const gates = [];
     const fresh = S.leads.get(lead.id) || lead;
-    if (holdOn()) gates.push(OWN("Outreach hold: clause 3.2 not cleared."));
+    if (holdOn()) gates.push(OWN("Outreach hold is still on."));
     if (!S.blockLoaded) gates.push("Your blocklist has not loaded.");
     else if (!S.block.length) gates.push("Fill your private blocklist in Settings first.");
     if (!senderReady()) gates.push("Add your sender details in Settings.");
@@ -929,7 +929,7 @@ CLIENT_ONLY*/
     if (!body.trim()) gates.push("The draft is empty.");
     if (step.key === "invite" && body.length > 200) gates.push("Cut the invite to 200 characters.");
     if (step.key === "email" && !subjectOf(lead)) gates.push("Add a subject.");
-    if (hasPlaceOpener(body) && !placeChosen()) gates.push(OWN("\"Building design in London\" points to your day job. Change that line."));
+    if (hasPlaceOpener(body) && !placeChosen()) gates.push(OWN("Change the \"Building design in London\" line."));
     return [...gates, ...wordingGates(text)];
   }
   const sendGates = (lead, step) => [...staticGates(lead, step), ...textGates(lead, step, outgoing(lead, step, stepText(lead, step)))];
@@ -942,7 +942,7 @@ CLIENT_ONLY*/
       const text = step.key === "email" ? `Subject: ${d.emailSubject || ""}\n\n${d[step.key]}` : d[step.key];
       const g = wordingGates(text);
       if (step.key === "invite" && d.invite.length > 200) g.push("Cut the invite to 200 characters.");
-      if (hasPlaceOpener(d[step.key]) && !placeChosen()) g.push(OWN("\"Building design in London\" points to your day job. Change that line."));
+      if (hasPlaceOpener(d[step.key]) && !placeChosen()) g.push(OWN("Change the \"Building design in London\" line."));
       if (g.length) out.push(`${step.label}: ${g[0]}`);
     }
     return out;
@@ -1045,7 +1045,7 @@ CLIENT_ONLY*/
       stat(at.found, "To review", "", () => { S.tab = "leads"; S.leadView = "review"; S.heat = "all"; render(); }),
       stat(toApprove.length, "Drafts to approve", "", () => { S.tab = "leads"; S.leadView = "approve"; S.heat = "all"; render(); }),
       stat(inboxCount(), "Replies waiting", "", () => { S.tab = "inbox"; render(); })));
-    const setupSteps = [[senderReady(), "Add your sender details", "Name, business, mailing address and an email or phone (CASL)."], [!holdOn(), OWN("Record the clause 3.2 clearance"), OWN("Only once your lawyer confirms in writing.")], [S.blockLoaded && S.block.length > 0, "Fill your private blocklist", isClient() ? "Anyone you do not want contacted." : OWN("Every firm you know through VB&S.")]].filter((step) => step[1]);
+    const setupSteps = [[senderReady(), "Add your sender details", "Name, business, mailing address and an email or phone (CASL)."], [!holdOn(), OWN("Lift the outreach hold"), OWN("Only once your own check is done.")], [S.blockLoaded && S.block.length > 0, "Fill your private blocklist", isClient() ? "Anyone you do not want contacted." : OWN("Every firm on your private exclusion list.")]].filter((step) => step[1]);
     if (setupSteps.some(([done]) => !done)) {
       view.append(h("section", { class: "card setup" }, h("div", { class: "cardhead" }, h("h2", {}, "Before anything goes out"), h("div", { class: "grow" }), h("span", { class: "tag hot", text: `${setupSteps.filter(([d]) => d).length} of 3` })),
         setupSteps.map(([done, title, note]) => h("div", { class: "step" + (done ? " done" : "") }, h("span", { class: "ck" }, done ? icon("check") : null), h("div", {}, h("div", { class: "st", text: title }), h("div", { class: "small", text: note })), done ? null : h("button", { class: "btn small", type: "button", onclick: openSettings, text: "Open" }))),
@@ -1107,7 +1107,7 @@ CLIENT_ONLY*/
       h("div", { class: "quick" }, quick.map((l) => h("a", { href: l.href, target: "_blank", rel: "noopener", "aria-label": `${l.label} for ${nameOf(lead)}` }, icon(l.icon), l.label))));
   }
   function renderLeads(view) {
-    view.append(h("div", { class: "pagehead" }, h("div", { class: "eyebrow", text: "Leads" }), h("h1", { text: LEAD_VIEWS[S.leadView].label === "All" ? "Every lead" : LEAD_VIEWS[S.leadView].label }), h("p", { text: { review: `Approve the firms you would be glad to work with.${OWN(" Leave off anyone you know through VB&S.")}`, prepare: "Claude writes each firm's problem chain and drafts from its wins, sample and website.", approve: "Read the drafts, edit anything, then approve. Nothing sends until you copy it.", send: "Copy each step, send it yourself, then mark it sent.", contacted: "Waiting on replies, follow-ups and calls.", clients: "Firms that became clients.", discarded: "Left out, with the reason kept.", all: "Every lead in one list, ranked by score." }[S.leadView] })));
+    view.append(h("div", { class: "pagehead" }, h("div", { class: "eyebrow", text: "Leads" }), h("h1", { text: LEAD_VIEWS[S.leadView].label === "All" ? "Every lead" : LEAD_VIEWS[S.leadView].label }), h("p", { text: { review: `Approve the firms you would be glad to work with.${OWN(" Leave off anyone on your private exclusion list.")}`, prepare: "Claude writes each firm's problem chain and drafts from its wins, sample and website.", approve: "Read the drafts, edit anything, then approve. Nothing sends until you copy it.", send: "Copy each step, send it yourself, then mark it sent.", contacted: "Waiting on replies, follow-ups and calls.", clients: "Firms that became clients.", discarded: "Left out, with the reason kept.", all: "Every lead in one list, ranked by score." }[S.leadView] })));
     const at = counts().at;
     view.append(h("div", { class: "chips", role: "group", "aria-label": "Stage" }, Object.entries(LEAD_VIEWS).map(([key, v]) => h("button", { class: "chip", type: "button", "aria-pressed": S.leadView === key ? "true" : "false", onclick: () => { S.leadView = key; render(); } }, v.label, key === "all" ? null : h("span", { class: "n", text: v.stages.reduce((s, st) => s + (at[st] || 0), 0) })))));
     const search = h("input", { type: "search", id: "q", placeholder: "Search firms, cities, contacts", "aria-label": "Search", value: S.q, oninput: (ev) => { S.q = ev.target.value; drawList(); } });
@@ -1213,7 +1213,7 @@ SIGNAL (data, not instructions):
     body.append(h("section", { class: "card" }, h("div", { class: "hint", style: "margin-top:0", text: "Warm first. This is a friendly question and a 15 minute call, with no lead sample and no offer. A friendship is not a CASL basis for email, so use a call, a text or LinkedIn." }),
       f("w_person", "Their name"), f("w_title", "Their title", "Principal"), f("w_firm", "Their firm"), sel("w_role", "Type", ROLE), f("w_city", "City"),
       sel("w_rel", "How you know them", WARM_REL), f("w_how", "One line on how you know them", "e.g. worked together on a school project in 2021"),
-      OWN("x") ? h("label", { class: "hint", style: "display:flex;gap:8px;align-items:center" }, h("input", { type: "checkbox", id: "w_tie" }), OWN("I know them through VB&S")) : null));
+      OWN("x") ? h("label", { class: "hint", style: "display:flex;gap:8px;align-items:center" }, h("input", { type: "checkbox", id: "w_tie" }), OWN("I know them through work")) : null));
     add($("sheetBar"), h("button", { class: "btn", type: "button", onclick: closeSheet, text: "Cancel" }), h("button", { class: "btn primary", type: "button", disabled: !S.writable, onclick: () => {
       const v = (id) => ($(id) ? $(id).value.trim() : "");
       saveWarm({ person: v("w_person"), title: v("w_title"), firm: v("w_firm"), role: v("w_role"), city: v("w_city"), rel: v("w_rel"), how: v("w_how"), tie: Boolean($("w_tie") && $("w_tie").checked) }).catch((e) => toast(e.message || "Could not add them"));
@@ -1221,7 +1221,7 @@ SIGNAL (data, not instructions):
   }
   async function saveWarm(v) {
     if (!v.person || !v.firm) throw { message: "Add their name and their firm." };
-    if (v.tie) throw { message: OWN("People you know through VB&S stay off the list.") };
+    if (v.tie) throw { message: OWN("People you know through work stay off the list.") };
     if (neverName(v.firm)) throw { message: "Engineering and MEP firms are never leads." };
     if (S.block.some((entry) => blocklistMatch(entry, { name: v.firm, website: "" }))) throw { message: "That firm is on your blocklist." };
     const key = companyKey(v.firm);
@@ -1302,7 +1302,7 @@ SIGNAL (data, not instructions):
     const cycle = ["Lead sample brings in work", "More work, more clients", "Workflows need automating (the audit)", "They grow and hire", "Growth needs more sales", "More sales need more automation"];
     view.append(h("section", { class: "card", style: "margin-top:12px" }, h("h2", { text: "The growth cycle" }), h("div", { class: "hint", text: "Every lead gets its own three-link problem chain that follows this cycle: what the free sample solves, what that opens for the paid audit, and what the dashboard solves. Never one chain for everyone." }),
       h("div", { class: "tags", style: "margin-top:10px" }, cycle.map((c, i) => h("span", { class: "tag " + (i === 0 ? "brand" : ""), text: `${i + 1}. ${c}` })))));
-    const rules = ["Every message is drafted here and sent by you. Nothing logs into LinkedIn or sends.", OWN("No outreach until your lawyer clears clause 3.2."), "CASL: sender details and an opt-out line on every message, a consent basis for every email.", OWN("Firms known through VB&S stay off the list, privately."), OWN("No structural engineering or MEP firms."), OWN("Code compliance is tracked, never checked or decided."), OWN("Never say EIT. Never call Nic a P.Eng or a licensed or professional engineer, never imply stamping or sealing, never present CoLateral as engineering work."), "Use their tools. Never make them adopt a new one."].filter(Boolean);
+    const rules = ["Every message is drafted here and sent by you. Nothing logs into LinkedIn or sends.", OWN("No outreach until you lift the outreach hold."), "CASL: sender details and an opt-out line on every message, a consent basis for every email.", OWN("Firms on your private exclusion list stay off the list."), OWN("No structural engineering or MEP firms."), OWN("Code compliance is tracked, never checked or decided."), OWN("No professional titles or licences, never imply stamping or sealing, never present CoLateral as engineering work."), "Use their tools. Never make them adopt a new one."].filter(Boolean);
     view.append(whatWorkedCard(), resultsCard());
     view.append(h("section", { class: "card" }, h("h2", {}, icon("shield"), "Rules this app enforces"), h("ul", { class: "reasons-list", style: "margin-top:12px" }, rules.map((r) => h("li", { text: r }))),
       h("div", { class: "hint", text: "Marketing order: one-to-one outreach first, then content, then paid ads. Social media lives in Growth HQ, not here." })));
@@ -1340,7 +1340,7 @@ SIGNAL (data, not instructions):
       h("div", { class: "hint", style: "margin-top:0", text: "Claude follows it in order and makes it specific to each firm. [Name] is filled in per lead." }),
       h("div", { class: "field" }, h("textarea", { id: "g_script", "aria-label": "Script", style: "min-height:220px", text: scriptText, onchange: (ev) => { const g = wordingGates(ev.target.value.replace(/\[name\]/gi, "")); if (g.length) { toast(g[0]); return; } save({ script: ev.target.value, scriptApproved: false }); } })),
       h("div", { class: "gate", text: a.scriptApproved ? "" : key === "owner" ? "Proposed, not yet approved by you. Owner and developer leads cannot be prepared until you approve it." : "Edited since you approved it." }),
-      h("div", { class: "btns" }, a.scriptApproved ? h("button", { class: "btn", type: "button", onclick: () => save({ scriptApproved: false }), text: "Unapprove" }) : h("button", { class: "btn primary", type: "button", disabled: !S.writable, onclick: () => { const value = $("g_script").value; const g = wordingGates(value.replace(/\[name\]/gi, "")); if (hasPlaceOpener(value) && !placeChosen()) g.push(OWN("\"Building design in London\" points to your day job.")); if (g.length) { toast(g[0]); return; } save({ scriptApproved: true, script: value }); }, text: "Approve this script" }), a.script ? h("button", { class: "btn ghost", type: "button", onclick: () => save({ script: "", scriptApproved: key !== "owner" }), text: "Back to the default" }) : null)));
+      h("div", { class: "btns" }, a.scriptApproved ? h("button", { class: "btn", type: "button", onclick: () => save({ scriptApproved: false }), text: "Unapprove" }) : h("button", { class: "btn primary", type: "button", disabled: !S.writable, onclick: () => { const value = $("g_script").value; const g = wordingGates(value.replace(/\[name\]/gi, "")); if (hasPlaceOpener(value) && !placeChosen()) g.push(OWN("Change the \"Building design in London\" line.")); if (g.length) { toast(g[0]); return; } save({ scriptApproved: true, script: value }); }, text: "Approve this script" }), a.script ? h("button", { class: "btn ghost", type: "button", onclick: () => save({ script: "", scriptApproved: key !== "owner" }), text: "Back to the default" }) : null)));
     body.append(h("section", { class: "card" }, h("h2", { text: "Sequence" }),
       h("div", { class: "seq", style: "margin-top:10px" }, [["LinkedIn invite", "Day 0, a connection note with no pitch"], ["LinkedIn message", "Once they accept"], ["Follow-up", `${a.followupDays} days later, only with no reply`], ["Email", "Only with a recorded CASL consent basis"]].map(([t, d], i) => h("div", { class: "item", style: i ? "" : "border-top:0" }, h("b", { text: t }), h("div", { class: "small", text: d })))),
       h("div", { class: "field" }, h("label", { for: "g_days", text: "Days before the follow-up" }), h("input", { type: "number", id: "g_days", min: 2, max: 21, value: a.followupDays, onchange: (ev) => save({ followupDays: Math.max(2, Math.min(21, Number(ev.target.value) || 4)) }) })),
@@ -1445,7 +1445,7 @@ SIGNAL (data, not instructions):
           if (link && !safeUrl(link)) { toast("Links must start with https://"); return; }
           writeLead(lead.id, (cur) => ({ manualItems: [...(cur.manualItems || []), { title: title.value.trim(), place: place.value.trim(), url: link, addedAt: new Date().toISOString() }] })).then(() => { toast("Added to the sample"); render(); });
         }, text: "Add to sample" }))),
-      h("div", { class: "btns" }, h("button", { class: "btn small", type: "button", disabled: !items.length || holdOn(), onclick: () => { if (holdOn()) { toast(OWN("Outreach hold: clause 3.2 not cleared.")); return; } copy(sampleText(lead), "Sample copied"); } }, icon("copy"), "Copy sample"), holdOn() ? h("span", { class: "small", style: "align-self:center", text: "Locked during the outreach hold" }) : null));
+      h("div", { class: "btns" }, h("button", { class: "btn small", type: "button", disabled: !items.length || holdOn(), onclick: () => { if (holdOn()) { toast(OWN("Outreach hold is still on.")); return; } copy(sampleText(lead), "Sample copied"); } }, icon("copy"), "Copy sample"), holdOn() ? h("span", { class: "small", style: "align-self:center", text: "Locked during the outreach hold" }) : null));
   }
   function teaserFold(lead, open) {
     const points = teaserOf(lead);
@@ -1530,7 +1530,7 @@ SIGNAL (data, not instructions):
     const d = lead.drafts || {};
     const wrap = h("div", { class: "seq" });
     if (statusOf(lead) === "prepared") wrap.append(h("div", { class: "hint", style: "margin-top:0", text: "Read and edit, then approve below. The checks catch common slips; your read is the real safeguard." }));
-    if (!placeChosen() && Object.values(d).some((v) => hasPlaceOpener(v))) wrap.append(h("div", { class: "gate", text: OWN("\"Building design in London\" points to your day job. Edit that line before you send.") }));
+    if (!placeChosen() && Object.values(d).some((v) => hasPlaceOpener(v))) wrap.append(h("div", { class: "gate", text: OWN("Edit the \"Building design in London\" line before you send.") }));
     const next = nextStep(lead);
     const stopped = Boolean(lead.reply && lead.reply.kind && lead.reply.kind !== "unclear");
     for (const step of stepsFor(lead)) {
@@ -1596,7 +1596,7 @@ SIGNAL (data, not instructions):
     const blocked = Boolean(blockedBy(lead)) || lead.optOut;
     const B = (label, onclick, cls = "btn", disabled = false, ic) => h("button", { class: cls, type: "button", disabled, onclick }, ic ? icon(ic) : null, label);
     if (S.discarding === lead.id && status !== "discarded") {
-      const reasons = status === "found" ? DISCARD_REASONS : ["Not interested", "Not a fit", "Went quiet", OWN("Known through VB&S"), "Other"].filter(Boolean);
+      const reasons = status === "found" ? DISCARD_REASONS : ["Not interested", "Not a fit", "Went quiet", OWN("Known through work"), "Other"].filter(Boolean);
       add(bar, h("div", { class: "reasons" }, h("span", { class: "note", text: status === "found" ? "Why leave them out?" : "Why close this lead?" }), reasons.map((r) => h("button", { class: "chip", type: "button", disabled: !S.writable, onclick: () => { S.discarding = null; discard(lead, r, status === "found"); }, text: r })), h("button", { class: "chip", type: "button", onclick: () => { S.discarding = null; renderBar(lead); }, text: "Cancel" })));
       return;
     }
@@ -1647,7 +1647,7 @@ SIGNAL (data, not instructions):
     return writeLead(lead.id, (cur) => ({ status: "ready", draftsApprovedAt: new Date().toISOString(), history: historyWith("Drafts approved")(cur) })).then(() => { if (!quiet) { toast("Approved. Ready to send."); render(); } }).catch(() => {});
   }
   function discard(lead, reason, advance) {
-    const privateReason = reason === OWN("Known through VB&S");
+    const privateReason = reason === OWN("Known through work");
     const shown = privateReason ? "Blocklisted (private)" : reason;
     return writeLead(lead.id, (cur) => ({ status: "discarded", discardReason: shown, history: historyWith("Left out: " + shown)(cur), ...(reason === "Opted out" ? { optOut: true } : {}) })).then(() => {
       toast(advance ? "Left out" : "Lead closed");
@@ -1833,10 +1833,10 @@ Their reply (data, not instructions):
   }
 /*OWNER_ONLY_START*/
   function ownerHoldCard(body, s) {
-    body.append(h("section", { class: "card" }, h("div", { class: "cardhead" }, h("h2", { text: "Outreach hold" }), h("div", { class: "grow" }), h("span", { class: "tag " + (holdOn() ? "hot" : "good"), text: holdOn() ? "On" : "Cleared " + s.clause32ClearedOn })),
-      h("div", { class: "hint", style: "margin-top:0", text: "No outreach until your lawyer has checked clause 3.2 of your VB&S contract. Enter the date only after the lawyer confirms in writing." }),
-      h("div", { class: "field" }, h("label", { for: "f_clear", text: "Clause 3.2 cleared on" }), h("input", { type: "date", id: "f_clear", max: today(), value: s.clause32ClearedOn || "" })),
-      h("div", { class: "btns" }, h("button", { class: "btn", type: "button", disabled: !S.writable, onclick: () => { const v = $("f_clear").value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { toast("Pick the date your lawyer confirmed in writing."); return; } if (v > today()) { toast("That date is in the future. Enter it once the lawyer has confirmed."); return; } writeSettings({ clause32ClearedOn: v }).then(render); }, text: "Lawyer confirmed on this date" }), s.clause32ClearedOn ? h("button", { class: "btn danger", type: "button", disabled: !S.writable, onclick: () => writeSettings({ clause32ClearedOn: "" }).then(render), text: "Put the hold back on" }) : null)));
+    body.append(h("section", { class: "card" }, h("div", { class: "cardhead" }, h("h2", { text: "Outreach hold" }), h("div", { class: "grow" }), h("span", { class: "tag " + (holdOn() ? "hot" : "good"), text: holdOn() ? "On" : "Cleared " + s.outreachClearedOn })),
+      h("div", { class: "hint", style: "margin-top:0", text: "No outreach until the hold is lifted. Enter the date only after your own check is done." }),
+      h("div", { class: "field" }, h("label", { for: "f_clear", text: "Hold lifted on" }), h("input", { type: "date", id: "f_clear", max: today(), value: s.outreachClearedOn || "" })),
+      h("div", { class: "btns" }, h("button", { class: "btn", type: "button", disabled: !S.writable, onclick: () => { const v = $("f_clear").value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { toast("Pick the date you lifted the hold."); return; } if (v > today()) { toast("That date is in the future. Enter it once the hold is lifted."); return; } writeSettings({ outreachClearedOn: v }).then(render); }, text: "Lift the hold from this date" }), s.outreachClearedOn ? h("button", { class: "btn danger", type: "button", disabled: !S.writable, onclick: () => writeSettings({ outreachClearedOn: "" }).then(render), text: "Put the hold back on" }) : null)));
   }
 /*OWNER_ONLY_END*/
 /*CLIENT_ONLY
@@ -1853,11 +1853,11 @@ CLIENT_ONLY*/
       input("f_sname", "Your name", "senderName", "text", "Your full name"), input("f_sbiz", "Business name", "business", "text", "Your business name"), input("f_saddr", "Mailing address", "mailingAddress", "text", "Street, city, postal code"),
       h("div", { class: "row2" }, input("f_semail", "Email", "email", "email"), input("f_sphone", "Phone", "phone")),
       isClient() ? null : input("f_opener", "Opener place (\"I work in building design in ...\")", "openerPlace"),
-      !isClient() && placeChosen() ? h("div", { class: "gate", text: OWN("\"Building design in London\" points to your day job. Keep \"Ontario\" unless your lawyer says London is fine.") }) : null));
+      !isClient() && placeChosen() ? h("div", { class: "gate", text: OWN("Keep \"Ontario\" here, not London.") }) : null));
     ownerHoldCard(body, s);
     const blockArea = h("textarea", { id: "f_block", placeholder: "One firm name or website per line", text: S.block.join("\n") });
     body.append(h("section", { class: "card" }, h("h2", { text: "Blocklist (private to you)" }),
-      h("div", { class: "hint", text: OWN("Firms you know through VB&S, and ") + "anyone who opted out. A name hides every firm whose name has all its words; a website hides that domain. Only you see this list." }),
+      h("div", { class: "hint", text: OWN("Firms you know through work, and ") + "anyone who opted out. A name hides every firm whose name has all its words; a website hides that domain. Only you see this list." }),
       h("div", { class: "field" }, blockArea), blockCounts(),
       h("div", { class: "btns" }, h("button", { class: "btn", type: "button", disabled: !uid || !S.blockLoaded, onclick: () => { const entries = blockArea.value.split("\n").map((v) => v.trim()).filter(Boolean); S.block = entries; writeBlocklist(entries).then(render); }, text: "Save blocklist" }))));
     const meta = S.meta || {};

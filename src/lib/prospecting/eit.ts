@@ -1,10 +1,11 @@
 
 export const EIT_RULE =
-  "Who Nic is: an Engineer-in-Training (EIT) in Ontario who works in building design. Never call him an engineer, a professional engineer or a P.Eng, never say or imply he or CoLateral can stamp, seal, sign off or certify drawings, and never present CoLateral's work as engineering work. Do not mention engineering, licences, stamps or seals at all unless it is about the prospect's own engineer.";
+  "Who Nic is: he works in building design in Ontario and builds operations tools. Never describe his credentials at all: never call him an engineer, an EIT, an engineer-in-training, a professional engineer or a P.Eng, never say or imply he or CoLateral can stamp, seal, sign off or certify drawings, and never present CoLateral's work as engineering work. Do not mention engineering, licences, stamps or seals at all unless it is about the prospect's own engineer.";
+
 
 export function eitProblems(text: string): string[] {
   const out: string[] = [];
-  const all = String(text ?? "").replace(/engineers?[-\s]*\(?\s*in[-\s]training\s*\)?/gi, "EIT").replace(/\bP\s*\.?\s*Eng\b\.?/g, "PEng").replace(/\bP\.E\.?(?!\w)/g, "PE");
+  const all = String(text ?? "").replace(/engineers?[-\s]*\(?\s*in[-\s]training\)?/gi, "EIT").replace(/\bP\s*\.?\s*Eng\b\.?/g, "PEng").replace(/\bP\.E\.?(?!\w)/g, "PE");
   const parts = all.split(/[.?!;\n]+/);
   const NEG = "(?:not|never|isn't|aren't|am not|'m not|no longer|nor|(?:don't|do not|doesn't|does not|won't|will not)\\s+(?:do|offer|provide|sell|claim to be))\\s+(?:an?\\s+|the\\s+|any\\s+)?(?:licen[cs]ed\\s+|professional\\s+|registered\\s+|structural\\s+|practi[cs]ing\\s+)?";
   const negRe = new RegExp("\\b" + NEG + "(?:engineers?|engineering(?:\\s+(?:firm|company|work|services|design|advice))?|PEng|PE)\\b", "gi");
@@ -33,7 +34,8 @@ export function eitProblems(text: string): string[] {
     if (/\b(licen[cs]ed|registered|chartered)\s+engineers?\b/i.test(q)) return true;
     return false;
   };
-  if (parts.some(claim)) out.push("Nic is an EIT. Never call him a P.Eng or an engineer.");
+  if (/\bEIT\b/.test(all)) out.push("Don't mention EIT or engineer-in-training. Leave Nic's credentials out.");
+  if (parts.some(claim)) out.push("Never call Nic an engineer or a P.Eng.");
   const benign = (raw: string) => raw
     .replace(/\b(drawings?|plans?|sets?|submittals?|reports?)\s+(were|are|is|was|get|got)\s+(stamped|sealed|signed|certified)\s+by\s+(the|your|their)\s+(\w+'s\s+)?(\w+\s+)?engineers?(\s+of record)?\b/gi, "")
     .replace(/\b(your|their|the|\w+'s)\s+(\w+\s+){0,2}engineers?(\s+of record)?\s+(can\s+|will\s+|then\s+)?(stamps?|seals?|signs?( off)?|certif\w*)(\s+(on\s+)?(the|your|their|each|all|them|it))?(\s+(drawings?|plans?|sets?|permit sets?|submittals?|calcs?|calculations?|reports?))?/gi, "")
@@ -64,7 +66,7 @@ export function eitProblems(text: string): string[] {
     const p = safe(raw);
     return /\bengineer\w*|ing[ée]nieur\w*|\bPEO\b|\bprofessional engineers ontario\b|\blicen[cs]\w*|\biron ring\b|\bstamp\w*|\bseal\w*|\bcertif\w*|\bbeams?\b|\bstructural\s+(guy|person|background|by training|side|world)\b|\bdesign(s|ing)?\s+(steel|concrete|wood|timber|masonry|foundations?|structures?)\b|\bsign(s|ed|ing)?\b(\s+\w+){0,2}\s+(drawings?|plans?|permit|set|calcs?)\b|\bstructur\w*|\bdesigner of record\b|\bapprov\w*(\s+\w+){0,3}\s+(drawings?|plans?|permits?|permit sets?|calcs?)\b|\bsigns? off on\s+(the\s+|your\s+|their\s+)?(framing|drawings?|designs?|structures?|plans?|calcs?|permits?|loads?|foundations?)\b|\bqualified to\b|\bin eng\b|\b(accredited|certified|licen[cs]ed|registered|chartered) professional\b/i.test(p) || /\bPEng\b|\bPE\b|\bEngr\b|\bEng\b|^\s*Ing\b|\bIng\.\s/.test(p);
   };
-  if (!out.length && parts.some(risky)) out.push("Leave out engineering, licences, stamps and seals unless it is plainly about their engineer. Nic is an EIT.");
+  if (!out.length && parts.some(risky)) out.push("Leave out engineering, licences, stamps and seals unless it is plainly about their engineer.");
   return out;
 }
 

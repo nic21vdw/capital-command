@@ -27,7 +27,7 @@ describe("Lead Magnet builder", () => {
   });
 
   it("refuses a profile that carries owner-only wording", () => {
-    expect(validateProfile({ ...profile, niche: "Work under clause 3.2 of my VB&S contract" }).join(" ")).toContain("owner-only");
+    expect(validateProfile({ ...profile, niche: "Work under clause 9 of my contract" }).join(" ")).toContain("owner-only");
   });
 
   it("lets a London client say London in their own profile", () => {

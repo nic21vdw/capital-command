@@ -15,7 +15,7 @@ export { promisesSample, samplePromptLine, sampleProblem, sampleText } from "@/l
 
 export const CANADABUYS_OPEN_TENDERS_URL = "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv";
 /** CanadaBuys answers 403 to Node's default User-Agent ("node"), measured 2026-12-03; any other agent gets the file. */
-export const OPEN_DATA_USER_AGENT = "Mozilla/5.0 (compatible; CoLateral-LeadFinder/1.0)";
+export const OPEN_DATA_USER_AGENT = "Mozilla/5.0 (compatible; LeadFinder/1.0)";
 const CACHE_FILE = ["prospecting", "canadabuys-open-tenders.csv"];
 const CACHE_HOURS = 12;
 const MAX_BYTES = 80 * 1024 * 1024;

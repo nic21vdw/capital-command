@@ -3,7 +3,7 @@ export const MODES = {
   gc: { label: "General contractor", title: () => "One Opportunity + Bid Readiness Brief" }
 };
 
-export const EXPORT_BLOCK = /VB&S|\bvbs\b|clause\s*3\.2|\bNic\b|\bEIT\b|P\.?\s?Eng\b|Engineer-in-Training|\blawyer\b|internal only|fit note/i;
+export const EXPORT_BLOCK = /VB&S|\bvbs\b|clause\s*\d|\bNic\b|\bEIT\b|P\.?\s?Eng\b|Engineer-in-Training|\blawyer\b|internal only|fit note/i;
 export const QUIET_LINE = {
   architect: "Prepared by CoLateral from public sources. A free walkthrough of how these picks and this sheet are made is available at colateralai.com.",
   gc: "Prepared by CoLateral from public sources and the official posting. A free walkthrough of how these picks and this brief are made is available at colateralai.com."

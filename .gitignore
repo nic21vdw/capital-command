@@ -58,6 +58,9 @@ data/overlay-images/
 /eval-out/
 data/youtube-stats.json
 data/analytics/
+data/lead-finder/
+data/prospecting/
+data/prospecting.json
 
 # Python bytecode
 __pycache__/

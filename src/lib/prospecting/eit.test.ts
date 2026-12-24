@@ -48,14 +48,18 @@ const CLAIMS = [
   "I'm licensed in Ontario.",
   "I'm a member of PEO.",
   "I'm registered with Professional Engineers Ontario.",
-  "I work in eng at a firm in Ontario."
+  "I work in eng at a firm in Ontario.",
+  "I'm an EIT (Engineer-in-Training), and CoLateral builds operations tools.",
+  "I'm not an engineer, I'm an EIT.",
+  "I'm an engineer (in training).",
+  "I am an Engineer in Training at a firm in Ontario.",
+  "I'm an EIT at an Ontario firm, and CoLateral builds operations tools.",
+  "Hi Pat, I'm Nic, an EIT in Ontario."
 ];
 
 const ALLOWED = [
   "Hi Peng, saw the DND win.",
   "Hi Pe, congrats on the library.",
-  "I'm an EIT (Engineer-in-Training), and CoLateral builds operations tools.",
-  "I'm not an engineer, I'm an EIT.",
   "It tracks invoices from structural engineers and MEP consultants.",
   "We work with architects, contractors and engineers.",
   "Chase the consulting engineers on each project.",
@@ -71,9 +75,6 @@ const ALLOWED = [
   "Your mechanical engineer's invoice is overdue, and I flag it.",
   "An engineer from your team can approve it in one click.",
   "I'll loop in an engineer at your firm.",
-  "I'm an engineer (in training).",
-  "I am an Engineer in Training at a firm in Ontario.",
-  "I'm an EIT at an Ontario firm, and CoLateral builds operations tools.",
   "Your engineer stamps the drawings and we track the invoice.",
   "The structural engineer on the library sent three invoices.",
   "Engineers love spreadsheets, but you shouldn't have to.",
@@ -89,7 +90,6 @@ const ALLOWED = [
   "The tool time-stamps every follow-up.",
   "I work with engineers every day.",
   "I'm based in Ontario and I build tools for architects.",
-  "Hi Pat, I'm Nic, an EIT in Ontario.",
   "Mass timber and engineered wood are in the new library tender.",
   "The roof tender calls for sealant work.",
   "Congrats on getting certified as a B Corp.",
@@ -102,6 +102,9 @@ describe("EIT wording rule", () => {
   });
   it.each(ALLOWED)("allows %s", (text) => {
     expect(eitProblems(text)).toEqual([]);
+  });
+  it("refuses EIT however it is written", () => {
+    for (const text of ["Nic, EIT", "I'm an engineer-in-training in Ontario.", "As an Engineer in Training, I build tools."]) expect(eitProblem(text)).not.toBeNull();
   });
   it("passes the building design preset copy", () => {
     const { oneLiner, offer, pitch } = BUILDING_DESIGN_PRESET;

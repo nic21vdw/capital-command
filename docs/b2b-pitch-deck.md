@@ -1,6 +1,6 @@
 # Pitch deck: the 15 minute call
 
-Reviewed version of Nic's Dec 3, 2026 draft, which follows Dan Martell's structure. Walk through it on the call and never send the deck on its own. Fill in the [brackets] for each firm before the call. Nothing here goes to a lead until the clause 3.2 hold in `docs/b2b-offer.md` is cleared.
+Reviewed version of Nic's Dec 3, 2026 draft, which follows Dan Martell's structure. Walk through it on the call and never send the deck on its own. Fill in the [brackets] for each firm before the call. Nothing here goes to a lead until the outreach hold in `docs/b2b-offer.md` is lifted.
 
 The same offer in writing, for chat, is `docs/b2b-offer-doc.md`. The rules that bind both are in `docs/b2b-offer.md`.
 
@@ -110,5 +110,5 @@ Use this lead's own chain from Client Discovery. Never reuse another firm's chai
 
 - **Years on building projects:** the [__ years on building projects] line still needs Nic's number before this deck is used.
 - **Operations audit price:** nothing says whether it is priced separately or is the start of month one. Do not quote it until Nic decides.
-- **"Normally $1,500":** a lawyer should confirm this can be said before CoLateral has sold one. See the lawyer questions doc.
+- **"Normally $1,500":** confirm this can be said before CoLateral has sold one.
 - **Ongoing leads:** the paid lead system waits until 2 or 3 dashboard clients have results. Do not sell it on this call.

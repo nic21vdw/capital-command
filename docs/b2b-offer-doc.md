@@ -1,6 +1,6 @@
 # Offer doc: the full offer in writing
 
-This is the reviewed version of Nic's Dec 3, 2026 draft, for selling in chat once a lead has replied. Fill in the [brackets] for each firm before you send it. Nothing goes to a lead until the clause 3.2 hold in `docs/b2b-offer.md` is cleared. The call version is `docs/b2b-pitch-deck.md`.
+This is the reviewed version of Nic's Dec 3, 2026 draft, for selling in chat once a lead has replied. Fill in the [brackets] for each firm before you send it. Nothing goes to a lead until the outreach hold in `docs/b2b-offer.md` is lifted. The call version is `docs/b2b-pitch-deck.md`.
 
 ---
 
@@ -70,4 +70,4 @@ CoLateral builds automations and routines for building design firms. Nic Vandewe
 
 - **Years:** fill in [__ years on building projects] before sending.
 - **Operations audit price:** not stated anywhere. Do not quote it until Nic decides.
-- **"Normally $1,500":** a lawyer should confirm this wording before the first send.
+- **"Normally $1,500":** confirm this wording before the first send.

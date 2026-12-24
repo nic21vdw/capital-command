@@ -5,8 +5,8 @@ import { createHash } from "node:crypto";
 import { loadSources, ontarioPipeline } from "./ontario.mjs";
 import { buildPrompt, classifySynthetic, INPUT_FIELDS, MASTER_PROMPTS, PRESET_IDS, validateMatches } from "./presets.mjs";
 
-export const OWNER_ONLY_PATTERN = /VB&S|vbs|clause\s*3\.2|clause32|\bNic\b|\bEIT\b|P\.?\s?Eng\b|\blawyer\b|london|Engineer-in-Training|licensed|\bstamp|\bseal\b/i;
-const PROFILE_PATTERN = /VB&S|vbs|clause\s*3\.2|clause32|\bEIT\b|P\.?\s?Eng\b|\blawyer\b|Engineer-in-Training|licensed/i;
+export const OWNER_ONLY_PATTERN = /VB&S|vbs|clause\s*\d|\bNic\b|\bEIT\b|P\.?\s?Eng\b|\blawyer\b|london|Engineer-in-Training|licensed|\bstamp|\bseal\b/i;
+const PROFILE_PATTERN = /VB&S|vbs|clause\s*\d|\bEIT\b|P\.?\s?Eng\b|\blawyer\b|Engineer-in-Training|licensed/i;
 export const REQUIRED_PROFILE = ["clientId", "business", "niche", "region", "keywords"];
 const PROFILE_SLOT = "/*PROFILE*/null";
 export const RECIPIENT_FIELDS = ["business", "role", "niche", "region", "keywords", "auditUrl"];
