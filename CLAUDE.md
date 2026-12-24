@@ -1235,6 +1235,25 @@ long-form projects, the pipeline run or the publish queue.
   re-transcribes the render to check fillers, caption drift, loudness and
   that each chapter lands on the words it should.
 
+## Streams into long videos (`stream-bank.ts`, `scripts/stream-video.ts`)
+
+One long video per STORY, and a story collects moments across many streams. `npm run stream:video -- tick` is
+run every 10 minutes by a scheduled task (`register-stream-video-task.ps1`). It follows the OBS recordings
+folder and writes everything to `Videos\stream videos` (`--home`), never to `data/`.
+
+- Files are grouped by the start time in the OBS file name. Under 20 minutes is not a stream, so face-cam takes
+  in the same folder are ignored. The newest file is only read once its size has held still for one tick.
+- Every time is on one axis (seconds since 2026-01-01), which is what lets one `cut.json` mix streams.
+- Speech to text runs on the CPU at low priority while the stream is on. Moments come from `claude -p` only, with
+  no fallback to another model; each answer is saved in `asks/<name>.reply.txt` and never asked for twice. A
+  person or an agent can write that file by hand.
+- Every moment is copied out to its own file with 8 seconds each side, so raw recordings can go. `clean` lists
+  them and deletes only with `--apply`. Do not seek through ffmpeg's concat demuxer for this: it landed
+  seconds early. Cut each piece directly, then join.
+- `pickReadyStory` needs a goal, work, an ending and 8 minutes. The rough cut is 720p with scene numbers burned
+  in. Edit `videos/<story>/cut.json`, run `cut --story <id>` again (unchanged scenes are reused), then `final`.
+- It cannot see private things on screen. Look at `scenes.jpg` and the cut before anyone else does. Nothing here uploads.
+
 ## What a short ships as (`audio.ts`, `hook.ts`)
 
 Two things separate a clip that reads as a real short from one that reads as a
