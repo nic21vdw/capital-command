@@ -75,6 +75,7 @@ describe("sample", () => {
   it("gives architects design work and GCs construction, never trade-only", () => {
     expect(tenderFitsRole(tender({ title: "Architectural and engineering services, new library", categories: "SRV" }), "architect")).toBe(true);
     expect(tenderFitsRole(tender({}), "architect")).toBe(false);
+    expect(tenderFitsRole(tender({ title: "TBIPS, technology architects, level 3", categories: "SRV" }), "architect")).toBe(false);
     expect(tenderFitsRole(tender({}), "gc")).toBe(true);
     expect(tenderFitsRole(tender({ title: "Boiler replacement", categories: "SRV" }), "gc")).toBe(false);
     expect(tenderFitsRole(tender({ title: "Supply of chairs", categories: "GD" }), "gc")).toBe(false);
@@ -293,6 +294,11 @@ describe("review of 2026-12-03: buyability, numbered companies, planning, quoted
     expect(big.staffHint).toBeNull();
     const small = buyability({} as never, { url: "", title: "", description: "", text: "A team of 25 people." });
     expect(small.staffHint).toBe(25);
+  });
+
+  it("does not read a year in a page heading as a team size", () => {
+    const dated = buyability({} as never, { url: "", title: "", description: "", text: "News from 2026 Architects DCA wins." });
+    expect(dated.staffHint).toBeNull();
   });
 
   it("needs a hiring phrase near a coordination role, not a careers link and a job title", () => {

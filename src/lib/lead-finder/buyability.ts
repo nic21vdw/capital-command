@@ -21,7 +21,9 @@ export function isNumberedCompany(name: string): boolean {
 
 function staffHint(text: string): number | null {
   const match = text.match(/(?<![\d,.])\b(\d{1,4})\+?(?![\d,])\s+(?:employees|staff|team members|professionals|people|designers|architects)\b/i);
-  return match ? Number(match[1]) : null;
+  const count = match ? Number(match[1]) : null;
+  const isYear = count !== null && !match![0].includes("+") && count >= 1900 && count <= 2100;
+  return isYear ? null : count;
 }
 
 export function buyability(_firm: Firm, site: SiteText | null): Buyability {

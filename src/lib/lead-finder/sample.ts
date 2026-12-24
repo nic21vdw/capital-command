@@ -33,7 +33,7 @@ const DESIGN_WORK = /\b(architect\w*|a\s?&\s?e|a-e|design services|design consul
 const BUILD_WORK = /\b(construct\w*|renovat\w*|retrofit|rehabilitat\w*|fit[- ]?up|addition|new building|design[- ]build|general contract\w*|building envelope|recapitali[sz]ation|moderni[sz]ation|repair[s]? to (the )?building|interior alterations?)\b/i;
 const TRADE_ONLY = /\b(roof(ing)? replacement|hvac|boiler|chiller|electrical|lighting|paving|asphalt|painting|flooring|carpet|plumbing|elevator|fencing|landscap\w*|snow|janitorial|cleaning|security guard|fire alarm|sprinkler|generator|window replacement|door replacement|furniture|supply and deliver\w*)\b/i;
 
-const NOT_BUILDING = /\b(software|cryptograph\w*|hardware|ups|gis|cloud|network|cyber\w*|information technology|system architect|technical architect|solutions? architect|enterprise architect|data)\b/i;
+const NOT_BUILDING = /\b(software|cryptograph\w*|hardware|ups|gis|cloud|network|cyber\w*|information technology|system architect|technical architect|solutions? architect|enterprise architect|technology architect\w*|tbips|data)\b/i;
 const OTHER_PROVINCE = /alberta|british columbia|manitoba|saskatchewan|quebec|qu\u00e9bec|nova scotia|new brunswick|newfoundland|prince edward|yukon|nunavut|northwest territories|\*world/i;
 
 export function tenderFitsRole(tender: Tender, role: Role): boolean {
