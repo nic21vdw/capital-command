@@ -35,9 +35,9 @@ async function json<T>(url: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-async function cachedDownload(url: string, file: string): Promise<string> {
+async function cachedDownload(url: string, file: string): Promise<{ body: string; stale: string }> {
   const info = await stat(file).catch(() => null);
-  if (info && Date.now() - info.mtimeMs < CACHE_DAYS * 86_400_000) return readFile(file, "utf8");
+  if (info && Date.now() - info.mtimeMs < CACHE_DAYS * 86_400_000) return { body: await readFile(file, "utf8"), stale: "" };
   try {
     const response = await fetch(url, { headers: { "user-agent": OPEN_DATA_USER_AGENT }, signal: AbortSignal.timeout(600_000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -45,9 +45,9 @@ async function cachedDownload(url: string, file: string): Promise<string> {
     const body = await response.text();
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, body, "utf8");
-    return body;
+    return { body, stale: "" };
   } catch (error) {
-    if (info) return readFile(file, "utf8");
+    if (info) return { body: await readFile(file, "utf8"), stale: `; refresh failed (${error instanceof Error ? error.message : String(error)}), using the copy from ${info.mtime.toISOString().slice(0, 10)}` };
     throw error;
   }
 }
@@ -70,11 +70,11 @@ async function loadAwards(year: number): Promise<Award[]> {
         if (!resource.url) continue;
         const file = dataPath("lead-finder", "cache", `${pkg.id.slice(0, 8)}-${path.basename(new URL(resource.url).pathname)}`);
         try {
-          const csv = await cachedDownload(resource.url, file);
+          const { body: csv, stale } = await cachedDownload(resource.url, file);
           const firstLine = csv.slice(0, csv.indexOf("\n"));
           const awards = parseAwards(csv, pkg.label);
           log(`  ${resource.name || resource.url}: ${awards.length} rows. Header: ${firstLine.slice(0, 600)}`);
-          notes.push({ source: `${pkg.label}: ${resource.name || resource.url}`, ok: true, detail: `${awards.length} rows; licence ${meta.result.license_title ?? "not stated"}` });
+          notes.push({ source: `${pkg.label}: ${resource.name || resource.url}`, ok: !stale, detail: `${awards.length} rows; licence ${meta.result.license_title ?? "not stated"}${stale}` });
           all.push(...awards);
         } catch (error) {
           notes.push({ source: `${pkg.label}: ${resource.name || resource.url}`, ok: false, detail: error instanceof Error ? error.message : String(error) });

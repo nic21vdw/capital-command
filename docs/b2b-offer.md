@@ -4,8 +4,8 @@ Locked by Nic 2026-12-02. Script added by Nic 2026-12-02 21:52Z and is the sourc
 
 ## Who (ICP)
 - Architects and general contractors (GCs) only.
-- NOT structural engineering firms (VB&S conflict) and NOT MEP consultants, for now.
-- NO firm Nic knows through VB&S: no VB&S clients, consultants, contractors or project contacts. If unsure, leave it off and flag it.
+- NOT structural engineering firms and NOT MEP consultants, for now.
+- NO firm on the private exclusion list. If unsure, leave it off and flag it.
 
 ## The path
 1. **Lead magnet (free):** a free sample of new project leads in the firm's area, pulled from public tenders, RFPs, permit filings and project announcements into one place. Plus a quick website and SEO diagnosis as a teaser only (a few observations, not free work).
@@ -45,11 +45,11 @@ Rules:
 - Under 100 words, no em dashes, no hype.
 - Don't put $1,500 or $2,000/month in a first DM unless Nic asks.
 - No second offer, no licence pitch.
-- Leave Nic's credentials out (Nic, 2026-12-07): never say EIT or engineer-in-training, never call him an engineer or a P.Eng, never mention stamping or sealing, never present CoLateral as engineering work.
+- Leave credentials out (Nic, 2026-12-07): no professional titles or licences, no mention of stamping or sealing, and never present CoLateral as engineering work.
 - No X at all (Nic's rule 2026-11-27). Public profile info only.
 - DMs are drafts. Nic sends every DM himself.
 
 ## Hold
-- **No outreach until Nic's lawyer has checked VB&S contract clause 3.2** ("all work done while employed"). Drafts can be prepared; nothing is sent.
+- **No outreach until Nic lifts the outreach hold.** The reason is kept in his private notes, not here. Drafts can be prepared; nothing is sent.
 - No posting and no ads.
 - The lead sample has to exist before a DM goes out, because the DM promises it.
