@@ -1406,6 +1406,9 @@ specific thing (median 332). Three rules hold that line:
 - `scripts/find-clips.ts` (`npm run clips:find`) runs the same finder on a local
   file. Its `look` step shows the frames to Claude and holds back a clip with
   anything private on screen. It never books or uploads.
+- `clips:find -- auto --recordings <folder> --out <folder>` does every step for each
+  finished OBS recording of 20 minutes or more. It runs nothing while any
+  recording was written to in the last 10 minutes, and picks up where it stopped.
 - `tighten.ts` cuts pauses from MEASURED silence, never from word times: Whisper
   ends words 0.3 to 0.45 s early.
 
