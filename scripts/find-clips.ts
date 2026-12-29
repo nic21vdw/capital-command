@@ -4,7 +4,7 @@ config({ path: path.join(process.cwd(), ".env"), quiet: true });
 import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { claudeCodeModel, runClaudeCode } from "@/lib/ai/claudeCode";
-import { detectSilences, extractEnergy } from "@/lib/clipping/analysis";
+import { extractEnergy } from "@/lib/clipping/analysis";
 import { planClipFraming } from "@/lib/clipping/autoframe";
 import { buildAss, buildClipTitleDialogue, chunkWords, spokenWords, windowSegments } from "@/lib/clipping/captions";
 import { centerBlurVideoTopFrac } from "@/lib/clipping/centerBlur";
@@ -15,7 +15,7 @@ import { probeDuration, probeVideoStream, runFfmpeg } from "@/lib/clipping/ffmpe
 import { framingCaptionSpot, framingVideoTopFrac } from "@/lib/clipping/framing";
 import { findMoments } from "@/lib/clipping/moment-finder";
 import { renderCaptionedVertical } from "@/lib/clipping/render";
-import { joinSplitWords, keepSpans, moveWords, renderTightened, spansLength } from "@/lib/clipping/tighten";
+import { cutOut, findPauses, joinSplitWords, keepSpans, measureLevels, moveWords, renderTightened, spansLength } from "@/lib/clipping/tighten";
 import { generateViralTitles } from "@/lib/clipping/titles";
 import type { ClipCandidate } from "@/lib/clipping/types";
 import { runProcess } from "@/lib/story/render";
@@ -34,7 +34,7 @@ const MIN_STREAM_SEC = 20 * 60;
 const QUIET_MS = 10 * 60 * 1000;
 
 type Look = { ok: boolean; note: string; private?: boolean };
-type Picked = ClipCandidate & { text: string; look?: Look };
+type Picked = ClipCandidate & { /** Quiet stretches where the picture carries the joke stay in. */ keepPauses?: boolean; /** Parts to leave out, in the same seconds as start and end. */ skip?: Array<[number, number]>; text: string; look?: Look };
 type Picks = { model: string; minutes: number; clips: Picked[]; marked: unknown[] };
 
 function arg(name: string): string | undefined {
@@ -121,11 +121,14 @@ async function render(out: string, video: string, wordsFile: string, only?: stri
         ...intermediateVideoArgs(), "-c:a", "aac", "-b:a", "320k", section
       ]);
       const source = await probeVideoStream(section);
-      const spans = keepSpans(await detectSilences(section), await probeDuration(section));
+      const spoken = spokenWords(windowSegments(segments, clip.start, clip.end));
+      const pauses = clip.keepPauses ? [] : findPauses(await measureLevels(section), spoken);
+      const skips = (clip.skip ?? []).map(([from, to]) => ({ start: from - clip.start, end: to - clip.start }));
+      const spans = cutOut(keepSpans(pauses, await probeDuration(section)), skips);
       await renderTightened(section, tight, spans, source.fps ?? 30);
       const framing = await planClipFraming(tight);
       const style = { ...captionStyleForPreset(), ...framingCaptionSpot(framing?.framing) };
-      const words = moveWords(spokenWords(windowSegments(segments, clip.start, clip.end)), spans);
+      const words = moveWords(spoken, spans);
       const frame = { width: 1080, height: 1920 };
       const top = framing ? framingVideoTopFrac(framing.framing, framing.target) : centerBlurVideoTopFrac(source, frame);
       const doc = buildAss(chunkWords(words, style.maxWordsPerCaption), style, frame.width, frame.height, true);

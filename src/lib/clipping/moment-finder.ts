@@ -19,6 +19,8 @@ export type Marked = { from: number; to: number; kind: string; why: string; scor
 export type Pick = {
   from: number;
   to: number;
+  /** The first words of the clip as the editor copied them, to check its line numbers. */
+  opens?: string;
   title: string;
   reason: string;
   hook: number;
@@ -133,7 +135,7 @@ export function editorPrompt(marked: Marked[], lines: SpeechLine[], count: numbe
     `Pick AT MOST ${count} of the ${marked.length} marked moments. Fewer is fine.`,
     `Each final clip runs ${bounds.min} to ${bounds.preferredMax} seconds, up to ${bounds.max} only when the payoff needs it. You may start or stop on any line shown, including the lines around the marked ones.`,
     "",
-    'Return ONLY JSON: [{"from":"L12","to":"L19","title":"4-9 words, Title Case, names the one specific thing, true to the clip","reason":"one sentence","hook":0-100,"payoff":0-100,"standalone":0-100,"specific":0-100}]',
+    'Return ONLY JSON: [{"from":"L12","to":"L19","opens":"the first 5 words of the from line, copied","title":"4-9 words, Title Case, names the one specific thing, true to the clip","reason":"one sentence","hook":0-100,"payoff":0-100,"standalone":0-100,"specific":0-100}]',
     ""
   ];
   marked.forEach((moment, index) => {
@@ -195,6 +197,7 @@ export function readPicks(text: string, total: number): Pick[] {
     return [
       {
         ...at,
+        opens: String(entry.opens ?? "").trim(),
         title: String(entry.title ?? "").trim(),
         reason: String(entry.reason ?? "").trim(),
         hook: score(entry.hook),
@@ -208,11 +211,30 @@ export function readPicks(text: string, total: number): Pick[] {
 
 export const pickScore = (pick: Pick) => Math.round(pick.hook * 0.35 + pick.payoff * 0.3 + pick.standalone * 0.2 + pick.specific * 0.15);
 
+const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/**
+ * The editor now and then writes one moment's reason beside another moment's
+ * line numbers. Its copied opening words say which one it meant: move the pick
+ * there, or drop it when they are nowhere or in more than one place. Pure.
+ */
+export function settlePick<P extends Pick>(pick: P, lines: SpeechLine[]): P | null {
+  const opens = plain(pick.opens ?? "");
+  const startsHere = (line?: SpeechLine) => Boolean(line) && plain(`${line!.text} ${lines[line!.n]?.text ?? ""}`).startsWith(opens);
+  if (!opens || startsHere(lines[pick.from - 1])) return pick;
+  const found = lines.filter(startsHere);
+  if (found.length !== 1) return null;
+  const to = found[0].n + pick.to - pick.from;
+  return to <= lines.length ? { ...pick, from: found[0].n, to } : null;
+}
+
 export function picksToCandidates(picks: Pick[], lines: SpeechLine[], count: number, bounds: ClipLengthBounds): ClipCandidate[] {
   const taken: Array<{ start: number; end: number }> = [];
   return [...picks]
     .sort((a, b) => pickScore(b) - pickScore(a))
-    .flatMap((pick) => {
+    .flatMap((raw) => {
+      const pick = settlePick(raw, lines);
+      if (!pick) return [];
       const first = lines[pick.from - 1];
       const last = lines[pick.to - 1];
       const before = lines[pick.from - 2]?.end ?? 0;

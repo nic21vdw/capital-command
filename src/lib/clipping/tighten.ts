@@ -33,6 +33,67 @@ export function keepSpans(silences: SilenceRange[], duration: number): KeepSpan[
   return spans;
 }
 
+export const LEVEL_STEP_SEC = 0.1;
+const PAUSE_BELOW_SPEECH_DB = 10;
+
+/**
+ * Pauses in a clip, judged against how loud that clip's own speech is. A fixed
+ * floor finds nothing under game sound or a room hum. A stretch counts only when
+ * it is well under the speech AND no transcribed word sits in it. Pure.
+ */
+export function findPauses(levelsDb: number[], words: Array<{ start: number; end: number }>): SilenceRange[] {
+  if (!levelsDb.length) return [];
+  const speech = [...levelsDb].sort((a, b) => a - b)[Math.floor(levelsDb.length * 0.9)];
+  const spoken = (time: number) => words.some((word) => time >= word.start && time < word.end);
+  const pauses: SilenceRange[] = [];
+  let from = -1;
+  for (let index = 0; index <= levelsDb.length; index += 1) {
+    const quiet =
+      index < levelsDb.length &&
+      levelsDb[index] < speech - PAUSE_BELOW_SPEECH_DB &&
+      !spoken((index + 0.5) * LEVEL_STEP_SEC);
+    if (quiet && from < 0) from = index;
+    if (!quiet && from >= 0) {
+      pauses.push({ start: from * LEVEL_STEP_SEC, end: index * LEVEL_STEP_SEC });
+      from = -1;
+    }
+  }
+  return pauses;
+}
+
+/** The loudness of a file in LEVEL_STEP_SEC steps, in dB. */
+export async function measureLevels(inputPath: string): Promise<number[]> {
+  const levels: number[] = [];
+  await runFfmpeg(
+    [
+      "-hide_banner", "-i", inputPath, "-map", "a:0", "-af",
+      `aresample=16000,aformat=channel_layouts=mono,asetnsamples=n=${16000 * LEVEL_STEP_SEC},astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level`,
+      "-f", "null", "-"
+    ],
+    {
+      onLine: (line) => {
+        const match = /RMS_level=(-?[\d.]+|-?inf|nan)/.exec(line);
+        if (match) levels.push(Number.isFinite(Number(match[1])) ? Number(match[1]) : -120);
+      }
+    }
+  );
+  return levels;
+}
+
+/** Takes chosen parts out of what is kept. Pure. */
+export function cutOut(spans: KeepSpan[], skips: KeepSpan[]): KeepSpan[] {
+  return skips.reduce(
+    (kept, skip) =>
+      kept.flatMap((span) =>
+        [
+          { start: span.start, end: Math.min(span.end, skip.start) },
+          { start: Math.max(span.start, skip.end), end: span.end }
+        ].filter((part) => part.end - part.start >= 0.05)
+      ),
+    spans
+  );
+}
+
 /** Moves words onto the shortened timeline. A word sitting in a removed pause is dropped. Pure. */
 export function moveWords(words: CaptionWord[], spans: KeepSpan[]): CaptionWord[] {
   const moved: CaptionWord[] = [];

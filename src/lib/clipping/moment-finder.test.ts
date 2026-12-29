@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CaptionSegment } from "@/types/domain";
-import { EDITOR_SYSTEM, finalists, findMoments, picksToCandidates, readMarked, readPicks, splitParts, toSpeechLines } from "./moment-finder";
+import { EDITOR_SYSTEM, finalists, findMoments, picksToCandidates, readMarked, readPicks, settlePick, splitParts, toSpeechLines } from "./moment-finder";
 
 const ai = vi.hoisted(() => ({ prompts: [] as string[], scout: "[]" as string | null, editor: "[]" as string | null }));
 vi.mock("@/lib/ai", () => ({
@@ -58,6 +58,15 @@ describe("choosing", () => {
 
   it("never hands back two clips of the same seconds", () => {
     expect(picksToCandidates([pick(1, 5, 80), pick(2, 6, 90)], lines, 10, bounds).map((clip) => clip.title)).toEqual(["T2"]);
+  });
+
+  it("moves a pick whose copied words belong to another moment, and drops one it cannot place", () => {
+    const talk = toSpeechLines([sentence(0, "Tell them to delete you."), sentence(5, "Yeah."), sentence(10, "Eight percent of a plan."), sentence(15, "No way."), sentence(20, "Goodbye everyone out there.")]);
+    const wrong = { ...pick(1, 2, 90), opens: "eight percent of a plan" };
+    expect(settlePick(wrong, talk)).toMatchObject({ from: 3, to: 4 });
+    expect(settlePick({ ...wrong, from: 3, to: 4 }, talk)).toMatchObject({ from: 3, to: 4 });
+    expect(settlePick({ ...wrong, from: 2, to: 3, opens: "Yeah. Eight percent of" }, talk)).toMatchObject({ from: 2, to: 3 });
+    expect(settlePick({ ...wrong, opens: "never said this" }, talk)).toBeNull();
   });
 
   it("starts before the first word and ends after the last", () => {
