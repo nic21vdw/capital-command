@@ -1439,6 +1439,12 @@ takes the result.
   (`speaker-stack`), and the crop holds still until the face drifts 18% of its
   width (`holdThenMove`). No Python, OpenCV or model file returns null and the
   skin detector below runs exactly as before. `CLIP_FACE_FRAMING=off` skips it.
+- NIC'S OBS SCREEN SCENES GET THEIR OWN LAYOUT (`stream-stack.ts`), checked before
+  the generic ones: when the speaker's face sits in the camera corner
+  (`OBS_CAMERA`), the camera goes on top, the screen underneath without the live
+  chat column, and the title and captions in the band between. The generic stack
+  cut the chat into the camera shot and burned captions over it. Moving the
+  camera in OBS means changing `OBS_CAMERA`.
 - Three modes, and the fallback is load-bearing: `subject-fill` (crop 9:16
   around the speaker, fill the frame, pan with them), `speaker-stack` (a small
   camera on a screenshare — lead with the DETECTED camera region instead of

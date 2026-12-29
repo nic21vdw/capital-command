@@ -12,7 +12,7 @@ import { clipLengthBounds } from "@/lib/clipping/clip-length";
 import { captionStyleForPreset } from "@/lib/clipping/editor";
 import { intermediateVideoArgs } from "@/lib/clipping/encode";
 import { probeDuration, probeVideoStream, runFfmpeg } from "@/lib/clipping/ffmpeg";
-import { framingVideoTopFrac } from "@/lib/clipping/framing";
+import { framingCaptionSpot, framingVideoTopFrac } from "@/lib/clipping/framing";
 import { findMoments } from "@/lib/clipping/moment-finder";
 import { renderCaptionedVertical } from "@/lib/clipping/render";
 import { keepSpans, moveWords, renderTightened, spansLength } from "@/lib/clipping/tighten";
@@ -110,7 +110,6 @@ async function look(out: string, video: string) {
 async function render(out: string, video: string, wordsFile: string, only?: string[]) {
   const segments = await readWords(wordsFile);
   const picks = await readJson<Picks>(path.join(out, "picks.json"));
-  const style = captionStyleForPreset();
   for (const clip of picks.clips) {
     if (only ? !only.includes(clip.id) : clip.look && (!clip.look.ok || clip.look.private)) continue;
     const section = path.join(out, `${clip.id} section.mp4`);
@@ -125,6 +124,7 @@ async function render(out: string, video: string, wordsFile: string, only?: stri
       const spans = keepSpans(await detectSilences(section), await probeDuration(section));
       await renderTightened(section, tight, spans, source.fps ?? 30);
       const framing = await planClipFraming(tight);
+      const style = { ...captionStyleForPreset(), ...framingCaptionSpot(framing?.framing) };
       const words = moveWords(spokenWords(windowSegments(segments, clip.start, clip.end)), spans);
       const frame = { width: 1080, height: 1920 };
       const top = framing ? framingVideoTopFrac(framing.framing, framing.target) : centerBlurVideoTopFrac(source, frame);

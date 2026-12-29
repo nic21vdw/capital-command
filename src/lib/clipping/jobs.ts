@@ -21,7 +21,7 @@ import { hasAudioStream, probeDimensions, probeDuration, probeVideoStream, runFf
 import { resolveOutputFrame, type OutputFrame } from "@/lib/clipping/encode";
 import { DOWNLOAD_FRAME_H, DOWNLOAD_FRAME_W, planClipFraming } from "@/lib/clipping/autoframe";
 import { centerBlurVideoTopFrac, DEFAULT_CENTER_BLUR_ZOOM } from "@/lib/clipping/centerBlur";
-import { framingVideoTopFrac } from "@/lib/clipping/framing";
+import { framingCaptionSpot, framingVideoTopFrac } from "@/lib/clipping/framing";
 import { renderCaptionedVertical, renderPreviewAssets, renderSourceClip, type ClipFramingSpec } from "@/lib/clipping/render";
 import { readSourceMeta, sourceFilePath, type SourceMeta } from "@/lib/clipping/sources";
 import { removeByPrefix, removeQuietly } from "@/lib/disk/cleanup";
@@ -715,7 +715,7 @@ async function writeClipDownloadAss(
   trimSec: number = 0,
   frame: Pick<OutputFrame, "width" | "height"> = { width: DOWNLOAD_FRAME_W, height: DOWNLOAD_FRAME_H }
 ): Promise<string> {
-  const style = captionStyleForPreset(job.captionPreset);
+  const style = { ...captionStyleForPreset(job.captionPreset), ...framingCaptionSpot(framing?.framing) };
   // Window the source captions into clip-local time, then re-chunk the words the
   // same way the editor does so the burned captions match what opening the clip
   // in the editor would show.

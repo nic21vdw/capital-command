@@ -1,6 +1,7 @@
 import { centerBlurVideoTopFrac, DEFAULT_CENTER_BLUR_ZOOM } from "@/lib/clipping/centerBlur";
 import { coverScale } from "@/lib/clipping/encode";
 import { CLIP_LAYOUTS, type Rect } from "@/lib/clipping/layouts";
+import { STREAM_STACK_CAPTION_Y, STREAM_STACK_TITLE_TOP } from "@/lib/clipping/stream-stack";
 import type { SubjectTrack } from "@/lib/clipping/subject";
 
 /**
@@ -17,9 +18,11 @@ import type { SubjectTrack } from "@/lib/clipping/subject";
  *   the DETECTED camera region rather than the hardcoded corner guess, and keep
  *   the screen as a banner.
  * - `center-blur` — the neutral fallback, used only when no speaker was found.
+ * - `stream-stack` — an OBS screen scene with the camera in its usual corner:
+ *   see `stream-stack.ts`.
  */
 
-export type ClipFramingMode = "subject-fill" | "speaker-stack" | "center-blur";
+export type ClipFramingMode = "subject-fill" | "speaker-stack" | "stream-stack" | "center-blur";
 
 /** Crop-window top-left at a point in time, normalized to the source frame. */
 export type FramingKeyframe = { t: number; x: number; y: number };
@@ -260,9 +263,15 @@ export function framingVideoTopFrac(
   // Face-lead puts the screen banner at the top and the camera below it — the
   // title belongs in the gap between them, not over either.
   if (framing.mode === "speaker-stack") return SPEAKER_STACK_FACE_TOP;
+  if (framing.mode === "stream-stack") return STREAM_STACK_TITLE_TOP;
   return centerBlurVideoTopFrac(
     { width: target.sourceW, height: target.sourceH },
     { width: target.targetW, height: target.targetH },
     zoom
   );
+}
+
+/** Where captions go for a framing that keeps a clear place for them; nothing means the style's own position. */
+export function framingCaptionSpot(framing?: ClipFraming): { offsetX?: number; offsetY?: number } {
+  return framing?.mode === "stream-stack" ? { offsetX: 0.5, offsetY: STREAM_STACK_CAPTION_Y } : {};
 }
