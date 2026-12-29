@@ -72,3 +72,15 @@ export async function renderTightened(inputPath: string, outputPath: string, spa
     "-r", String(fps), ...intermediateVideoArgs(), "-c:a", "aac", "-b:a", "320k", outputPath
   ]);
 }
+
+/** Whisper splits "$25,000", "6.3" and "sub-agents" into pieces with a space between; captions need them whole. */
+export function joinSplitWords<W extends { text: string; end: number }>(words: W[]): W[] {
+  const joined: W[] = [];
+  for (const word of words) {
+    const last = joined[joined.length - 1];
+    if (last && (/^([,.]\d|000\b)/.test(word.text) ? /\d$/.test(last.text) : /^-\w/.test(word.text))) {
+      joined[joined.length - 1] = { ...last, text: last.text + word.text, end: word.end };
+    } else joined.push(word);
+  }
+  return joined;
+}

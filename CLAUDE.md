@@ -1442,7 +1442,7 @@ takes the result.
 - NIC'S OBS SCREEN SCENES GET THEIR OWN LAYOUT (`stream-stack.ts`), checked before
   the generic ones: when the speaker's face sits in the camera corner
   (`OBS_CAMERA`), the camera goes on top, the screen underneath without the live
-  chat column, and the title and captions in the band between. The generic stack
+  chat, subscriber goal or taskbar, and the title and captions in the band between. The generic stack
   cut the chat into the camera shot and burned captions over it. Moving the
   camera in OBS means changing `OBS_CAMERA`.
 - Three modes, and the fallback is load-bearing: `subject-fill` (crop 9:16

@@ -13,10 +13,7 @@ describe("camera over screen", () => {
   it("is used when the face sits in the OBS camera corner", () => {
     const framing = planStreamStack(track(0.86, 0.14), target);
     expect(framing?.mode).toBe("stream-stack");
-    const camera = framing!.faceSource!;
-    expect(camera.x).toBeGreaterThanOrEqual(OBS_CAMERA.x);
-    expect(camera.x + camera.w).toBeLessThanOrEqual(OBS_CAMERA.x + OBS_CAMERA.w + 1e-9);
-    expect((camera.w * 1920) / (camera.h * 1080)).toBeCloseTo(1080 / 680, 2);
+    expect(framing?.faceSource).toEqual(OBS_CAMERA);
   });
 
   it("leaves a full camera shot and a face on the screen alone", () => {
@@ -28,10 +25,10 @@ describe("camera over screen", () => {
   it("leaves the chat column out and keeps the words in the empty band", () => {
     const framing = planStreamStack(track(0.86, 0.14), target)!;
     const chain = streamStackChain(framing, target);
-    expect(chain).toContain("crop=1376:1080:0:0,scale=1080:848");
-    expect(chain).toContain("overlay=0:1072");
-    expect(framingVideoTopFrac(framing, target) * 1920).toBeLessThan(1072);
-    expect(framingCaptionSpot(framing).offsetY! * 1920).toBeLessThan(1072 - 80);
+    expect(chain).toContain("crop=1372:924:0:126,scale=1080:728");
+    expect(chain).toContain("overlay=0:1136");
+    expect(framingVideoTopFrac(framing, target) * 1920).toBeLessThan(1136);
+    expect(framingCaptionSpot(framing).offsetY! * 1920).toBeLessThan(1136 - 95);
     expect(framingCaptionSpot({ mode: "center-blur", confidence: 0, reason: "" })).toEqual({});
   });
 });

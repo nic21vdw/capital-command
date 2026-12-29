@@ -15,7 +15,7 @@ import { probeDuration, probeVideoStream, runFfmpeg } from "@/lib/clipping/ffmpe
 import { framingCaptionSpot, framingVideoTopFrac } from "@/lib/clipping/framing";
 import { findMoments } from "@/lib/clipping/moment-finder";
 import { renderCaptionedVertical } from "@/lib/clipping/render";
-import { keepSpans, moveWords, renderTightened, spansLength } from "@/lib/clipping/tighten";
+import { joinSplitWords, keepSpans, moveWords, renderTightened, spansLength } from "@/lib/clipping/tighten";
 import { generateViralTitles } from "@/lib/clipping/titles";
 import type { ClipCandidate } from "@/lib/clipping/types";
 import { runProcess } from "@/lib/story/render";
@@ -53,7 +53,7 @@ const savePicks = (out: string, picks: Picks) => writeFile(path.join(out, "picks
 
 async function readWords(words: string): Promise<CaptionSegment[]> {
   const stored = await readJson<{ words: Array<{ w: string; s: number; e: number }> }>(words);
-  return chunkWords(stored.words.map((word) => ({ text: word.w, start: word.s, end: word.e })));
+  return chunkWords(joinSplitWords(stored.words.map((word) => ({ text: word.w, start: word.s, end: word.e }))));
 }
 
 async function pick(out: string, words: string, count: number, loudnessFile?: string) {

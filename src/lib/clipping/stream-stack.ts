@@ -9,18 +9,20 @@ import type { Rect } from "@/lib/clipping/layouts";
  * screen or his face.
  */
 
-/** Where OBS puts the camera in every 1920x1080 screen scene. */
-export const OBS_CAMERA: Rect = { x: 1376 / 1920, y: 0, w: 544 / 1920, h: 306 / 1080 };
-const OBS_SCREEN: Rect = { x: 0, y: 0, w: 1376 / 1920, h: 1 };
+/** The camera picture inside its frame, measured on the 2026-12-16 stream (1920x1080). */
+export const OBS_CAMERA: Rect = { x: 1402 / 1920, y: 2 / 1080, w: 516 / 1920, h: 355 / 1080 };
+/** Left of the chat, below the subscriber goal, above the Windows taskbar. */
+const OBS_SCREEN: Rect = { x: 0, y: 126 / 1080, w: 1372 / 1920, h: 924 / 1080 };
 const BAND_COLOR = "0x0B0C12";
 /** Shares of a 1080x1920 frame. */
-const CAMERA_H = 680 / 1920;
-const SCREEN_TOP = 1072 / 1920;
-export const STREAM_STACK_TITLE_TOP = 0.462;
-export const STREAM_STACK_CAPTION_Y = 0.506;
+const CAMERA_H = 744 / 1920;
+export const STREAM_STACK_SCREEN_TOP = 1136 / 1920;
+const SCREEN_H = 728 / 1920;
+export const STREAM_STACK_TITLE_TOP = 0.485;
+export const STREAM_STACK_CAPTION_Y = 0.534;
 const INSIDE_SHARE = 0.8;
-/** A face taller than this share of the frame is a full camera shot that happens to sit top right. */
-const MAX_FACE_H = 0.2;
+/** Taller than the camera picture itself means a full camera shot, not the corner. */
+const MAX_FACE_H = 0.33;
 
 export function planStreamStack(track: FaceTrack | null, target: FramingTarget): ClipFraming | null {
   if (!track?.samples.length || track.h > MAX_FACE_H) return null;
@@ -29,11 +31,9 @@ export function planStreamStack(track: FaceTrack | null, target: FramingTarget):
     ({ cx, cy }) => cx > OBS_CAMERA.x && cx < OBS_CAMERA.x + OBS_CAMERA.w && cy > OBS_CAMERA.y && cy < OBS_CAMERA.y + OBS_CAMERA.h
   );
   if (inside.length < track.samples.length * INSIDE_SHARE) return null;
-  const w = (OBS_CAMERA.h * target.sourceH * target.targetW) / (CAMERA_H * target.targetH) / target.sourceW;
-  const x = Math.min(OBS_CAMERA.x + OBS_CAMERA.w - w, Math.max(OBS_CAMERA.x, track.cx - w / 2));
   return {
     mode: "stream-stack",
-    faceSource: { x, y: OBS_CAMERA.y, w, h: OBS_CAMERA.h },
+    faceSource: OBS_CAMERA,
     confidence: Number(track.presence.toFixed(3)),
     reason: "Camera on top, screen underneath without the chat, words in the band between."
   };
@@ -43,11 +43,11 @@ export function streamStackChain(framing: ClipFraming, target: FramingTarget, in
   const { sourceW, sourceH, targetW, targetH } = target;
   const even = (value: number) => Math.round(value / 2) * 2;
   const crop = (rect: Rect) => `crop=${even(rect.w * sourceW)}:${even(rect.h * sourceH)}:${even(rect.x * sourceW)}:${Math.round(rect.y * sourceH)}`;
-  const screenTop = even(SCREEN_TOP * targetH);
+  const screenTop = even(STREAM_STACK_SCREEN_TOP * targetH);
   return (
     `[${inLabel}]split=2[cam][scr];` +
     `[cam]${crop(framing.faceSource ?? OBS_CAMERA)},scale=${targetW}:${even(CAMERA_H * targetH)}:flags=lanczos,pad=${targetW}:${targetH}:0:0:color=${BAND_COLOR}[top];` +
-    `[scr]${crop(OBS_SCREEN)},scale=${targetW}:${targetH - screenTop}:flags=lanczos[low];` +
+    `[scr]${crop(OBS_SCREEN)},scale=${targetW}:${even(SCREEN_H * targetH)}:flags=lanczos[low];` +
     `[top][low]overlay=0:${screenTop},setsar=1[${outLabel}]`
   );
 }

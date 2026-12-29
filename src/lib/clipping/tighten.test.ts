@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepSpans, moveWords, spansLength, tightenGraph } from "./tighten";
+import { joinSplitWords, keepSpans, moveWords, spansLength, tightenGraph } from "./tighten";
 
 describe("taking out dead air", () => {
   it("shortens long pauses and leaves normal ones alone", () => {
@@ -28,5 +28,10 @@ describe("taking out dead air", () => {
 
   it("joins every kept piece once", () => {
     expect(tightenGraph([{ start: 0, end: 4 }, { start: 6, end: 10 }])).toContain("concat=n=2:v=1:a=1");
+  });
+
+  it("puts split numbers and hyphenated words back together", () => {
+    const words = ["$25", ",000", "on", "6", ".3", "sub", "-agents", "."].map((text, index) => ({ text, start: index, end: index + 0.5 }));
+    expect(joinSplitWords(words).map((word) => word.text)).toEqual(["$25,000", "on", "6.3", "sub-agents", "."]);
   });
 });
