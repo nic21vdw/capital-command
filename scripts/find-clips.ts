@@ -1,0 +1,150 @@
+import { config } from "dotenv";
+import path from "node:path";
+config({ path: path.join(process.cwd(), ".env"), quiet: true });
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { claudeCodeModel, runClaudeCode } from "@/lib/ai/claudeCode";
+import { detectSilences } from "@/lib/clipping/analysis";
+import { planClipFraming } from "@/lib/clipping/autoframe";
+import { buildAss, buildClipTitleDialogue, chunkWords, spokenWords, windowSegments } from "@/lib/clipping/captions";
+import { centerBlurVideoTopFrac } from "@/lib/clipping/centerBlur";
+import { clipLengthBounds } from "@/lib/clipping/clip-length";
+import { captionStyleForPreset } from "@/lib/clipping/editor";
+import { intermediateVideoArgs } from "@/lib/clipping/encode";
+import { probeDuration, probeVideoStream, runFfmpeg } from "@/lib/clipping/ffmpeg";
+import { framingVideoTopFrac } from "@/lib/clipping/framing";
+import { findMoments } from "@/lib/clipping/moment-finder";
+import { renderCaptionedVertical } from "@/lib/clipping/render";
+import { keepSpans, moveWords, renderTightened, spansLength } from "@/lib/clipping/tighten";
+import { generateViralTitles } from "@/lib/clipping/titles";
+import type { ClipCandidate } from "@/lib/clipping/types";
+import type { CaptionSegment } from "@/types/domain";
+
+const USAGE = `Usage: tsx scripts/find-clips.ts <pick|look|render> --out folder [options]
+  pick    --words words.json [--loudness loudness.json] [--count 10] [--topic text]   writes picks.json
+  look    --video stream.mp4     shows each pick's frames to Claude and marks what to drop
+  render  --video stream.mp4 --words words.json [--only clip-1,clip-3]                writes one vertical file per pick
+Set CLAUDE_CODE_MODEL to compare models. Nothing here books or uploads.`;
+
+type Look = { ok: boolean; note: string; private?: boolean };
+type Picked = ClipCandidate & { text: string; look?: Look };
+type Picks = { model: string; minutes: number; clips: Picked[]; marked: unknown[] };
+
+function arg(name: string): string | undefined {
+  const index = process.argv.indexOf(`--${name}`);
+  return index >= 0 ? process.argv[index + 1] : undefined;
+}
+
+function need(name: string): string {
+  const value = arg(name);
+  if (!value) throw new Error(`--${name} is missing.\n${USAGE}`);
+  return value;
+}
+
+const readJson = async <T>(file: string) => JSON.parse(await readFile(file, "utf8")) as T;
+const file = (name: string) => path.join(path.resolve(need("out")), name);
+const savePicks = (picks: Picks) => writeFile(file("picks.json"), JSON.stringify(picks, null, 2), "utf8");
+
+async function readWords(): Promise<CaptionSegment[]> {
+  const stored = await readJson<{ words: Array<{ w: string; s: number; e: number }> }>(need("words"));
+  return chunkWords(stored.words.map((word) => ({ text: word.w, start: word.s, end: word.e })));
+}
+
+async function pick() {
+  const segments = await readWords();
+  const loudnessFile = arg("loudness");
+  const loudness = loudnessFile ? (await readJson<number[]>(loudnessFile)).map((rms, index) => ({ time: index * 0.5, rms })) : [];
+  const started = Date.now();
+  const found = await findMoments(segments, {
+    count: Number(arg("count") ?? 10),
+    bounds: clipLengthBounds(),
+    topic: arg("topic"),
+    loudness,
+    log: (message) => console.log(message)
+  });
+  if (!found) throw new Error("No model answered.");
+  const clips: Picked[] = found.clips.map((clip) => ({
+    ...clip,
+    text: windowSegments(segments, clip.start, clip.end).flatMap((segment) => segment.words).map((word) => word.text).join(" ")
+  }));
+  const titles = await generateViralTitles(clips.map((clip) => ({ id: clip.id, transcript: clip.text })));
+  for (const clip of clips) clip.title = titles?.get(clip.id) ?? clip.title;
+  await savePicks({ model: claudeCodeModel(), minutes: Math.round((Date.now() - started) / 6000) / 10, clips, marked: found.marked });
+  for (const clip of clips) console.log(`${clip.id} ${clip.score} ${clip.start}-${clip.end} ${clip.title}`);
+}
+
+const LOOK_SYSTEM = `You check frames from one clip of a creator's livestream before it becomes a public Short. Open every picture with the Read tool. The frames run in order from the first second to the last. Judge only what you can see. You always return strict JSON.`;
+
+async function look() {
+  const video = need("video");
+  const picks = await readJson<Picks>(file("picks.json"));
+  for (const clip of picks.clips) {
+    const dir = file(`frames ${clip.id}`);
+    await mkdir(dir, { recursive: true });
+    const names: string[] = [];
+    for (let index = 0; index < 6; index += 1) {
+      const at = clip.start + 0.5 + ((clip.end - clip.start - 1) * index) / 5;
+      const name = `frame-${index + 1}.jpg`;
+      await runFfmpeg(["-y", "-ss", at.toFixed(2), "-i", video, "-frames:v", "1", "-vf", "scale=1600:-2", "-q:v", "3", path.join(dir, name)]);
+      names.push(name);
+    }
+    const reply = await runClaudeCode(
+      {
+        system: LOOK_SYSTEM,
+        readDir: dir,
+        prompt: `Frames: ${names.join(", ")}\nTitle: ${clip.title}\nWords: ${clip.text}\n\nAnswer: does the picture support the words, or is it blank, loading or unrelated? Is anything private readable: keys, passwords, email addresses, street addresses, payment details, private messages, work documents?\nReturn ONLY {"ok":true|false,"private":true|false,"note":"what is on screen and any problem, under 30 words"}`
+      },
+      "CLIP_WRITER"
+    );
+    const body = reply?.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1);
+    clip.look = body ? (JSON.parse(body) as Look) : { ok: false, note: "not checked" };
+    console.log(`${clip.id} ${clip.look.private ? "PRIVATE" : clip.look.ok ? "ok" : "problem"}: ${clip.look.note}`);
+    await savePicks(picks);
+  }
+}
+
+async function render() {
+  const video = need("video");
+  const segments = await readWords();
+  const picks = await readJson<Picks>(file("picks.json"));
+  const only = arg("only")?.split(",");
+  const style = captionStyleForPreset();
+  for (const clip of picks.clips) {
+    if (only ? !only.includes(clip.id) : clip.look && (!clip.look.ok || clip.look.private)) continue;
+    const section = file(`${clip.id} section.mp4`);
+    const tight = file(`${clip.id} tight.mp4`);
+    const captions = file(`${clip.id}.ass`);
+    try {
+      await runFfmpeg([
+        "-y", "-ss", clip.start.toFixed(3), "-i", video, "-t", (clip.end - clip.start).toFixed(3),
+        ...intermediateVideoArgs(), "-c:a", "aac", "-b:a", "320k", section
+      ]);
+      const source = await probeVideoStream(section);
+      const spans = keepSpans(await detectSilences(section), await probeDuration(section));
+      await renderTightened(section, tight, spans, source.fps ?? 30);
+      const framing = await planClipFraming(tight);
+      const words = moveWords(spokenWords(windowSegments(segments, clip.start, clip.end)), spans);
+      const frame = { width: 1080, height: 1920 };
+      const top = framing ? framingVideoTopFrac(framing.framing, framing.target) : centerBlurVideoTopFrac(source, frame);
+      const doc = buildAss(chunkWords(words, style.maxWordsPerCaption), style, frame.width, frame.height, true);
+      const title = buildClipTitleDialogue(clip.title ?? "", frame.width, frame.height, 0, spansLength(spans), top);
+      await writeFile(captions, `${doc}${title}\n`, "utf8");
+      const name = `${clip.id} ${(clip.title ?? "clip").replace(/[^\w .-]+/g, "").trim()}.mp4`;
+      await renderCaptionedVertical(tight, file(name), captions, true, framing ?? undefined, undefined, 0, { ...frame, fps: source.fps ?? 30 });
+      console.log(`${name}: ${(clip.end - clip.start).toFixed(1)}s to ${spansLength(spans).toFixed(1)}s, ${framing?.framing.mode ?? "center-blur"}`);
+    } finally {
+      for (const scratch of [section, tight, captions]) await rm(scratch, { force: true });
+    }
+  }
+}
+
+async function main() {
+  const command = { pick, look, render }[process.argv[2] as "pick" | "look" | "render"];
+  if (!command) throw new Error(USAGE);
+  await mkdir(path.resolve(need("out")), { recursive: true });
+  await command();
+}
+
+main().catch((error) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

@@ -2,6 +2,7 @@ import { aiConfigured, runAi } from "@/lib/ai";
 import { clampClipCount, TARGET_CLIP_COUNT } from "@/lib/clipping/analysis";
 import { clipLengthBounds, type ClipLengthBounds } from "@/lib/clipping/clip-length";
 import { CLIP_WRITER } from "@/lib/clipping/clip-writer";
+import { findMoments, FINDER_MIN_SEC, type Loudness } from "@/lib/clipping/moment-finder";
 import { readTitleLessons, titleLessonsBlock } from "@/lib/clipping/channel-lessons";
 import { resolveThoughtEnd } from "@/lib/clipping/thought-end";
 import type { CaptionSegment } from "@/types/domain";
@@ -202,12 +203,17 @@ export async function selectByTranscript(
   durationSec: number,
   topic?: string,
   targetCount: number = TARGET_CLIP_COUNT,
-  bounds: ClipLengthBounds = clipLengthBounds()
+  bounds: ClipLengthBounds = clipLengthBounds(),
+  loudness?: Loudness[]
 ): Promise<ClipCandidate[] | null> {
   if (!transcriptSelectionConfigured()) return null;
   if (!segments || segments.length === 0) return null;
 
   const target = clampClipCount(targetCount);
+  if (durationSec >= FINDER_MIN_SEC) {
+    const found = await findMoments(segments, { topic, count: target, bounds, loudness }).catch(() => null);
+    if (found?.clips.length) return found.clips;
+  }
 
   const timeline = buildTimeline(segments, durationSec);
   if (!timeline.trim()) return null;

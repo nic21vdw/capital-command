@@ -30,6 +30,7 @@ import { DEFAULT_OUTPUT_QUALITY, normalizeOutputQuality, type OutputQuality } fr
 import { readAppData } from "@/lib/storage/store";
 import { ensureClipThumbnail } from "@/lib/clipping/thumbnails";
 import { fetchSourceCaptions } from "@/lib/clipping/transcription";
+import { FINDER_MIN_SEC } from "@/lib/clipping/moment-finder";
 import { selectByTranscript } from "@/lib/clipping/transcript-select";
 import { refineClipVirality, viralityRefinementConfigured } from "@/lib/clipping/virality";
 import { transcribeSource } from "@/lib/clipping/source-transcript";
@@ -519,12 +520,12 @@ async function runLocalPipeline(job: ClipJob, meta: SourceMeta) {
   const targetCount = clampClipCount(job.clipCount);
   await update(job, { stage: "selecting", progress: 42 });
   let candidates: ClipCandidate[] | null = null;
+  const windows = audioPath ? await extractEnergy(audioPath).catch(() => []) : [];
   if (transcript && transcript.length > 0) {
-    candidates = await selectByTranscript(transcript, durationSec, job.topic, targetCount, clipLengthBounds(job.clipLength));
+    candidates = await selectByTranscript(transcript, durationSec, job.topic, targetCount, clipLengthBounds(job.clipLength), windows);
   }
-  if (!candidates || candidates.length < targetCount) {
+  if (!candidates || (candidates.length < targetCount && durationSec < FINDER_MIN_SEC)) {
     if (audioPath) {
-      const windows = await extractEnergy(audioPath);
       const energyCandidates = selectCandidates(windows, silences, durationSec, transcript ?? [], targetCount);
       candidates =
         candidates && candidates.length > 0
@@ -623,14 +624,14 @@ async function runPipeline(job: ClipJob, url: string) {
   const targetCount = clampClipCount(job.clipCount);
   await update(job, { stage: "selecting", progress: 42 });
   let candidates: ClipCandidate[] | null = null;
+  const windows = await extractEnergy(audioPath).catch(() => []);
   if (transcript && transcript.length > 0) {
-    candidates = await selectByTranscript(transcript, durationSec, job.topic, targetCount, clipLengthBounds(job.clipLength));
+    candidates = await selectByTranscript(transcript, durationSec, job.topic, targetCount, clipLengthBounds(job.clipLength), windows);
   }
 
-  if (!candidates || candidates.length < targetCount) {
+  if (!candidates || (candidates.length < targetCount && durationSec < FINDER_MIN_SEC)) {
     // Score moments from audio energy across the whole stream. We still pass the transcript (if any) so scoring
     // can read what is said, not just how loud it is.
-    const windows = await extractEnergy(audioPath);
     const energyCandidates = selectCandidates(windows, silences, durationSec, transcript ?? [], targetCount);
     candidates =
       candidates && candidates.length > 0

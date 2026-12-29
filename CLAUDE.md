@@ -1394,6 +1394,21 @@ specific thing (median 332). Three rules hold that line:
 - All three passes ask Claude through `claude -p` first (`clip-writer.ts`,
   `CLIP_WRITER=off` to skip) and fall back to the configured models.
 
+### Finding the moments in a long stream (`moment-finder.ts`, `tighten.ts`)
+
+- A recording of `FINDER_MIN_SEC` (30 minutes) or more goes through
+  `findMoments`: every part of the stream is read by a scout, and an editor pass
+  then sees only the marked moments. Shorter recordings keep the single read.
+- FEWER CLIPS IS A VALID ANSWER. Picks under `KEEP_SCORE` are dropped, and
+  `jobs.ts` does not top a finder result up with loudness-only moments.
+  `null` means no model answered, which still falls back to the old route; an
+  empty list means nothing was good enough.
+- `scripts/find-clips.ts` (`npm run clips:find`) runs the same finder on a local
+  file. Its `look` step shows the frames to Claude and holds back a clip with
+  anything private on screen. It never books or uploads.
+- `tighten.ts` cuts pauses from MEASURED silence, never from word times: Whisper
+  ends words 0.3 to 0.45 s early.
+
 ## Auto-framing a clip on the speaker (`subject.ts`, `framing.ts`)
 
 A short that shrinks a whole widescreen recording into the middle of a 9:16

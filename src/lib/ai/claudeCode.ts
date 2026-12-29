@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-export const DEFAULT_CLAUDE_CODE_MODEL = "claude-opus-5-5";
+export const DEFAULT_CLAUDE_CODE_MODEL = "claude-opus-5-6";
 const DEFAULT_TIMEOUT_MS = 8 * 60 * 1000;
 
 export type ClaudeCodeRequest = {
