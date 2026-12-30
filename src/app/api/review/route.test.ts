@@ -207,6 +207,59 @@ describe("/api/review/approve", () => {
   });
 });
 
+describe("/api/review/hold", () => {
+  const hold = async (body: unknown) =>
+    (await import("@/app/api/review/hold/route")).POST(new Request(url("hold"), { method: "POST", body: JSON.stringify(body) }));
+
+  beforeEach(async () => {
+    await put({ tiktok: "hold" });
+    await queue.add(testItem({ id: "a", platformIds: ["instagram", "tiktok"], publishAt: soon(-3000) }));
+  });
+
+  it("puts a post that failed once back on hold and touches nothing else on it", async () => {
+    const item = (await queue.get("a"))!;
+    Object.assign(item.platforms.tiktok!, {
+      attempts: 1,
+      error: "fetch failed",
+      nextAttemptAt: soon(-2000),
+      lastFailedAt: soon(-2000),
+      approvedAt: soon(-2000)
+    });
+    await queue.save();
+    const instagram = structuredClone(item.platforms.instagram);
+    const publishAt = item.publishAt;
+    expect(queue.duePlatforms(item, new Date())).toContain("tiktok");
+
+    const response = await hold({ channel: "tiktok", id: "a" });
+
+    expect(response.status).toBe(200);
+    const held = (await queue.get("a"))!;
+    expect(held.platforms.tiktok).toEqual({ status: "pending", attempts: 0 });
+    expect(held.platforms.instagram).toEqual(instagram);
+    expect(held.publishAt).toBe(publishAt);
+    expect(queue.duePlatforms(held, new Date())).not.toContain("tiktok");
+    expect((await queue.awaitingApproval()).map((entry) => `${entry.platform}:${entry.item.id}`)).toEqual(["tiktok:a"]);
+  });
+
+  it.each([{ status: "published" }, { postId: "p1" }, { containerId: "c1" }, { claimedAt: soon(0) }])(
+    "refuses a post that is sent or being sent (%o)",
+    async (change) => {
+      const item = (await queue.get("a"))!;
+      Object.assign(item.platforms.tiktok!, { attempts: 1 }, change);
+      await queue.save();
+      expect((await hold({ channel: "tiktok", id: "a" })).status).toBe(409);
+      expect((await queue.get("a"))!.platforms.tiktok).toMatchObject({ attempts: 1, ...change });
+    }
+  );
+
+  it("refuses a channel on auto, a missing post and a body it cannot read", async () => {
+    expect((await hold({ channel: "instagram", id: "a" })).status).toBe(409);
+    expect((await hold({ channel: "tiktok", id: "gone" })).status).toBe(404);
+    expect((await hold({ channel: "threads", id: "a" })).status).toBe(400);
+    expect((await hold({ channel: "tiktok" })).status).toBe(400);
+  });
+});
+
 describe("switching a channel from hold to auto", () => {
   it("releases what was held through the same cap and slot-age rules", async () => {
     await put({ instagram: "hold" });
