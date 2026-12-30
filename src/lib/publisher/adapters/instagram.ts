@@ -76,6 +76,10 @@ async function assertQuota(creds: { userId: string; accessToken: string }): Prom
   }
 }
 
+function paidLabelFields(item: PublishInput["item"]): Record<string, string> {
+  return item.paidPartnership ? { is_paid_partnership: "true" } : {};
+}
+
 async function createImageContainer(
   creds: { userId: string; accessToken: string },
   fields: Record<string, string>
@@ -122,7 +126,7 @@ async function publishImagePost(input: PublishInput, creds: { userId: string; ac
   if (!containerId) {
     await assertQuota(creds);
     if (!carousel) {
-      containerId = await createImageContainer(creds, { image_url: urls[0], caption });
+      containerId = await createImageContainer(creds, { image_url: urls[0], caption, ...paidLabelFields(input.item) });
     } else {
       childIds = [];
       for (const url of urls) {
@@ -131,7 +135,8 @@ async function publishImagePost(input: PublishInput, creds: { userId: string; ac
       containerId = await createImageContainer(creds, {
         media_type: "CAROUSEL",
         children: childIds.join(","),
-        caption
+        caption,
+        ...paidLabelFields(input.item)
       });
     }
   }
@@ -185,7 +190,8 @@ export const instagramAdapter: PlatformAdapter = {
           media_type: count > 1 ? "CAROUSEL" : "IMAGE",
           images: count,
           image_url: input.images?.publicUrls[0] ?? "<hosted URL minted at publish time>",
-          caption: composeCaption(input.item, "instagram", 2200)
+          caption: composeCaption(input.item, "instagram", 2200),
+          ...paidLabelFields(input.item)
         },
         publishAtUtc: toRfc3339Utc(publishAt),
         publishAtLocal: formatInTimezone(publishAt, config.timezone),
@@ -203,7 +209,8 @@ export const instagramAdapter: PlatformAdapter = {
         media_type: "REELS",
         video_url: input.publicUrl ?? "<hosted URL minted at publish time>",
         caption: composeCaption(input.item, "instagram", 2200),
-        share_to_feed: true
+        share_to_feed: true,
+        ...paidLabelFields(input.item)
       },
       publishAtUtc: toRfc3339Utc(publishAt),
       publishAtLocal: formatInTimezone(publishAt, config.timezone),
@@ -248,6 +255,7 @@ export const instagramAdapter: PlatformAdapter = {
           video_url: input.publicUrl,
           caption: composeCaption(input.item, "instagram", 2200),
           share_to_feed: "true",
+          ...paidLabelFields(input.item),
           access_token: creds.accessToken
         })
       });

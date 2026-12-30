@@ -43,6 +43,15 @@ describe("PATCH /api/publish/:id", () => {
     expect(updateYoutubeVideoTitle).not.toHaveBeenCalled();
   });
 
+  it("turns the paid partnership flag on and off without touching YouTube", async () => {
+    expect((await patch({ paidPartnership: true })).status).toBe(200);
+    expect(stored.paidPartnership).toBe(true);
+    await patch({ paidPartnership: false });
+    expect(stored.paidPartnership).toBe(false);
+    expect((await patch({ paidPartnership: "yes" })).status).toBe(400);
+    expect(updateYoutubeVideoTitle).not.toHaveBeenCalled();
+  });
+
   it("still renames on YouTube when the title changes", async () => {
     const response = await patch({ title: "New title" });
 
