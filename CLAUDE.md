@@ -426,6 +426,14 @@ pipeline's booking sheet, the ingest scan, the CLI, `/api/publish`).
   matching audit is `GET /api/publish/youtube-channel/duplicates`, which reports
   repeated titles on the channel and repeats on the queue, and changes nothing.
 
+## Old TikTok posts (`tiktokBacklog.ts`)
+
+About 326 TikTok legs never went out and Nic wants them kept. They go out one per
+time in `data/tiktok-backlog.json` (off by default, listed ids only) through a
+forced TikTok-only run, so their old `publishAt` never fills a day's Shorts limit.
+Do not approve them in bulk (that moves them into future slots) and do not switch
+TikTok back to Auto: legs older than the hold would all come due at once.
+
 ## Sponsored posts (`paidPartnership.ts`)
 
 `paidPartnership: true` on a queue item sets `paidProductPlacementDetails` on the
@@ -576,7 +584,7 @@ both. Two accounts posting the same wording would read as mirrored spam.
   token failed 542 of 558 posts in three weeks. Do not route an auth failure
   back through the `failed` / `retrying` accounting in `runner.ts`. See
   "Platform health" below.
-- INSTAGRAM IS MIRRORED, NOT RE-BOOKED (`mirror.ts`, `mirrorService.ts`). Each tick reads the publish queue and books every Instagram leg published in the last `THREADS_MIRROR_LOOKBACK_HOURS` (12) onto the Threads queue once, keyed by `sourceItemId`, `THREADS_MIRROR_OFFSET_MINUTES` (20) after it went live and `THREADS_MIRROR_GAP_MINUTES` (30) clear of other Threads posts. It is a pull from the queue the app already owns, not a new publisher platform. Only public items with hosted media, and nothing `breaksPersona` catches. The item carries `media: { kind, keys }`, never a URL: `media.ts` mints the link at send time, because presigned links expire.
+- INSTAGRAM IS MIRRORED, NOT RE-BOOKED (`mirror.ts`, `mirrorService.ts`). Each tick reads the publish queue and books every Instagram leg published in the last `THREADS_MIRROR_LOOKBACK_HOURS` (12) onto the Threads queue once, keyed by `sourceItemId`, `THREADS_MIRROR_OFFSET_MINUTES` (20) after it went live and `THREADS_MIRROR_GAP_MINUTES` (30) clear of other Threads posts. It is a pull from the queue the app already owns, not a new publisher platform. Only public items with hosted media, and nothing `breaksPersona` catches. The copy carries the Instagram leg's `approvedAt`, so holding Threads does not ask twice. The item carries `media: { kind, keys }`, never a URL: `media.ts` mints the link at send time, because presigned links expire.
 - MEDIA POSTS WAIT FOR THE CONTAINER (`api.ts`). A video or carousel container is polled until `FINISHED` before `threads_publish`; still processing is `StillProcessingError` (transient), so the container is kept and the runner's backoff retries it. Carousels are at most 20 children.
 - PAUSING THREADS DOES NOT PAUSE X DRAFTS. The paused branch of `threadsTick` still starts `ensureXDraftsInBackground`; before that, pausing Threads quietly stopped the drafts too.
 - See `src/lib/threads/README.md`.

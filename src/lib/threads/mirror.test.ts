@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_REVIEW_POLICY, threadsAwaitingApproval } from "@/lib/publisher/approval";
 import { postToThreads, StillProcessingError } from "@/lib/threads/api";
 import type { ThreadsConfig } from "@/lib/threads/config";
 import { mediaFor, planInstagramMirrors, threadsCaption, type MirrorConfig } from "@/lib/threads/mirror";
@@ -65,6 +66,18 @@ describe("mirroring Instagram to Threads", () => {
     });
     const again = planInstagramMirrors({ publishItems: [reel()], queue: plan.items, threads, mirror, now: NOW });
     expect(again.items).toEqual([]);
+  });
+
+  it("carries the approval of the Instagram post, so a held Threads channel does not hold the copy", () => {
+    const instagram = { status: "published" as const, attempts: 1, postId: "ig-1", publishedAt: "2026-11-24T23:34:09Z" };
+    const hold = { ...DEFAULT_REVIEW_POLICY, threads: "hold" as const };
+    const plan = (platforms: QueueItem["platforms"]) => planInstagramMirrors({ publishItems: [reel({ platforms })], queue: [], threads, mirror, now: NOW }).items[0];
+    const approved = plan({ instagram: { ...instagram, approvedAt: "2026-11-24T20:00:00Z" } });
+    expect(approved.approvedAt).toBe("2026-11-24T20:00:00Z");
+    expect(threadsAwaitingApproval(approved, hold)).toBe(false);
+    const unapproved = plan({ instagram });
+    expect(unapproved.approvedAt).toBeUndefined();
+    expect(threadsAwaitingApproval(unapproved, hold)).toBe(true);
   });
 
   it("keeps a sponsored Reel off Threads", () => {
