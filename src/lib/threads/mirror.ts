@@ -134,6 +134,7 @@ export function planInstagramMirrors(input: {
       ...(plugText ? { plugText } : {}),
       attempts: 0,
       createdAt: input.now.toISOString(),
+      ...(leg!.approvedAt ? { approvedAt: leg!.approvedAt } : {}),
       origin: "pipeline",
       sourceItemId: item.id,
       media
