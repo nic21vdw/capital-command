@@ -20,6 +20,7 @@ import { hostImages, hostMedia, mediaHost } from "@/lib/publisher/hosting";
 import { PUBLIC_URL_PLATFORMS, imagePathsOf, isImagePost } from "@/lib/publisher/images";
 import { channelDuplicateMessage, youtubeChannelDuplicate } from "@/lib/publisher/duplicateGuard";
 import { describeMirrorPlan, planMirror } from "@/lib/publisher/mirror";
+import { paidLabelProblem } from "@/lib/publisher/paidPartnership";
 import { AbandonedUploadError, PermanentError, StillProcessingError, ThrottledError, isTransient } from "@/lib/publisher/http";
 import { remainingLinkedinPosts, remainingYoutubeUploads } from "@/lib/publisher/quota";
 import { outstandingTiktokDrafts, usesTiktokInbox } from "@/lib/publisher/tiktokInbox";
@@ -525,6 +526,8 @@ async function runDueInternal(now: Date, options: RunDueOptions): Promise<RunRep
             result = { status: "published", postId: state.postId, detail: "already on the platform — not uploaded again" };
           }
         } else {
+          const labelProblem = paidLabelProblem(item.paidPartnership, [platform]);
+          if (labelProblem) throw new PermanentError(labelProblem);
           // Everything below sends bytes. The two protections that only apply to
           // a FRESH upload go here, not around the resume branch above: resuming
           // a post that already exists on the platform is not a new upload, and

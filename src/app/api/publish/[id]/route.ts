@@ -9,8 +9,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * PATCH /api/publish/:id — edit a scheduled post's title, caption or hashtags.
- * The edit is saved on the queue item. A new title on a video already on
+ * PATCH /api/publish/:id — edit a scheduled post's title, caption, hashtags or
+ * paid partnership flag. The edit is saved on the queue item. The flag reaches
+ * the platforms when the post is sent, so it is not written to a video already
+ * on YouTube. A new title on a video already on
  * YouTube (uploaded as scheduled, or published) renames it there too via
  * videos.update; a YouTube failure still keeps the local edit and is reported
  * in the response instead of failing the request.
@@ -20,13 +22,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!config.enabled) {
     return NextResponse.json({ error: PUBLISHING_OFF_MESSAGE }, { status: 400 });
   }
-  let body: { title?: unknown; caption?: unknown; hashtags?: unknown };
+  let body: { title?: unknown; caption?: unknown; hashtags?: unknown; paidPartnership?: unknown };
   try {
     const raw = await request.json();
     if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
       return NextResponse.json({ error: "Expected an object with a title, caption or hashtags." }, { status: 400 });
     }
-    body = raw as { title?: unknown; caption?: unknown; hashtags?: unknown };
+    body = raw as typeof body;
   } catch {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
@@ -37,11 +39,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     Array.isArray(body.hashtags) && body.hashtags.every((tag) => typeof tag === "string")
       ? (body.hashtags as string[])
       : undefined;
+  const paidPartnership = typeof body.paidPartnership === "boolean" ? body.paidPartnership : undefined;
   if (title === "" || caption === "") {
     return NextResponse.json({ error: "Title and caption cannot be empty." }, { status: 400 });
   }
-  if (title === undefined && caption === undefined && hashtags === undefined) {
-    return NextResponse.json({ error: "Send a title, a caption or hashtags." }, { status: 400 });
+  if (title === undefined && caption === undefined && hashtags === undefined && paidPartnership === undefined) {
+    return NextResponse.json({ error: "Send a title, a caption, hashtags or paidPartnership." }, { status: 400 });
   }
 
   const queue = publishQueue(config);
@@ -52,6 +55,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (title !== undefined) item.title = title;
   if (caption !== undefined) item.caption = caption;
   if (hashtags !== undefined) item.hashtags = hashtags;
+  if (paidPartnership !== undefined) item.paidPartnership = paidPartnership;
   await queue.add(item, renamed ? "api-publish-rename" : "api-publish-edit");
 
   const postId = item.platforms.youtube?.postId;

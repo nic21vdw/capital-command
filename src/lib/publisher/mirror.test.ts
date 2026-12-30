@@ -334,3 +334,17 @@ describe("planMirror — shuffle never deals a clip a platform already carries",
     expect(second.newItems).toEqual([]);
   });
 });
+
+describe("a sponsored post", () => {
+  it("follows YouTube to Instagram only, where the paid label can be set", () => {
+    const sponsored = { ...item("paid", "2026-08-01T14:00:00.000Z"), paidPartnership: true };
+    const plan = planMirror([sponsored], { targets: ["instagram", "facebook", "tiktok"], now: NOW });
+    expect(plan.additions).toEqual([{ itemId: "paid", platform: "instagram" }]);
+  });
+
+  it("is never dealt to a platform without the label in shuffle mode", () => {
+    const items = SCHEDULE.map((entry) => ({ ...entry, paidPartnership: true }));
+    const plan = planMirror(items, { targets: ["facebook"], mode: "shuffle", now: NOW });
+    expect(plan.newItems).toEqual([]);
+  });
+});

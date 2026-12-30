@@ -84,6 +84,10 @@ export function planInstagramMirrors(input: {
       plan.notes.push({ itemId: item.id, note: "Not public, so it stays off Threads." });
       continue;
     }
+    if (item.paidPartnership) {
+      plan.notes.push({ itemId: item.id, note: "Sponsored, and Threads has no paid label from here, so it stays off Threads." });
+      continue;
+    }
     const media = mediaFor(item);
     if (!media) {
       plan.notes.push({ itemId: item.id, note: "Its media is not hosted, so Threads would have nothing to fetch." });
