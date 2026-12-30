@@ -426,6 +426,14 @@ pipeline's booking sheet, the ingest scan, the CLI, `/api/publish`).
   matching audit is `GET /api/publish/youtube-channel/duplicates`, which reports
   repeated titles on the channel and repeats on the queue, and changes nothing.
 
+## Sponsored posts (`paidPartnership.ts`)
+
+`paidPartnership: true` on a queue item sets `paidProductPlacementDetails` on the
+YouTube upload and `is_paid_partnership` on the Instagram container. No other
+platform's label can be set from here, so `enqueue`, the mirror, the Threads
+mirror and the runner all refuse or skip a sponsored post there. The flag is
+only read when the post is sent: a video already on YouTube is ticked in Studio.
+
 ## Winner multiplier (`src/lib/winners`, `npm run winners:scan`)
 
 A post that beats its platform's median by 2x gets remade, with a NEW hook, as

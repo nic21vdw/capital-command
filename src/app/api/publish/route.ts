@@ -93,6 +93,8 @@ const enqueueSchema = z.object({
   format: z.enum(["short", "long"]).optional(),
   /** false books Instagram alone, without the Facebook Page riding along. */
   pairFacebook: z.boolean().optional(),
+  /** true labels a sponsored post on YouTube and Instagram, and allows no other platform. */
+  paidPartnership: z.boolean().optional(),
   /**
    * The creator's TikTok consent (tiktokPost.ts). Shape-checked here and
    * rule-checked below: TikTok's posting rules are not the browser's to
@@ -196,6 +198,7 @@ export async function POST(request: NextRequest) {
       accountId: body.accountId,
       format: body.format,
       pairFacebook: body.pairFacebook,
+      paidPartnership: body.paidPartnership,
       tiktok: tiktokConsent
     });
   } catch (error) {

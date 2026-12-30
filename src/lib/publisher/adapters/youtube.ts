@@ -46,6 +46,7 @@ import type {
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status";
+const PAID_UPLOAD_URL = `${UPLOAD_URL},paidProductPlacementDetails`;
 const VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos";
 
 const cachedTokens = new Map<string, { accessToken: string; expiresAt: number }>();
@@ -98,7 +99,12 @@ export async function youtubeAccessToken(accountId: string = primaryAccountId("y
 type YoutubeBody = {
   snippet: { title: string; description: string; tags?: string[]; categoryId?: string };
   status: { privacyStatus: string; publishAt?: string; selfDeclaredMadeForKids: boolean };
+  paidProductPlacementDetails?: { hasPaidProductPlacement: true };
 };
+
+function uploadUrl(body: YoutubeBody): string {
+  return body.paidProductPlacementDetails ? PAID_UPLOAD_URL : UPLOAD_URL;
+}
 
 function buildBody(input: PublishInput): { body: YoutubeBody; scheduled: boolean; held: boolean } {
   const config = publisherConfig();
@@ -121,7 +127,8 @@ function buildBody(input: PublishInput): { body: YoutubeBody; scheduled: boolean
       privacyStatus: held || scheduled ? "private" : item.visibility,
       ...(scheduled ? { publishAt: toRfc3339Utc(publishAt) } : {}),
       selfDeclaredMadeForKids: false
-    }
+    },
+    ...(item.paidPartnership ? { paidProductPlacementDetails: { hasPaidProductPlacement: true } } : {})
   };
   return { body, scheduled, held };
 }
@@ -422,7 +429,7 @@ export const youtubeAdapter: PlatformAdapter = {
     const publishAt = new Date(input.item.publishAt);
     return {
       platform: "youtube",
-      endpoint: UPLOAD_URL,
+      endpoint: uploadUrl(body),
       payload: { ...body },
       publishAtUtc: toRfc3339Utc(publishAt),
       publishAtLocal: formatInTimezone(publishAt, config.timezone),
@@ -479,7 +486,7 @@ export const youtubeAdapter: PlatformAdapter = {
 
     // Step 1: open a resumable session; the video's metadata goes here.
     await debitUpload(YOUTUBE_UNITS_PER_UPLOAD);
-    const init = await fetchRaw(UPLOAD_URL, {
+    const init = await fetchRaw(uploadUrl(body), {
       label: "YouTube resumable init",
       headers: {
         Authorization: `Bearer ${token}`,

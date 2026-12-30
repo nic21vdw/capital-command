@@ -175,6 +175,11 @@ export type QueueItem = {
    * private. Absent on shorts, reels, and everything queued before this field.
    */
   format?: "short" | "long";
+  /**
+   * A sponsored post: YouTube and Instagram get their own paid partnership
+   * label, and no other platform is posted to (paidPartnership.ts).
+   */
+  paidPartnership?: boolean;
   createdAt: string;
   /**
    * When this item was last changed and saved. Stamped by the queue on every

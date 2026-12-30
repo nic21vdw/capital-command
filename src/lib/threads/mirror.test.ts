@@ -67,6 +67,12 @@ describe("mirroring Instagram to Threads", () => {
     expect(again.items).toEqual([]);
   });
 
+  it("keeps a sponsored Reel off Threads", () => {
+    const plan = planInstagramMirrors({ publishItems: [reel({ paidPartnership: true })], queue: [], threads, mirror, now: NOW });
+    expect(plan.items).toEqual([]);
+    expect(plan.notes[0].note).toMatch(/sponsored/i);
+  });
+
   it("turns a deck into a carousel and strips hashtags", () => {
     const [item] = planInstagramMirrors({ publishItems: [deck()], queue: [], threads, mirror, now: NOW }).items;
     expect(item.media).toEqual({ kind: "carousel", keys: ["img/a.png", "img/b.png", "img/c.png"] });
