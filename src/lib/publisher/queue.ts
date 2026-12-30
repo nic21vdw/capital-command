@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { DEFAULT_REVIEW_POLICY, legAwaitingApproval, type HeldSince, type ReviewPolicy } from "@/lib/publisher/approval";
+import { DEFAULT_REVIEW_POLICY, legAwaitingApproval, legHoldable, type HeldSince, type ReviewPolicy } from "@/lib/publisher/approval";
 import { readReviewPolicy } from "@/lib/publisher/approvalStore";
 import { recordQueueMutations, type QueueWriter } from "@/lib/publisher/audit";
 import { publisherConfig, type PublisherConfig } from "@/lib/publisher/config";
@@ -425,6 +425,34 @@ export class PublishQueue {
         ? [{ id: item.id, platform }] : [];
     })), now, { approve: false, requireAll: true, commit: async () => { policy = await commitPolicy(); } });
     return { ...result, policy };
+  }
+
+  async holdLeg(item: QueueItem, platform: PlatformId): Promise<boolean> {
+    const leg = item.platforms[platform];
+    if (!leg || item.marketing || !legHoldable(leg)) return false;
+    const previous = { ...leg };
+    const restore = () => {
+      Object.assign(leg, previous);
+    };
+    Object.assign(leg, {
+      attempts: 0,
+      error: undefined,
+      lastFailedAt: undefined,
+      nextAttemptAt: undefined,
+      approvedAt: undefined
+    });
+    try {
+      return await this.commit({
+        allow: (stored) => {
+          const current = stored.get(item.id)?.platforms[platform];
+          return current !== undefined && legHoldable(current);
+        },
+        reject: restore
+      });
+    } catch (error) {
+      restore();
+      throw error;
+    }
   }
 
   private async releaseTransaction(

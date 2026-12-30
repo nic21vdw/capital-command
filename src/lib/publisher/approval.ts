@@ -104,6 +104,17 @@ export function legAwaitingApproval(leg: PlatformState, platform: PlatformId, po
   return policy[platform] === "hold" && !leg.approvedAt && legUnsent(leg);
 }
 
+export function legHoldable(leg: PlatformState): boolean {
+  return (
+    leg.status === "pending" &&
+    !leg.postId &&
+    !leg.containerId &&
+    !leg.childContainerIds?.length &&
+    !leg.uploadedAt &&
+    !leg.claimedAt
+  );
+}
+
 export type ReleaseSummary = { approved: number; moved?: unknown[]; unplaced?: unknown[] };
 
 export function describeRelease(summary: ReleaseSummary): string {

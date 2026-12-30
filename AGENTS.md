@@ -693,6 +693,10 @@ late grace is skipped, as any missed slot is.
   `channel:id` keys on screen, and approves only those that are still waiting.
   There is no approve-everything call. Approve and Approve all are `destructive`
   on the canvas surface, and the canvas cannot switch a held channel to auto.
+- `POST /api/review/hold` takes `{ channel, id }` and puts one unsent leg back on
+  hold (`PublishQueue.holdLeg`). A leg that has already failed a try is not
+  covered by the hold, so without this it goes out as soon as it can. It answers
+  409 for a leg that is sent, being sent, or on a channel set to auto.
 - A retry or re-arm keeps a leg or post that had already been sent released
   (`keepReleased` in `rearm.ts`, `retryItem` for Threads); one that was never
   sent goes back to waiting for approval.
