@@ -18,6 +18,7 @@ import {
   type ClipFraming,
   type FramingTarget
 } from "@/lib/clipping/framing";
+import { streamStackChain } from "@/lib/clipping/stream-stack";
 import { DEFAULT_CLIP_LAYOUT, resolveClipLayout, withLayerSources, type LayoutLayer, type Rect } from "@/lib/clipping/layouts";
 import type { ClipLayoutOverrides, ClipLayoutPreset } from "@/lib/clipping/types";
 import { assFilter } from "@/lib/clipping/caption-fonts";
@@ -303,6 +304,9 @@ export function verticalCompositionChain(
   const { width, height } = frame;
   if (framing?.framing.mode === "subject-fill") {
     return subjectFillChain(framing.framing, { ...framing.target, targetW: width, targetH: height }, "0:v", "vc");
+  }
+  if (framing?.framing.mode === "stream-stack") {
+    return streamStackChain(framing.framing, { ...framing.target, targetW: width, targetH: height });
   }
   if (framing?.framing.mode === "speaker-stack") {
     return stackedLayoutChain(

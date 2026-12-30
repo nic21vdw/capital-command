@@ -1410,6 +1410,24 @@ specific thing (median 332). Three rules hold that line:
 - All three passes ask Claude through `claude -p` first (`clip-writer.ts`,
   `CLIP_WRITER=off` to skip) and fall back to the configured models.
 
+### Finding the moments in a long stream (`moment-finder.ts`, `tighten.ts`)
+
+- A recording of `FINDER_MIN_SEC` (30 minutes) or more goes through
+  `findMoments`: every part of the stream is read by a scout, and an editor pass
+  then sees only the marked moments. Shorter recordings keep the single read.
+- FEWER CLIPS IS A VALID ANSWER. Picks under `KEEP_SCORE` are dropped, and
+  `jobs.ts` does not top a finder result up with loudness-only moments.
+  `null` means no model answered, which still falls back to the old route; an
+  empty list means nothing was good enough.
+- `scripts/find-clips.ts` (`npm run clips:find`) runs the same finder on a local
+  file. Its `look` step shows the frames to Claude and holds back a clip with
+  anything private on screen. It never books or uploads.
+- `clips:find -- auto --recordings <folder> --out <folder>` does every step for each
+  finished OBS recording of 20 minutes or more. It runs nothing while any
+  recording was written to in the last 10 minutes, and picks up where it stopped.
+- `tighten.ts` cuts pauses from MEASURED silence, never from word times: Whisper
+  ends words 0.3 to 0.45 s early.
+
 ## Auto-framing a clip on the speaker (`subject.ts`, `framing.ts`)
 
 A short that shrinks a whole widescreen recording into the middle of a 9:16
@@ -1437,6 +1455,12 @@ takes the result.
   (`speaker-stack`), and the crop holds still until the face drifts 18% of its
   width (`holdThenMove`). No Python, OpenCV or model file returns null and the
   skin detector below runs exactly as before. `CLIP_FACE_FRAMING=off` skips it.
+- NIC'S OBS SCREEN SCENES GET THEIR OWN LAYOUT (`stream-stack.ts`), checked before
+  the generic ones: when the speaker's face sits in the camera corner
+  (`OBS_CAMERA`), the camera goes on top, the screen underneath without the live
+  chat, subscriber goal or taskbar, and the title and captions in the band between. The generic stack
+  cut the chat into the camera shot and burned captions over it. Moving the
+  camera in OBS means changing `OBS_CAMERA`.
 - Three modes, and the fallback is load-bearing: `subject-fill` (crop 9:16
   around the speaker, fill the frame, pan with them), `speaker-stack` (a small
   camera on a screenshare — lead with the DETECTED camera region instead of

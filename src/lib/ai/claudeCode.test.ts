@@ -4,10 +4,10 @@ import { claudeCodeArgs, claudeCodeEnabled, DEFAULT_CLAUDE_CODE_MODEL, parseClau
 afterEach(() => vi.unstubAllEnvs());
 
 describe("the Claude Code writer", () => {
-  it("runs headless on Opus 5.5 with no tools, settings or MCP servers", () => {
+  it("runs headless on Opus 5.6 with no tools, settings or MCP servers", () => {
     const args = claudeCodeArgs({ system: "Write slides." });
-    expect(DEFAULT_CLAUDE_CODE_MODEL).toBe("claude-opus-5-5");
-    expect(args.slice(0, 3)).toEqual(["-p", "--model", "claude-opus-5-5"]);
+    expect(DEFAULT_CLAUDE_CODE_MODEL).toBe("claude-opus-5-6");
+    expect(args.slice(0, 3)).toEqual(["-p", "--model", "claude-opus-5-6"]);
     expect(args).toContain("--strict-mcp-config");
     expect(args).toContain("--no-session-persistence");
     expect(args[args.indexOf("--setting-sources") + 1]).toBe("");

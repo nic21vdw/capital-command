@@ -65,7 +65,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       reframe
     });
   }
-  if (framing.mode === "speaker-stack" && framing.faceSource && STACK_MODE) {
+  if ((framing.mode === "speaker-stack" || framing.mode === "stream-stack") && framing.faceSource && STACK_MODE) {
     return NextResponse.json({
       mode: framing.mode,
       confidence: framing.confidence,

@@ -21,7 +21,7 @@ import { hasAudioStream, probeDimensions, probeDuration, probeVideoStream, runFf
 import { resolveOutputFrame, type OutputFrame } from "@/lib/clipping/encode";
 import { DOWNLOAD_FRAME_H, DOWNLOAD_FRAME_W, planClipFraming } from "@/lib/clipping/autoframe";
 import { centerBlurVideoTopFrac, DEFAULT_CENTER_BLUR_ZOOM } from "@/lib/clipping/centerBlur";
-import { framingVideoTopFrac } from "@/lib/clipping/framing";
+import { framingCaptionSpot, framingVideoTopFrac } from "@/lib/clipping/framing";
 import { renderCaptionedVertical, renderPreviewAssets, renderSourceClip, type ClipFramingSpec } from "@/lib/clipping/render";
 import { readSourceMeta, sourceFilePath, type SourceMeta } from "@/lib/clipping/sources";
 import { removeByPrefix, removeQuietly } from "@/lib/disk/cleanup";
@@ -30,6 +30,7 @@ import { DEFAULT_OUTPUT_QUALITY, normalizeOutputQuality, type OutputQuality } fr
 import { readAppData } from "@/lib/storage/store";
 import { ensureClipThumbnail } from "@/lib/clipping/thumbnails";
 import { fetchSourceCaptions } from "@/lib/clipping/transcription";
+import { FINDER_MIN_SEC } from "@/lib/clipping/moment-finder";
 import { selectByTranscript } from "@/lib/clipping/transcript-select";
 import { refineClipVirality, viralityRefinementConfigured } from "@/lib/clipping/virality";
 import { transcribeSource } from "@/lib/clipping/source-transcript";
@@ -519,12 +520,12 @@ async function runLocalPipeline(job: ClipJob, meta: SourceMeta) {
   const targetCount = clampClipCount(job.clipCount);
   await update(job, { stage: "selecting", progress: 42 });
   let candidates: ClipCandidate[] | null = null;
+  const windows = audioPath ? await extractEnergy(audioPath).catch(() => []) : [];
   if (transcript && transcript.length > 0) {
-    candidates = await selectByTranscript(transcript, durationSec, job.topic, targetCount, clipLengthBounds(job.clipLength));
+    candidates = await selectByTranscript(transcript, durationSec, job.topic, targetCount, clipLengthBounds(job.clipLength), windows);
   }
-  if (!candidates || candidates.length < targetCount) {
+  if (!candidates || (candidates.length < targetCount && durationSec < FINDER_MIN_SEC)) {
     if (audioPath) {
-      const windows = await extractEnergy(audioPath);
       const energyCandidates = selectCandidates(windows, silences, durationSec, transcript ?? [], targetCount);
       candidates =
         candidates && candidates.length > 0
@@ -623,14 +624,14 @@ async function runPipeline(job: ClipJob, url: string) {
   const targetCount = clampClipCount(job.clipCount);
   await update(job, { stage: "selecting", progress: 42 });
   let candidates: ClipCandidate[] | null = null;
+  const windows = await extractEnergy(audioPath).catch(() => []);
   if (transcript && transcript.length > 0) {
-    candidates = await selectByTranscript(transcript, durationSec, job.topic, targetCount, clipLengthBounds(job.clipLength));
+    candidates = await selectByTranscript(transcript, durationSec, job.topic, targetCount, clipLengthBounds(job.clipLength), windows);
   }
 
-  if (!candidates || candidates.length < targetCount) {
+  if (!candidates || (candidates.length < targetCount && durationSec < FINDER_MIN_SEC)) {
     // Score moments from audio energy across the whole stream. We still pass the transcript (if any) so scoring
     // can read what is said, not just how loud it is.
-    const windows = await extractEnergy(audioPath);
     const energyCandidates = selectCandidates(windows, silences, durationSec, transcript ?? [], targetCount);
     candidates =
       candidates && candidates.length > 0
@@ -714,7 +715,7 @@ async function writeClipDownloadAss(
   trimSec: number = 0,
   frame: Pick<OutputFrame, "width" | "height"> = { width: DOWNLOAD_FRAME_W, height: DOWNLOAD_FRAME_H }
 ): Promise<string> {
-  const style = captionStyleForPreset(job.captionPreset);
+  const style = { ...captionStyleForPreset(job.captionPreset), ...framingCaptionSpot(framing?.framing) };
   // Window the source captions into clip-local time, then re-chunk the words the
   // same way the editor does so the burned captions match what opening the clip
   // in the editor would show.

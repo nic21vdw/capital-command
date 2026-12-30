@@ -1,6 +1,7 @@
 import { detectFaceFrames, pickSpeakerFace, planFaceFraming } from "@/lib/clipping/face";
 import { probeVideoStream } from "@/lib/clipping/ffmpeg";
 import { planFraming, type FramingTarget } from "@/lib/clipping/framing";
+import { planStreamStack } from "@/lib/clipping/stream-stack";
 import { detectSubjectTrack } from "@/lib/clipping/subject";
 import type { ClipFramingSpec } from "@/lib/clipping/render";
 
@@ -25,7 +26,8 @@ export async function planClipFraming(
       targetH
     };
     const faces = await detectFaceFrames(inputPath);
-    const byFace = faces ? planFaceFraming(pickSpeakerFace(faces), target) : null;
+    const speaker = faces ? pickSpeakerFace(faces) : null;
+    const byFace = planStreamStack(speaker, target) ?? planFaceFraming(speaker, target);
     if (byFace) return { framing: byFace, target };
     const track = await detectSubjectTrack(inputPath);
     return { framing: planFraming(track, target), target };
