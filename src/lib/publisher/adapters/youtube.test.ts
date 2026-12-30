@@ -107,6 +107,27 @@ describe("youtube adapter", () => {
     expect(result.postId).toBe("vid-123");
   });
 
+  it("marks a sponsored upload as a paid promotion", async () => {
+    const requests = mockFetchRoutes([
+      { match: "oauth2.googleapis.com/token", respond: () => jsonResponse({ access_token: "at-1", expires_in: 3600 }) },
+      {
+        match: "uploadType=resumable",
+        respond: () => jsonResponse({}, { headers: { location: "https://upload.example/session-paid" } })
+      },
+      { match: "upload.example/session-paid", respond: () => jsonResponse({ id: "vid-paid" }) }
+    ]);
+    const adapter = await loadAdapter();
+
+    await adapter.publish(input({ visibility: "public", paidPartnership: true }));
+
+    expect(requests[1].url).toBe(
+      "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status,paidProductPlacementDetails"
+    );
+    const body = JSON.parse(String(requests[1].body));
+    expect(body.paidProductPlacementDetails).toEqual({ hasPaidProductPlacement: true });
+    expect(body.status.privacyStatus).toBe("private");
+  });
+
   it("uploads public straight away, with no publishAt, on an explicit Publish now", async () => {
     const requests = mockFetchRoutes([
       { match: "oauth2.googleapis.com/token", respond: () => jsonResponse({ access_token: "at-1", expires_in: 3600 }) },

@@ -74,6 +74,21 @@ describe("POST /api/publish format", () => {
   });
 });
 
+describe("POST /api/publish paid partnership", () => {
+  beforeEach(() => {
+    enqueue.mockReset();
+    enqueue.mockResolvedValue({ id: "queued" });
+  });
+
+  it("passes the sponsored flag through, and only a real boolean", async () => {
+    await post({ ...base, paidPartnership: true });
+    expect(enqueue).toHaveBeenCalledWith(expect.objectContaining({ paidPartnership: true }));
+
+    expect((await post({ ...base, paidPartnership: "yes" })).status).toBe(400);
+    expect(enqueue).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("POST /api/publish blank caption", () => {
   beforeEach(() => {
     enqueue.mockReset();
