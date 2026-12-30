@@ -14,6 +14,7 @@ already shipped.
 
 ## Unreleased
 
+- One waiting post can be put back on hold: `POST /api/review/hold` with its channel and id. A post that had already failed a try skipped the hold and would have gone out by itself the moment its channel was connected. It refuses anything sent or being sent, and changes nothing else on the post.
 - An Instagram post you approved now carries that approval to its Threads copy. With Threads set to hold, every copy used to wait for a second approval and was skipped 45 minutes after its time.
 - Old TikTok posts that never went out can now be sent a few at a time instead of all at once. It is off until switched on: `PUT /api/publish/tiktok-backlog` takes the list of posts to send and the times of day (3:00 PM and 8:00 PM to start with), and each time sends one listed post to TikTok only. It takes no slots from new Shorts, never catches up on a missed time, leaves out sponsored posts, and waits if the last one did not go out. `GET` lists what is waiting. It needs TikTok connected through Buffer or Upload-Post.
 - Sponsored Shorts can now carry the paid partnership label: book with `"paidPartnership": true` on `POST /api/publish` (or set it later with `PATCH /api/publish/:id`, before the post goes out) and the app ticks YouTube's paid promotion box and turns on Instagram's paid partnership label when it sends the video. A sponsored post is never sent or copied to Facebook, TikTok, LinkedIn or Threads, because the label can't be set there from the app. A video already on YouTube still needs the box ticked in YouTube Studio.
