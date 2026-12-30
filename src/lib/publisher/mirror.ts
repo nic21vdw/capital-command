@@ -1,4 +1,5 @@
 import { withFacebookAlongsideInstagram } from "@/lib/publisher/metaPairing";
+import { skipsPlatform } from "@/lib/publisher/paidPartnership";
 import type { PlatformId, QueueItem } from "@/lib/publisher/types";
 
 /**
@@ -200,7 +201,7 @@ export function planMirror(items: QueueItem[], options: MirrorOptions): MirrorPl
       const usable = PUBLIC_ONLY.includes(platform) ? publishable : schedule;
       const already = clipsOn(items, platform);
       for (const item of usable) {
-        if (item.platforms[platform]) continue;
+        if (item.platforms[platform] || skipsPlatform(item, platform)) continue;
         const key = clipKey(item);
         if (key && already.has(key)) continue;
         plan.additions.push({ itemId: item.id, platform });
@@ -266,6 +267,10 @@ export function planMirror(items: QueueItem[], options: MirrorOptions): MirrorPl
             itemId: sourceItemId,
             reason: `already booked on ${platform} — not dealt a second slot.`
           });
+          return;
+        }
+        if (source && skipsPlatform(source, platform)) {
+          plan.skipped.push({ itemId: sourceItemId, reason: `sponsored, and ${platform} can't carry the paid label from here.` });
           return;
         }
         if (source?.clipPath) booked.add(source.clipPath);

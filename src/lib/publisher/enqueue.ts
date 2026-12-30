@@ -20,6 +20,7 @@ import {
 } from "@/lib/publisher/duplicates";
 import { completePostMetadata } from "@/lib/publisher/postMetadata";
 import { withFacebookAlongsideInstagram } from "@/lib/publisher/metaPairing";
+import { paidLabelProblem } from "@/lib/publisher/paidPartnership";
 import type { QueueWriter } from "@/lib/publisher/audit";
 import { newPlatformState, publishQueue, type PublishQueue } from "@/lib/publisher/queue";
 import { assertBookable } from "@/lib/publisher/schedule";
@@ -133,6 +134,8 @@ export type EnqueueOptions = {
    * (metaPairing.ts). Only a person asking for it; omitted pairs as before.
    */
   pairFacebook?: boolean;
+  /** A sponsored post (paidPartnership.ts): YouTube and Instagram only, labelled there. */
+  paidPartnership?: boolean;
   /**
    * Which entry point asked for this post, recorded in the queue's audit log
    * (`audit.ts`). `enqueue` is the one door into the queue, so without this
@@ -255,9 +258,11 @@ export async function enqueue(options: EnqueueOptions): Promise<QueueItem> {
   const platforms = withFacebookAlongsideInstagram(
     (options.platforms?.length ? options.platforms : config.platforms).filter((p, i, list) => list.indexOf(p) === i),
     options.accountId,
-    options.pairFacebook
+    options.paidPartnership ? false : options.pairFacebook
   );
   if (platforms.length === 0) throw new Error("No platforms selected (check PUBLISH_PLATFORMS).");
+  const labelProblem = paidLabelProblem(options.paidPartnership, platforms);
+  if (labelProblem) throw new Error(labelProblem);
 
   const accountId = await resolveAccountId(options.accountId, platforms);
   const configured = await configuredPlatformSet(platforms, accountId, config);
@@ -350,6 +355,7 @@ export async function enqueue(options: EnqueueOptions): Promise<QueueItem> {
     publishAt: publishAtDate.toISOString(),
     visibility,
     ...(format === "long" ? { format } : {}),
+    ...(options.paidPartnership ? { paidPartnership: true } : {}),
     createdAt: new Date().toISOString(),
     jobId: options.jobId,
     ...(options.runId ? { runId: options.runId } : {}),

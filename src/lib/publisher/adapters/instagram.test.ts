@@ -76,6 +76,23 @@ describe("instagram adapter", () => {
     expect(result.postId).toBe("media-789");
   });
 
+  it("sets Instagram's paid partnership label on a sponsored Reel", async () => {
+    const requests = mockFetchRoutes([
+      { match: "content_publishing_limit", respond: () => jsonResponse({ data: [{ quota_usage: 3 }] }) },
+      { match: `/${IG_USER}/media_publish`, respond: () => jsonResponse({ id: "media-789" }) },
+      { match: `/${IG_USER}/media`, respond: () => jsonResponse({ id: "container-1" }) },
+      { match: "/container-1", respond: () => jsonResponse({ status_code: "FINISHED" }) }
+    ]);
+    const adapter = await loadAdapter();
+    const sponsored = input();
+    sponsored.item.paidPartnership = true;
+
+    await adapter.publish(sponsored);
+
+    expect(formBody(requests[1])).toMatchObject({ media_type: "REELS", is_paid_partnership: "true" });
+    expect(adapter.buildPlan(sponsored).payload).toMatchObject({ is_paid_partnership: "true" });
+  });
+
   it("resumes an existing container instead of creating a duplicate", async () => {
     const requests = mockFetchRoutes([
       { match: `/${IG_USER}/media_publish`, respond: () => jsonResponse({ id: "media-1" }) },
