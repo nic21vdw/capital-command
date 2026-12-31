@@ -14,6 +14,8 @@ already shipped.
 
 ## Unreleased
 
+## 2026-12-30
+
 - A YouTube video the app uploaded can now get its own cover: `PUT /api/publish/:id/thumbnail` with `{ "file": "path to a PNG or JPEG" }`, up to 2 MB. Long videos used to need the cover added by hand in YouTube Studio.
 - One waiting post can be put back on hold: `POST /api/review/hold` with its channel and id. A post that had already failed a try skipped the hold and would have gone out by itself the moment its channel was connected. It refuses anything sent or being sent, and changes nothing else on the post.
 - An Instagram post you approved now carries that approval to its Threads copy. With Threads set to hold, every copy used to wait for a second approval and was skipped 45 minutes after its time.
