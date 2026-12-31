@@ -3,7 +3,9 @@ import { stat } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { ensureClipThumbnail } from "@/lib/clipping/thumbnails";
+import { setYoutubeThumbnail } from "@/lib/publisher/adapters/youtube";
 import { publisherConfig } from "@/lib/publisher/config";
 import { isImagePost } from "@/lib/publisher/images";
 import { publishQueue } from "@/lib/publisher/queue";
@@ -47,4 +49,22 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       "Cache-Control": "private, max-age=3600"
     }
   });
+}
+
+const coverSchema = z.object({ file: z.string().min(1) }).strict();
+
+export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const parsed = coverSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Send the path of the cover as file." }, { status: 400 });
+  const { id } = await params;
+  const item = await publishQueue(publisherConfig()).get(id);
+  if (!item) return NextResponse.json({ error: "No such scheduled post." }, { status: 404 });
+  const videoId = item.platforms.youtube?.postId;
+  if (!videoId) return NextResponse.json({ error: "This post is not on YouTube yet." }, { status: 409 });
+  try {
+    await setYoutubeThumbnail(videoId, path.resolve(parsed.data.file), item.accountId);
+    return NextResponse.json({ ok: true, videoId });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : String(error) }, { status: 502 });
+  }
 }

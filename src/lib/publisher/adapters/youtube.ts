@@ -1,5 +1,5 @@
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { noteRefreshAccepted, noteRefreshRejected } from "@/lib/platform-health/refresh";
 import { primaryAccountId } from "@/lib/publisher/accounts";
 import { publisherConfig } from "@/lib/publisher/config";
@@ -48,6 +48,8 @@ const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status";
 const PAID_UPLOAD_URL = `${UPLOAD_URL},paidProductPlacementDetails`;
 const VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos";
+const THUMBNAIL_URL = "https://www.googleapis.com/upload/youtube/v3/thumbnails/set?uploadType=media";
+const THUMBNAIL_MAX_BYTES = 2 * 1024 * 1024;
 
 const cachedTokens = new Map<string, { accessToken: string; expiresAt: number }>();
 
@@ -190,6 +192,29 @@ export async function updateYoutubeVideoPublishAt(
     if (isYoutubeScopeInsufficient(error)) throw new PermanentError(YOUTUBE_RECONNECT_FOR_SCOPE);
     throw error;
   }
+}
+
+function imageTypeOf(bytes: Buffer): "image/png" | "image/jpeg" | null {
+  if (bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return "image/jpeg";
+  return null;
+}
+
+export async function setYoutubeThumbnail(videoId: string, imagePath: string, accountId?: string): Promise<void> {
+  const size = (await stat(imagePath)).size;
+  if (size > THUMBNAIL_MAX_BYTES) throw new PermanentError("YouTube takes covers up to 2 MB.");
+  const bytes = await readFile(imagePath);
+  const type = imageTypeOf(bytes);
+  if (!type) throw new PermanentError("The cover has to be a PNG or JPEG picture.");
+  const token = await youtubeAccessToken(accountId);
+  await debitUpload(YOUTUBE_UPDATE_UNITS);
+  await fetchJson(`${THUMBNAIL_URL}&videoId=${encodeURIComponent(videoId)}`, {
+    label: "YouTube cover upload",
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": type },
+    body: bytes,
+    timeoutMs: 60_000
+  });
 }
 
 export async function updateYoutubeVideoTitle(videoId: string, title: string, accountId?: string): Promise<void> {
