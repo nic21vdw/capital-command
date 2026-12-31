@@ -12,6 +12,7 @@ import { NeedsSetup, useSetupStatus } from "@/components/ui/needs-setup";
 import { PageHeader } from "@/components/ui/page-header";
 import { SERVICES, serviceReady, serviceSetupHref } from "@/lib/setup/services";
 import { Textarea } from "@/components/ui/textarea";
+import { estimateCredits, VOICEOVER_MODELS, type VoiceoverModelKey } from "@/lib/voiceover/models";
 import { useColateralSurface } from "@/lib/colateral/useSurface";
 import type { Voiceover } from "@/types/domain";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -25,6 +26,9 @@ export function VoiceoverPage() {
   const [title, setTitle] = useState("");
   const [script, setScript] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [model, setModel] = useState<VoiceoverModelKey>("quality");
+  const [creditsLeft, setCreditsLeft] = useState<number | null>(null);
+  const estimate = useMemo(() => estimateCredits(script, model), [script, model]);
   const setup = useSetupStatus();
   const elevenlabs = SERVICES.find((service) => service.id === "elevenlabs");
   const needsKey = Boolean(setup && elevenlabs && !serviceReady(elevenlabs, setup.present));
@@ -36,9 +40,9 @@ export function VoiceoverPage() {
       const response = await fetch("/api/voiceover", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: title || "Voiceover", script })
+        body: JSON.stringify({ title: title || "Voiceover", script, model })
       });
-      const json = (await response.json()) as { voiceover?: Voiceover; error?: string };
+      const json = (await response.json()) as { voiceover?: Voiceover; error?: string; credits?: { remaining: number } | null };
       if (!response.ok || !json.voiceover) {
         toast.error(json.error ?? "Could not generate the voiceover.");
         return;
@@ -50,6 +54,7 @@ export function VoiceoverPage() {
         setTitle("");
         setScript("");
       }
+      if (json.credits) setCreditsLeft(json.credits.remaining);
       void refresh();
     } catch {
       toast.error("Could not generate the voiceover.");
@@ -113,10 +118,30 @@ export function VoiceoverPage() {
         </NeedsSetup>
       ) : null}
 
+      <p className="mb-3 text-sm text-[var(--muted-foreground)]">
+        These are draft voices for storyboards. They are never posted; you re-record the final with your real voice.
+      </p>
+
       <Card className="mb-6 space-y-3">
         <Input aria-label="Voiceover title" placeholder="Voiceover title (optional)" value={title} onChange={(event) => setTitle(event.target.value)} />
         <Textarea aria-label="Script to voice" placeholder="Type what you want said…" value={script} onChange={(event) => setScript(event.target.value)} />
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <select
+            aria-label="Voice model"
+            className="rounded-lg border border-[var(--border)] bg-transparent px-3 py-2 text-sm"
+            value={model}
+            onChange={(event) => setModel(event.target.value as VoiceoverModelKey)}
+          >
+            {(Object.keys(VOICEOVER_MODELS) as VoiceoverModelKey[]).map((key) => (
+              <option key={key} value={key}>
+                {VOICEOVER_MODELS[key].label}
+              </option>
+            ))}
+          </select>
+          <span className="ml-auto text-xs text-[var(--muted-foreground)]">
+            About {estimate.toLocaleString()} credits
+            {creditsLeft !== null ? ` · ${creditsLeft.toLocaleString()} left this period` : ""}
+          </span>
           <Button onClick={() => void generate()} disabled={generating || needsKey}>
             {generating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
             {generating ? "Generating…" : "Generate"}
